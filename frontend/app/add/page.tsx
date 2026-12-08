@@ -3,24 +3,44 @@
 import { useEffect, useState } from "react";
 
 const API_URL = "https://as-tedu.vercel.app";
-const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-const UPLOAD_PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+
+// Cloud name and unsigned upload preset are public values (not secrets), so
+// they are safe to ship in the client bundle. The env vars are optional
+// overrides: providing these defaults keeps uploads working on deployments
+// that were built without NEXT_PUBLIC_* variables available.
+const CLOUD_NAME =
+  process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "spkrgysz";
+const UPLOAD_PRESET =
+  process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "theSumsPreset";
+
+const MAX_FILES = 5;
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
 type Subject = { title: string; prof: string };
 
 async function uploadToCloudinary(file: File): Promise<string> {
   const body = new FormData();
   body.append("file", file);
-  body.append("upload_preset", UPLOAD_PRESET!);
+  body.append("upload_preset", UPLOAD_PRESET);
 
   const res = await fetch(
     `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,
     { method: "POST", body },
   );
-  if (!res.ok) throw new Error("Upload failed");
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new Error(
+      data?.error?.message || `Upload failed (${res.status})`,
+    );
+  }
 
   const data = await res.json();
   return data.secure_url;
+}
+
+function isPdf(file: File) {
+  return file.type === "application/pdf" || /\.pdf$/i.test(file.name);
 }
 
 export default function Add() {
@@ -41,7 +61,23 @@ export default function Add() {
     const subject = data.get("subject") as string;
     const title = data.get("title") as string;
     const author = data.get("author") as string;
-    const files = data.getAll("files") as File[];
+    const files = (data.getAll("files") as File[]).filter(
+      (file) => file.size > 0,
+    );
+
+    if (files.length === 0) {
+      alert("اختر ملفاً واحداً على الأقل");
+      return;
+    }
+    if (files.length > MAX_FILES) {
+      alert(`يمكن رفع ${MAX_FILES} ملفات كحد أقصى`);
+      return;
+    }
+    const oversized = files.find((file) => file.size > MAX_FILE_SIZE);
+    if (oversized) {
+      alert(`حجم الملف "${oversized.name}" يتجاوز 10MB`);
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -57,7 +93,7 @@ export default function Add() {
               title: files.length > 1 ? `${title} (${i + 1})` : title,
               author,
               fileUrl: urls[i],
-              fileType: files[i].type === "application/pdf" ? "pdf" : "image",
+              fileType: isPdf(files[i]) ? "pdf" : "image",
             }),
           },
         );
@@ -68,7 +104,8 @@ export default function Add() {
       alert("تم نشر الملخص");
     } catch (err) {
       console.error(err);
-      alert("حدث خطأ أثناء النشر");
+      const detail = err instanceof Error ? `: ${err.message}` : "";
+      alert(`حدث خطأ أثناء النشر${detail}`);
     } finally {
       setSubmitting(false);
     }

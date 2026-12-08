@@ -20,6 +20,24 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Cloudinary uploads
+
+The add-summary page uploads files directly to Cloudinary with an **unsigned
+upload preset**. The current public defaults are:
+
+- Cloud name: `spkrgysz`
+- Upload preset: `theSumsPreset`
+
+They are safe to expose in the client bundle. You can override them with
+`NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` and
+`NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` (see `.env.example`), but the defaults
+are used when those variables are missing at build time.
+
+> **Important for PDFs:** on Cloudinary free accounts, PDF delivery is blocked
+> by default (opening an uploaded PDF returns `401`). Enable
+> **Settings → Security → Allow delivery of PDF and ZIP files** in the
+> Cloudinary Console for the `spkrgysz` product environment.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
