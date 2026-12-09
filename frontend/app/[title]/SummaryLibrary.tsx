@@ -197,11 +197,6 @@ export default function SummaryLibrary({
                 <h3 className="line-clamp-2 min-h-14 font-display text-[21px] leading-7 text-brand">
                   {summary.title}
                 </h3>
-                <p className="mt-1.5 line-clamp-1 text-xs text-ink-soft">
-                  {summary.author
-                    ? `رفعه ${summary.author}`
-                    : "رافع غير معروف"}
-                </p>
 
                 <div className="mt-auto flex gap-2 pt-5">
                   <button

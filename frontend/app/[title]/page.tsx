@@ -58,25 +58,19 @@ async function SubjectContent({
         <div className="relative flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <span
-                className="h-px w-8 bg-brass-soft/60"
-                aria-hidden="true"
-              />
+              <span className="h-px w-8 bg-brass-soft/60" aria-hidden="true" />
               <p className="text-[11px] text-brass-soft">مادة دراسية</p>
             </div>
             <h1 className="mt-3 text-balance font-display text-4xl leading-[1.35] sm:text-5xl">
               {subject.title}
             </h1>
-            <p className="mt-3 text-sm text-paper/70">د. {subject.prof}</p>
           </div>
 
           <div className="shrink-0 border-t border-paper/15 pt-6 sm:border-t-0 sm:border-s sm:border-paper/15 sm:ps-10 sm:pt-0">
             <p className="whitespace-nowrap font-display text-[28px] leading-[1.6] text-brass-soft sm:text-3xl">
               {summaryCount(summaries.length)}
             </p>
-            <p className="mt-0.5 text-[11px] text-paper/60">
-              في أرشيف المادة
-            </p>
+            <p className="mt-0.5 text-[11px] text-paper/60">في أرشيف المادة</p>
           </div>
         </div>
       </header>

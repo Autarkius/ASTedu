@@ -270,10 +270,7 @@ export default function Home() {
                     <div className="relative mt-10">
                       <h3 className="font-display text-[26px] leading-[1.45] text-brand">
                         {subject.title}
-                      </h3>
-                      <p className="mt-2 text-[13px] text-ink-soft">
-                        د. {subject.prof}
-                      </p>
+                      </h3>{" "}
                     </div>
 
                     <div className="relative mt-auto flex items-center justify-between gap-3 border-t border-line pt-4 text-[12.5px]">
