@@ -21,11 +21,9 @@ const display = Amiri({
 
 export const metadata: Metadata = {
   title: {
-    default: "ASTedu — أرشيف الملخّصات الجامعية",
+    default: "ASTedu",
     template: "%s — ASTedu",
   },
-  description:
-    "أرشيف أنيق لملخّصات المواد الجامعية: تصفّح المواد، عاين الملفات، وحمّلها بسهولة.",
 };
 
 export const viewport: Viewport = {
