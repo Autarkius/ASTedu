@@ -1,85 +1,108 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { CheckIcon, FileIcon } from "../Components/Icons";
+import { arabicNumber } from "../lib/format";
 
 const API_URL = "https://as-tedu.vercel.app";
-
-// Cloud name and unsigned upload preset are public values (not secrets), so
-// they are safe to ship in the client bundle. The env vars are optional
-// overrides: providing these defaults keeps uploads working on deployments
-// that were built without NEXT_PUBLIC_* variables available.
-const CLOUD_NAME =
-  process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "spkrgysz";
-const UPLOAD_PRESET =
-  process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "theSumsPreset";
-
-const MAX_FILES = 5;
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+const UPLOAD_PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
 
 type Subject = { title: string; prof: string };
+type Status = { tone: "success" | "error"; message: string } | null;
 
 async function uploadToCloudinary(file: File): Promise<string> {
   const body = new FormData();
   body.append("file", file);
-  body.append("upload_preset", UPLOAD_PRESET);
+  body.append("upload_preset", UPLOAD_PRESET!);
 
   const res = await fetch(
     `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,
     { method: "POST", body },
   );
-
-  if (!res.ok) {
-    const data = await res.json().catch(() => null);
-    throw new Error(
-      data?.error?.message || `Upload failed (${res.status})`,
-    );
-  }
+  if (!res.ok) throw new Error("Upload failed");
 
   const data = await res.json();
   return data.secure_url;
 }
 
-function isPdf(file: File) {
-  return file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+function formatSize(bytes: number) {
+  const megabytes = bytes / (1024 * 1024);
+  const value =
+    megabytes >= 1
+      ? `${megabytes.toFixed(1)} MB`
+      : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return arabicNumber(value).replace(".", "٫");
 }
+
+const labelClass = "mb-2 block text-xs font-medium text-ink-soft";
+const inputClass =
+  "h-12 w-full border border-line bg-paper px-4 text-[15px] text-ink outline-none transition-colors duration-200 placeholder:text-ink-soft/55 focus:border-brass";
 
 export default function Add() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [status, setStatus] = useState<Status>(null);
 
   useEffect(() => {
-    fetch(`${API_URL}/subjects`)
-      .then((r) => r.json())
-      .then(setSubjects);
+    const controller = new AbortController();
+
+    fetch(`${API_URL}/subjects`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("Request failed");
+        return response.json();
+      })
+      .then(setSubjects)
+      .catch(() => {
+        /* The select falls back to its loading label. */
+      });
+
+    return () => controller.abort();
   }, []);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting) return;
+
+    const form = event.currentTarget;
     const data = new FormData(form);
 
     const subject = data.get("subject") as string;
-    const title = data.get("title") as string;
-    const author = data.get("author") as string;
-    const files = (data.getAll("files") as File[]).filter(
-      (file) => file.size > 0,
-    );
+    const title = (data.get("title") as string).trim();
+    const author = (data.get("author") as string).trim();
+    const files = data.getAll("files") as File[];
+
+    if (!subject || !title || !author) {
+      setStatus({ tone: "error", message: "أكمل بيانات الملخّص أولاً." });
+      return;
+    }
 
     if (files.length === 0) {
-      alert("اختر ملفاً واحداً على الأقل");
+      setStatus({ tone: "error", message: "اختر ملفاً واحداً على الأقل." });
       return;
     }
-    if (files.length > MAX_FILES) {
-      alert(`يمكن رفع ${MAX_FILES} ملفات كحد أقصى`);
+
+    if (files.length > 5) {
+      setStatus({
+        tone: "error",
+        message: "يمكن رفع خمسة ملفات كحد أقصى في المرة الواحدة.",
+      });
       return;
     }
-    const oversized = files.find((file) => file.size > MAX_FILE_SIZE);
-    if (oversized) {
-      alert(`حجم الملف "${oversized.name}" يتجاوز 10MB`);
+
+    if (files.some((file) => file.size > 10 * 1024 * 1024)) {
+      setStatus({
+        tone: "error",
+        message: "يجب ألا يتجاوز حجم كل ملف ١٠ ميغابايت.",
+      });
       return;
     }
 
     setSubmitting(true);
+    setStatus(null);
+
     try {
       const urls = await Promise.all(files.map(uploadToCloudinary));
 
@@ -93,7 +116,7 @@ export default function Add() {
               title: files.length > 1 ? `${title} (${i + 1})` : title,
               author,
               fileUrl: urls[i],
-              fileType: isPdf(files[i]) ? "pdf" : "image",
+              fileType: files[i].type === "application/pdf" ? "pdf" : "image",
             }),
           },
         );
@@ -101,125 +124,209 @@ export default function Add() {
       }
 
       form.reset();
-      alert("تم نشر الملخص");
+      setSelectedFiles([]);
+      setStatus({
+        tone: "success",
+        message: "تم نشر الملخّص. شكراً لمساهمتك في الأرشيف.",
+      });
     } catch (err) {
       console.error(err);
-      const detail = err instanceof Error ? `: ${err.message}` : "";
-      alert(`حدث خطأ أثناء النشر${detail}`);
+      setStatus({
+        tone: "error",
+        message: "تعذّر نشر الملخّص، حاول مرة أخرى.",
+      });
     } finally {
       setSubmitting(false);
     }
   }
 
-  const inputClass =
-    "h-[42px] w-full rounded-sm border border-neutral-300 bg-white px-3 text-base outline-none focus:border-[#4285f4] dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:placeholder:text-neutral-500";
-
   return (
-    <div className="relative flex min-h-screen flex-col">
-      <div
-        className="absolute inset-0 -z-10 bg-cover bg-center"
-        style={{ backgroundImage: "url('/bg.jpg')" }}
-      />
-      <div className="absolute inset-0 -z-10 bg-white/75 dark:bg-neutral-950/75" />
-
-      <main className="mx-auto w-full max-w-[560px] flex-1 px-4 pb-16 pt-8">
-        <h1 className="text-3xl font-medium text-neutral-700 dark:text-neutral-200 sm:text-4xl">
-          أضف ملخصاً
-        </h1>
-
-        <form
-          onSubmit={handleSubmit}
-          className="mt-6 flex flex-col gap-5 rounded-sm border border-neutral-300 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-900"
+    <main className="flex-1 pb-24">
+      <div className="mx-auto w-full max-w-3xl px-6 pt-10 lg:px-8">
+        <nav
+          aria-label="مسار التصفح"
+          className="flex items-center gap-2 text-xs text-ink-soft"
         >
-          <div>
-            <label
-              htmlFor="subject"
-              className="mb-1.5 block text-sm text-neutral-700 dark:text-neutral-300"
-            >
-              المادة
-            </label>
-            <select
-              id="subject"
-              name="subject"
-              required
-              defaultValue=""
-              className={inputClass}
-            >
-              <option value="" disabled>
-                اختر المادة
-              </option>
-              {subjects.map((s) => (
-                <option key={s.title} value={s.title}>
-                  {s.title}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="title"
-              className="mb-1.5 block text-sm text-neutral-700 dark:text-neutral-300"
-            >
-              عنوان الملخص
-            </label>
-            <input
-              id="title"
-              name="title"
-              dir="auto"
-              maxLength={120}
-              required
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="author"
-              className="mb-1.5 block text-sm text-neutral-700 dark:text-neutral-300"
-            >
-              اسم الرافع
-            </label>
-            <input
-              id="author"
-              name="author"
-              dir="auto"
-              maxLength={40}
-              required
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="files"
-              className="mb-1.5 block text-sm text-neutral-700 dark:text-neutral-300"
-            >
-              ملفات الملخص
-            </label>
-            <input
-              id="files"
-              name="files"
-              type="file"
-              multiple
-              required
-              accept="image/*,application/pdf"
-              className="block w-full rounded-sm border border-dashed border-neutral-400 bg-white p-3 text-sm text-neutral-600 file:ms-0 file:me-3 file:cursor-pointer file:rounded-sm file:border-0 file:bg-neutral-100 file:px-3 file:py-1.5 file:text-sm hover:border-[#4285f4] dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-400 dark:file:bg-neutral-800"
-            />
-            <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
-              صور أو PDF، حتى 5 ملفات وكل ملف حتى 10MB.
-            </p>
-          </div>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="h-[42px] rounded-sm bg-[#4285f4] text-white hover:bg-[#3b78e0] disabled:opacity-60"
+          <Link
+            href="/"
+            className="transition-colors duration-200 hover:text-brand"
           >
-            {submitting ? "جاري النشر..." : "نشر الملخص"}
-          </button>
+            الرئيسية
+          </Link>
+          <span className="text-brass" aria-hidden="true">
+            ·
+          </span>
+          <span className="text-ink">أضف ملخّصاً</span>
+        </nav>
+
+        <div className="mt-8">
+          <p className="text-[11px] text-brass">مساهمة في الأرشيف</p>
+          <h1 className="mt-4 font-display text-4xl leading-[1.4] text-brand sm:text-5xl">
+            أضف ملخّصاً
+          </h1>
+          <p className="mt-4 max-w-xl text-sm leading-8 text-ink-soft">
+            ارفع ملفات PDF أو صوراً، وستظهر مباشرة في أرشيف المادة التي
+            تختارها.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-10 border border-line bg-parchment">
+          <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-5 sm:px-8">
+            <div>
+              <p className="font-display text-xl text-brand">بيانات الملخّص</p>
+              <p className="mt-1 text-[11px] text-ink-soft">
+                المعلومات التي ستظهر للزملاء مع الملفات.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-6 p-6 sm:p-8">
+            <div>
+              <label htmlFor="subject" className={labelClass}>
+                المادة
+              </label>
+              <div className="relative">
+                <select
+                  id="subject"
+                  name="subject"
+                  required
+                  defaultValue=""
+                  className={`${inputClass} appearance-none pe-10`}
+                >
+                  <option value="" disabled>
+                    {subjects.length > 0
+                      ? "اختر المادة"
+                      : "جارٍ تحميل المواد…"}
+                  </option>
+                  {subjects.map((subject) => (
+                    <option key={subject.title} value={subject.title}>
+                      {subject.title}
+                    </option>
+                  ))}
+                </select>
+                <span
+                  className="pointer-events-none absolute end-4 top-1/2 h-2 w-2 -translate-y-1/2 rotate-45 border border-brass"
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div>
+                <label htmlFor="title" className={labelClass}>
+                  عنوان الملخّص
+                </label>
+                <input
+                  id="title"
+                  name="title"
+                  dir="auto"
+                  maxLength={120}
+                  required
+                  placeholder="مثال: ملخّص الفصل الأول"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="author" className={labelClass}>
+                  اسم الرافع
+                </label>
+                <input
+                  id="author"
+                  name="author"
+                  dir="auto"
+                  maxLength={40}
+                  required
+                  placeholder="الاسم الذي سيظهر مع الملف"
+                  className={inputClass}
+                />
+              </div>
+            </div>
+
+            <div>
+              <span className={labelClass}>ملفات الملخّص</span>
+              <label
+                htmlFor="files"
+                className="flex cursor-pointer flex-col items-center justify-center border border-dashed border-line-strong bg-paper px-6 py-9 text-center transition-colors duration-200 hover:border-brass focus-within:border-brass"
+              >
+                <span className="flex h-11 w-11 items-center justify-center border border-brass/40 text-brass">
+                  <FileIcon className="h-5 w-5" />
+                </span>
+                <span className="mt-4 text-sm text-ink">
+                  اختر ملفات PDF أو صوراً
+                </span>
+                <span className="mt-1.5 text-[11px] leading-5 text-ink-soft">
+                  حتى ٥ ملفات، وبحد أقصى ١٠ ميغابايت للملف الواحد.
+                </span>
+                <input
+                  id="files"
+                  name="files"
+                  type="file"
+                  multiple
+                  accept="image/*,application/pdf"
+                  onChange={(event) => {
+                    setSelectedFiles(Array.from(event.target.files ?? []));
+                    setStatus(null);
+                  }}
+                  className="sr-only"
+                />
+              </label>
+
+              {selectedFiles.length > 0 && (
+                <ul className="mt-3 divide-y divide-line border border-line bg-paper">
+                  {selectedFiles.map((file, index) => (
+                    <li
+                      key={`${file.name}-${index}`}
+                      className="flex items-center justify-between gap-4 px-4 py-2.5 text-xs"
+                    >
+                      <span className="truncate text-ink">{file.name}</span>
+                      <span className="shrink-0 text-ink-soft">
+                        {formatSize(file.size)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          <div className="border-t border-line bg-paper px-6 py-5 sm:px-8">
+            {status && (
+              <div
+                role={status.tone === "error" ? "alert" : "status"}
+                className={`mb-5 flex items-start gap-3 border px-4 py-3 text-sm ${
+                  status.tone === "success"
+                    ? "border-brass/40 bg-[#f3ecdc] text-brand"
+                    : "border-[#d3a495] bg-danger-bg text-danger"
+                }`}
+              >
+                {status.tone === "success" ? (
+                  <CheckIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                ) : (
+                  <span
+                    className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-current"
+                    aria-hidden="true"
+                  />
+                )}
+                <p className="leading-6">{status.message}</p>
+              </div>
+            )}
+
+            <div className="flex flex-col-reverse items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[11px] leading-5 text-ink-soft">
+                بالمتابعة أنت تؤكد أن الملفات مناسبة للمشاركة.
+              </p>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="h-12 bg-brand px-10 text-sm text-paper transition-colors duration-200 hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {submitting ? "جارٍ النشر…" : "نشر الملخّص"}
+              </button>
+            </div>
+          </div>
         </form>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

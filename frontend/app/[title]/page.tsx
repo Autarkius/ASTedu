@@ -1,17 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { summaryCount } from "../lib/format";
+import SummaryLibrary, { type Summary } from "./SummaryLibrary";
+import SubjectSkeleton from "./SubjectSkeleton";
 
 const API_URL = "https://as-tedu.vercel.app";
 
 type Subject = { title: string; prof: string };
-
-type Summary = {
-  id: number;
-  title: string;
-  fileUrl: string;
-  fileType: "pdf" | "image";
-};
 
 async function SubjectContent({
   params,
@@ -37,43 +33,57 @@ async function SubjectContent({
 
   return (
     <>
-      <h1 className="text-4xl font-medium text-neutral-700 dark:text-neutral-200">
-        {subject.title}
-      </h1>
-      <p className="mt-2 text-neutral-600 dark:text-neutral-400">
-        د. {subject.prof}
-      </p>
+      <nav
+        aria-label="مسار التصفح"
+        className="flex items-center gap-2 text-xs text-ink-soft"
+      >
+        <Link
+          href="/"
+          className="transition-colors duration-200 hover:text-brand"
+        >
+          الرئيسية
+        </Link>
+        <span className="text-brass" aria-hidden="true">
+          ·
+        </span>
+        <span className="text-ink">{subject.title}</span>
+      </nav>
 
-      <h2 className="mt-10 mb-4 text-xl text-neutral-700 dark:text-neutral-200">
-        الملخصات
-      </h2>
+      <header className="relative mt-6 overflow-hidden border border-brass/35 bg-brand px-7 py-10 text-paper sm:px-12 sm:py-12">
+        <span
+          className="pointer-events-none absolute inset-2 border border-brass-soft/20"
+          aria-hidden="true"
+        />
 
-      {summaries.length === 0 ? (
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          لا توجد ملخصات لهذه المادة بعد
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {summaries.map((s) => (
-            <li
-              key={s.id}
-              className="rounded-sm border border-neutral-300 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-900"
-            >
-              <div className="flex items-center justify-between gap-4">
-                <span>{s.title}</span>
-                <a
-                  href={s.fileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-[#4285f4] hover:underline"
-                >
-                  {s.fileType === "pdf" ? "فتح PDF" : "عرض الصورة"}
-                </a>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+        <div className="relative flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="flex items-center gap-3">
+              <span
+                className="h-px w-8 bg-brass-soft/60"
+                aria-hidden="true"
+              />
+              <p className="text-[11px] text-brass-soft">مادة دراسية</p>
+            </div>
+            <h1 className="mt-3 text-balance font-display text-4xl leading-[1.35] sm:text-5xl">
+              {subject.title}
+            </h1>
+            <p className="mt-3 text-sm text-paper/70">د. {subject.prof}</p>
+          </div>
+
+          <div className="shrink-0 border-t border-paper/15 pt-6 sm:border-t-0 sm:border-s sm:border-paper/15 sm:ps-10 sm:pt-0">
+            <p className="whitespace-nowrap font-display text-[28px] leading-[1.6] text-brass-soft sm:text-3xl">
+              {summaryCount(summaries.length)}
+            </p>
+            <p className="mt-0.5 text-[11px] text-paper/60">
+              في أرشيف المادة
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <section className="mt-12">
+        <SummaryLibrary summaries={summaries} subjectTitle={subject.title} />
+      </section>
     </>
   );
 }
@@ -84,18 +94,10 @@ export default function SubjectPage({
   params: Promise<{ title: string }>;
 }) {
   return (
-    <div className="flex min-h-screen flex-col">
-      <main className="mx-auto w-full max-w-[720px] flex-1 px-4 pt-8">
-        <Suspense
-          fallback={
-            <p className="text-neutral-600 dark:text-neutral-400">
-              جاري التحميل...
-            </p>
-          }
-        >
-          <SubjectContent params={params} />
-        </Suspense>
-      </main>
-    </div>
+    <main className="mx-auto w-full max-w-6xl flex-1 px-6 pb-24 pt-10 lg:px-8">
+      <Suspense fallback={<SubjectSkeleton />}>
+        <SubjectContent params={params} />
+      </Suspense>
+    </main>
   );
 }

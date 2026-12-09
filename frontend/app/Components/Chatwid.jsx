@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
+import { ChatIcon, CloseIcon } from "./Icons";
 import "./ChatWidget.css";
 const API_URL = "https://as-tedu.vercel.app/api/chat";
 
@@ -56,9 +57,13 @@ export default function ChatWidget() {
       {open && (
         <div className="chat-panel" role="dialog" aria-label="مساعد ASTedu">
           <div className="chat-header">
-            <span>مساعد ASTedu</span>
-            <button onClick={() => setOpen(false)} aria-label="إغلاق">
-              ✕
+            <span className="chat-header-title">مساعد ASTedu</span>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="إغلاق"
+            >
+              <CloseIcon className="h-4 w-4" />
             </button>
           </div>
 
@@ -108,11 +113,16 @@ export default function ChatWidget() {
       )}
 
       <button
+        type="button"
         className="chat-fab"
         onClick={() => setOpen((o) => !o)}
-        aria-label="افتح الشات"
+        aria-label={open ? "إغلاق المساعد" : "افتح المساعد"}
       >
-        {open ? "✕" : "💬"}
+        {open ? (
+          <CloseIcon className="h-5 w-5" />
+        ) : (
+          <ChatIcon className="h-[22px] w-[22px]" />
+        )}
       </button>
     </div>
   );
