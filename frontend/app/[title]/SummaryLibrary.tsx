@@ -247,14 +247,6 @@ export default function SummaryLibrary({
                 >
                   {active.title}
                 </h2>
-                <p className="mt-1 text-xs text-ink-soft">
-                  {[
-                    active.author ? `رفعه ${active.author}` : null,
-                    fileTypeLabel(active.fileType),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
