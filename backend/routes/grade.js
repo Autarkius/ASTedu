@@ -75,6 +75,22 @@ function buildContents({ prompt, model, keyPoints, answer }) {
   ];
 }
 
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("grading attempt timed out")), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
 function parseGrade(text) {
   const raw = String(text || "").trim();
   const start = raw.indexOf("{");
@@ -125,16 +141,24 @@ router.post("/essay", async (req, res) => {
   // The model occasionally drops a call or returns something that is not JSON.
   // One silent retry hides that from the student; a second failure is reported
   // plainly instead of surfacing a raw error.
+  // Vercel ends the function at 30 seconds, so each attempt gets a hard cap:
+  // a slow or stuck call is abandoned and retried instead of turning into a
+  // platform timeout page.
+  const attemptTimeoutMs = [14000, 12000];
+
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
-      const response = await ai.models.generateContent({
-        model: MODEL,
-        contents,
-        config: {
-          systemInstruction: SYSTEM,
-          responseMimeType: "application/json",
-        },
-      });
+      const response = await withTimeout(
+        ai.models.generateContent({
+          model: MODEL,
+          contents,
+          config: {
+            systemInstruction: SYSTEM,
+            responseMimeType: "application/json",
+          },
+        }),
+        attemptTimeoutMs[attempt - 1],
+      );
 
       const grade = parseGrade(response.text);
 
