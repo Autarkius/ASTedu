@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { summaryCount } from "../lib/format";
+import { getQuizForSubject } from "../lib/quizzes";
 import SummaryLibrary, { type Summary } from "./SummaryLibrary";
 import SubjectSkeleton from "./SubjectSkeleton";
 
@@ -30,6 +31,7 @@ async function SubjectContent({
 
   const subject: Subject = await subjectRes.json();
   const summaries: Summary[] = await summariesRes.json();
+  const quiz = getQuizForSubject(subject.title);
 
   return (
     <>
@@ -74,6 +76,37 @@ async function SubjectContent({
           </div>
         </div>
       </header>
+
+      {quiz && (
+        <section className="mt-10">
+          <Link
+            href={`/${encoded}/quiz`}
+            className="group relative flex flex-col gap-5 overflow-hidden border border-brass/35 bg-brand px-7 py-7 text-paper transition-colors duration-200 hover:bg-brand-deep sm:flex-row sm:items-center sm:justify-between sm:px-10"
+          >
+            <span
+              className="pointer-events-none absolute inset-2 border border-brass-soft/20"
+              aria-hidden="true"
+            />
+
+            <div className="relative">
+              <div className="flex items-center gap-3">
+                <span
+                  className="h-px w-8 bg-brass-soft/60"
+                  aria-hidden="true"
+                />
+                <p className="text-[11px] text-brass-soft">اختبار تفاعلي</p>
+              </div>
+              <h2 className="mt-2 font-display text-2xl leading-[1.5] text-paper sm:text-[28px]">
+                {quiz.cardTitle ?? quiz.title}
+              </h2>
+            </div>
+
+            <span className="relative flex h-11 shrink-0 items-center border border-brass-soft/70 px-6 text-sm transition-colors duration-200 group-hover:bg-brass-soft group-hover:text-brand-deep">
+              ابدأ الاختبار
+            </span>
+          </Link>
+        </section>
+      )}
 
       <section className="mt-12">
         <SummaryLibrary summaries={summaries} subjectTitle={subject.title} />

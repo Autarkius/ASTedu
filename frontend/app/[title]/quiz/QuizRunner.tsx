@@ -1,0 +1,412 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import type { Quiz } from "../../lib/quizzes/types";
+
+const LETTERS = ["A", "B", "C", "D"];
+
+type OptionState = "idle" | "correct" | "wrong" | "dimmed";
+
+function optionClass(state: OptionState) {
+  const base =
+    "flex min-h-12 items-center gap-2.5 border px-4 py-3 text-start text-sm leading-6 transition-colors duration-200 disabled:cursor-default";
+
+  switch (state) {
+    case "correct":
+      return `${base} border-brand bg-brand text-paper`;
+    case "wrong":
+      return `${base} border-danger bg-danger-bg text-danger`;
+    case "dimmed":
+      return `${base} border-line bg-parchment text-ink-soft/70`;
+    default:
+      return `${base} border-line bg-paper text-ink hover:border-brand hover:text-brand`;
+  }
+}
+
+function SectionHeading({
+  eyebrow,
+  title,
+  count,
+}: {
+  eyebrow: string;
+  title: string;
+  count: number;
+}) {
+  return (
+    <div className="mt-14 flex items-end justify-between gap-6 border-b border-line pb-4">
+      <div>
+        <p className="text-[11px] uppercase tracking-[0.12em] text-brass">
+          {eyebrow}
+        </p>
+        <h2 className="mt-1 font-display text-2xl text-brand sm:text-[28px]">
+          {title}
+        </h2>
+      </div>
+      <p className="shrink-0 pb-1 text-xs text-ink-soft">
+        {count} {count === 1 ? "question" : "questions"}
+      </p>
+    </div>
+  );
+}
+
+export default function QuizRunner({ quiz }: { quiz: Quiz }) {
+  const [trueFalse, setTrueFalse] = useState<Record<number, boolean>>({});
+  const [choices, setChoices] = useState<Record<number, number>>({});
+  const [openEssays, setOpenEssays] = useState<Record<number, boolean>>({});
+  const [openTrees, setOpenTrees] = useState<Record<number, boolean>>({});
+
+  const gradedTotal = quiz.trueFalse.length + quiz.choices.length;
+  const answered =
+    Object.keys(trueFalse).length + Object.keys(choices).length;
+
+  const correct = useMemo(() => {
+    let total = 0;
+
+    quiz.trueFalse.forEach((question, index) => {
+      if (trueFalse[index] === question.answer) total += 1;
+    });
+
+    quiz.choices.forEach((question, index) => {
+      if (choices[index] === question.answer) total += 1;
+    });
+
+    return total;
+  }, [quiz, trueFalse, choices]);
+
+  const percent =
+    gradedTotal === 0 ? 0 : Math.round((answered / gradedTotal) * 100);
+
+  function reset() {
+    setTrueFalse({});
+    setChoices({});
+    setOpenEssays({});
+    setOpenTrees({});
+  }
+
+  return (
+    <div>
+      <div className="sticky top-[76px] z-30 mt-8 border border-line bg-paper/95 px-4 py-3 backdrop-blur-sm sm:px-5 sm:py-4 lg:top-20">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-baseline gap-2">
+            <p className="font-display text-2xl leading-none text-brand">
+              {correct}
+            </p>
+            <p className="text-[11.5px] text-ink-soft sm:text-xs">
+              of {gradedTotal} correct
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <p className="hidden text-xs text-ink-soft sm:block">
+              answered {answered} of {gradedTotal}
+            </p>
+            <button
+              type="button"
+              onClick={reset}
+              className="h-9 shrink-0 border border-line px-3 text-xs text-ink transition-colors duration-200 hover:border-brand hover:text-brand sm:px-4"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-3 h-1 w-full bg-line" aria-hidden="true">
+          <div
+            className="h-full bg-brass transition-[width] duration-300"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+      </div>
+
+      <SectionHeading
+        eyebrow="Auto-graded"
+        title="True or false"
+        count={quiz.trueFalse.length}
+      />
+
+      <ol className="mt-6 space-y-5">
+        {quiz.trueFalse.map((question, index) => {
+          const picked = trueFalse[index];
+          const answeredThis = picked !== undefined;
+          const isRight = picked === question.answer;
+
+          return (
+            <li key={index} className="border border-line bg-parchment p-6 sm:p-7">
+              <div className="flex items-start gap-4">
+                <span className="mt-1 shrink-0 font-display text-lg leading-none text-brass/80">
+                  {index + 1}
+                </span>
+
+                <div className="min-w-0 flex-1">
+                  <p dir="auto" className="text-[15px] leading-7 text-ink">
+                    {question.prompt}
+                  </p>
+
+                  <div className="mt-5 flex flex-wrap gap-3">
+                    {[true, false].map((value) => {
+                      const state: OptionState = !answeredThis
+                        ? "idle"
+                        : value === question.answer
+                          ? "correct"
+                          : value === picked
+                            ? "wrong"
+                            : "dimmed";
+
+                      return (
+                        <button
+                          key={String(value)}
+                          type="button"
+                          disabled={answeredThis}
+                          onClick={() =>
+                            setTrueFalse((current) => ({
+                              ...current,
+                              [index]: value,
+                            }))
+                          }
+                          className={`${optionClass(state)} w-28 justify-center`}
+                        >
+                          {value ? "True" : "False"}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {answeredThis && (
+                    <div
+                      className={`mt-5 border-s-2 ps-4 ${
+                        isRight ? "border-brand" : "border-danger"
+                      }`}
+                    >
+                      <p
+                        className={`text-sm ${
+                          isRight ? "text-brand" : "text-danger"
+                        }`}
+                      >
+                        {isRight
+                          ? "Correct."
+                          : `Not quite. The answer is ${
+                              question.answer ? "true" : "false"
+                            }.`}
+                      </p>
+                      <p dir="auto" className="mt-1 text-sm leading-7 text-ink-soft">
+                        {question.reason}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      <SectionHeading
+        eyebrow="Auto-graded"
+        title="Multiple choice"
+        count={quiz.choices.length}
+      />
+
+      <ol className="mt-6 space-y-5">
+        {quiz.choices.map((question, index) => {
+          const picked = choices[index];
+          const answeredThis = picked !== undefined;
+          const isRight = picked === question.answer;
+
+          return (
+            <li key={index} className="border border-line bg-parchment p-6 sm:p-7">
+              <div className="flex items-start gap-4">
+                <span className="mt-1 shrink-0 font-display text-lg leading-none text-brass/80">
+                  {index + 1}
+                </span>
+
+                <div className="min-w-0 flex-1">
+                  <p dir="auto" className="text-[15px] leading-7 text-ink">
+                    {question.prompt}
+                  </p>
+
+                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                    {question.options.map((option, optionIndex) => {
+                      const state: OptionState = !answeredThis
+                        ? "idle"
+                        : optionIndex === question.answer
+                          ? "correct"
+                          : optionIndex === picked
+                            ? "wrong"
+                            : "dimmed";
+
+                      return (
+                        <button
+                          key={optionIndex}
+                          type="button"
+                          disabled={answeredThis}
+                          onClick={() =>
+                            setChoices((current) => ({
+                              ...current,
+                              [index]: optionIndex,
+                            }))
+                          }
+                          className={optionClass(state)}
+                        >
+                          <span className="font-display text-base leading-none">
+                            {LETTERS[optionIndex] ?? optionIndex + 1}
+                          </span>
+                          <span dir="auto" className="min-w-0">
+                            {option}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {answeredThis && (
+                    <div
+                      className={`mt-5 border-s-2 ps-4 ${
+                        isRight ? "border-brand" : "border-danger"
+                      }`}
+                    >
+                      <p
+                        className={`text-sm ${
+                          isRight ? "text-brand" : "text-danger"
+                        }`}
+                      >
+                        {isRight
+                          ? "Correct."
+                          : `Not quite. The correct option is ${
+                              LETTERS[question.answer] ?? question.answer + 1
+                            }.`}
+                      </p>
+                      <p dir="auto" className="mt-1 text-sm leading-7 text-ink-soft">
+                        {question.reason}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      <SectionHeading
+        eyebrow="Self-graded"
+        title="Essay questions"
+        count={quiz.essays.length}
+      />
+
+      <p className="mt-4 text-sm leading-7 text-ink-soft">
+        Write your answer first, then reveal the model answer and compare.
+        Nothing you type here is saved.
+      </p>
+
+      <ol className="mt-6 space-y-5">
+        {quiz.essays.map((question, index) => (
+          <li key={index} className="border border-line bg-parchment p-6 sm:p-7">
+            <div className="flex items-start gap-4">
+              <span className="mt-1 shrink-0 font-display text-lg leading-none text-brass/80">
+                {index + 1}
+              </span>
+
+              <div className="min-w-0 flex-1">
+                <p dir="auto" className="text-[15px] leading-7 text-ink">
+                  {question.prompt}
+                </p>
+
+                <textarea
+                  dir="auto"
+                  rows={3}
+                  placeholder="Write your answer here"
+                  className="mt-4 w-full border border-line bg-paper px-4 py-3 text-sm leading-7 text-ink outline-none transition-colors duration-200 placeholder:text-ink-soft/60 hover:border-line-strong focus:border-brass"
+                />
+
+                <button
+                  type="button"
+                  aria-expanded={Boolean(openEssays[index])}
+                  onClick={() =>
+                    setOpenEssays((current) => ({
+                      ...current,
+                      [index]: !current[index],
+                    }))
+                  }
+                  className="mt-4 h-10 border border-brand px-5 text-sm text-brand transition-colors duration-200 hover:bg-brand hover:text-paper"
+                >
+                  {openEssays[index] ? "Hide model answer" : "Show model answer"}
+                </button>
+
+                {openEssays[index] && (
+                  <div className="mt-4 border border-brass/40 bg-paper p-5">
+                    <p className="text-[10px] uppercase tracking-[0.12em] text-brass">
+                      Model answer
+                    </p>
+                    <p
+                      dir="auto"
+                      className="mt-2 whitespace-pre-line text-sm leading-7 text-ink"
+                    >
+                      {question.model}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <SectionHeading
+        eyebrow="Self-graded"
+        title="Tree diagrams"
+        count={quiz.trees.length}
+      />
+
+      <p className="mt-4 text-sm leading-7 text-ink-soft">
+        Draw the tree for each sentence on paper first, then reveal the model
+        answer and compare the categories you used.
+      </p>
+
+      <ol className="mt-6 space-y-5">
+        {quiz.trees.map((question, index) => (
+          <li key={index} className="border border-line bg-parchment p-6 sm:p-7">
+            <div className="flex items-start gap-4">
+              <span className="mt-1 shrink-0 font-display text-lg leading-none text-brass/80">
+                {index + 1}
+              </span>
+
+              <div className="min-w-0 flex-1">
+                <p dir="auto" className="font-display text-xl leading-8 text-brand">
+                  {question.sentence}
+                </p>
+
+                <button
+                  type="button"
+                  aria-expanded={Boolean(openTrees[index])}
+                  onClick={() =>
+                    setOpenTrees((current) => ({
+                      ...current,
+                      [index]: !current[index],
+                    }))
+                  }
+                  className="mt-4 h-10 border border-brand px-5 text-sm text-brand transition-colors duration-200 hover:bg-brand hover:text-paper"
+                >
+                  {openTrees[index] ? "Hide model answer" : "Show model answer"}
+                </button>
+
+                {openTrees[index] && (
+                  <div className="mt-4 border border-brass/40 bg-paper p-5">
+                    <p className="text-[10px] uppercase tracking-[0.12em] text-brass">
+                      Model answer
+                    </p>
+                    <p
+                      dir="auto"
+                      className="mt-2 whitespace-pre-line text-sm leading-7 text-ink"
+                    >
+                      {question.model}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
