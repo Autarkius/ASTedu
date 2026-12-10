@@ -120,31 +120,42 @@ router.post("/essay", async (req, res) => {
     return res.status(400).json({ error: "answer is too short to grade" });
   }
 
-  try {
-    const response = await ai.models.generateContent({
-      model: MODEL,
-      contents: buildContents({ prompt, model, keyPoints, answer }),
-      config: {
-        systemInstruction: SYSTEM,
-        responseMimeType: "application/json",
-      },
-    });
+  const contents = buildContents({ prompt, model, keyPoints, answer });
 
-    const grade = parseGrade(response.text);
+  // The model occasionally drops a call or returns something that is not JSON.
+  // One silent retry hides that from the student; a second failure is reported
+  // plainly instead of surfacing a raw error.
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const response = await ai.models.generateContent({
+        model: MODEL,
+        contents,
+        config: {
+          systemInstruction: SYSTEM,
+          responseMimeType: "application/json",
+        },
+      });
 
-    if (!grade) {
-      console.error("Unparseable grading reply:", String(response.text).slice(0, 500));
-      return res.status(502).json({ error: "Grading reply was not valid JSON" });
+      const grade = parseGrade(response.text);
+
+      if (grade) {
+        return res.json(grade);
+      }
+
+      console.error(
+        `Unparseable grading reply (attempt ${attempt}):`,
+        String(response.text).slice(0, 500),
+      );
+    } catch (e) {
+      console.error(`Grading call failed (attempt ${attempt}):`, e);
     }
 
-    res.json(grade);
-  } catch (e) {
-    console.error(e);
-    const busy = e?.status === 429;
-    res
-      .status(busy ? 429 : 500)
-      .json({ error: busy ? "Grading is busy, try again shortly" : "Grading failed" });
+    if (attempt === 1) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    }
   }
+
+  res.status(503).json({ error: "The check did not go through. Try again in a moment." });
 });
 
 module.exports = router;
