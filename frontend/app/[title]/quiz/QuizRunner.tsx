@@ -126,7 +126,9 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
         throw new Error(
           res.status === 429
             ? "Too many checks in a minute. Wait a moment and try again."
-            : "Could not check that answer. Try again.",
+            : typeof data?.error === "string" && data.error
+              ? data.error
+              : "Could not check that answer. Try again.",
         );
       }
 
