@@ -29,11 +29,9 @@ function optionClass(state: OptionState) {
 function SectionHeading({
   eyebrow,
   title,
-  count,
 }: {
   eyebrow: string;
   title: string;
-  count: number;
 }) {
   return (
     <div className="mt-14 flex items-end justify-between gap-6 border-b border-line pb-4">
@@ -45,9 +43,6 @@ function SectionHeading({
           {title}
         </h2>
       </div>
-      <p className="shrink-0 pb-1 text-xs text-ink-soft">
-        {count} {count === 1 ? "question" : "questions"}
-      </p>
     </div>
   );
 }
@@ -181,7 +176,6 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
       <SectionHeading
         eyebrow="Auto-graded"
         title="True or false"
-        count={quiz.trueFalse.length}
       />
 
       <ol className="mt-6 space-y-5">
@@ -263,7 +257,6 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
       <SectionHeading
         eyebrow="Auto-graded"
         title="Multiple choice"
-        count={quiz.choices.length}
       />
 
       <ol className="mt-6 space-y-5">
@@ -350,7 +343,6 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
       <SectionHeading
         eyebrow="Self-graded"
         title="Essay questions"
-        count={quiz.essays.length}
       />
 
       <p className="mt-4 text-sm leading-7 text-ink-soft">
@@ -466,7 +458,6 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
       <SectionHeading
         eyebrow="Self-graded"
         title="Tree diagrams"
-        count={quiz.trees.length}
       />
 
       <p className="mt-4 text-sm leading-7 text-ink-soft">

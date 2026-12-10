@@ -24,16 +24,6 @@ export default async function QuizPage({
 
   if (!quiz) notFound();
 
-  const gradedTotal = quiz.trueFalse.length + quiz.choices.length;
-  const total = gradedTotal + quiz.essays.length + quiz.trees.length;
-
-  const stats = [
-    { label: "True or false", value: quiz.trueFalse.length },
-    { label: "Multiple choice", value: quiz.choices.length },
-    { label: "Essay", value: quiz.essays.length },
-    { label: "Tree diagram", value: quiz.trees.length },
-  ];
-
   return (
     <main
       dir="ltr"
@@ -70,7 +60,7 @@ export default async function QuizPage({
           aria-hidden="true"
         />
 
-        <div className="relative flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+        <div className="relative">
           <div>
             <div className="flex items-center gap-3">
               <span className="h-px w-8 bg-brass-soft/60" aria-hidden="true" />
@@ -85,31 +75,8 @@ export default async function QuizPage({
               {quiz.note}
             </p>
           </div>
-
-          <div className="shrink-0 border-t border-paper/15 pt-6 sm:border-t-0 sm:border-s sm:border-paper/15 sm:ps-10 sm:pt-0">
-            <p className="whitespace-nowrap font-display text-[28px] leading-[1.6] text-brass-soft sm:text-3xl">
-              {total} questions
-            </p>
-            <p className="mt-0.5 text-[11px] text-paper/60">
-              {gradedTotal} of them auto-graded
-            </p>
-          </div>
         </div>
       </header>
-
-      <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {stats.map((stat) => (
-          <div
-            key={stat.label}
-            className="border border-line bg-parchment px-5 py-4"
-          >
-            <dt className="text-[11px] text-ink-soft">{stat.label}</dt>
-            <dd className="mt-1 font-display text-2xl leading-none text-brand">
-              {stat.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
 
       <QuizRunner quiz={quiz} />
 
