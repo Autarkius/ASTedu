@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Quiz } from "../../lib/quizzes/types";
+import type { EssayQuestion, Quiz } from "../../lib/quizzes/types";
 
 const LETTERS = ["A", "B", "C", "D"];
 const API_URL = "https://as-tedu.vercel.app";
@@ -57,6 +57,9 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
   const [checking, setChecking] = useState<Record<number, boolean>>({});
   const [gradeErrors, setGradeErrors] = useState<Record<number, string>>({});
 
+  const essayItems: EssayQuestion[] = quiz.essayPool ?? quiz.essays ?? [];
+  const trees = quiz.trees ?? [];
+
   const gradedTotal = quiz.trueFalse.length + quiz.choices.length;
   const answered =
     Object.keys(trueFalse).length + Object.keys(choices).length;
@@ -89,7 +92,7 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
   }
 
   async function gradeEssay(index: number) {
-    const question = quiz.essays[index];
+    const question = essayItems[index];
     const answer = (answers[index] ?? "").trim();
 
     if (answer.length < 10) {
@@ -174,7 +177,7 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
       </div>
 
       <SectionHeading
-        eyebrow="Auto-graded"
+        eyebrow={quiz.essayPool ? "Part one" : "Auto-graded"}
         title="True or false"
       />
 
@@ -255,7 +258,7 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
       </ol>
 
       <SectionHeading
-        eyebrow="Auto-graded"
+        eyebrow={quiz.essayPool ? "Part one" : "Auto-graded"}
         title="Multiple choice"
       />
 
@@ -341,18 +344,27 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
       </ol>
 
       <SectionHeading
-        eyebrow="Self-graded"
+        eyebrow={quiz.essayPool ? "Part two" : "Self-graded"}
         title="Essay questions"
       />
 
       <p className="mt-4 text-sm leading-7 text-ink-soft">
-        Write your answer first, then reveal the model answer and compare.
-        Nothing you type here is saved.
+        {quiz.essayIntro ??
+          "Write your answer first, then reveal the model answer and compare. Nothing you type here is saved."}
       </p>
 
       <ol className="mt-6 space-y-5">
-        {quiz.essays.map((question, index) => (
+        {essayItems.map((question, index) => (
           <li key={index} className="border border-line bg-parchment p-6 sm:p-7">
+            {quiz.essayPool &&
+              (index === 0 ||
+                quiz.essayPool[index - 1].chapter !==
+                  quiz.essayPool[index].chapter) && (
+                <p className="mb-4 border-b border-line pb-3 text-[11px] uppercase tracking-[0.12em] text-brass">
+                  {quiz.essayPool[index].chapter}
+                </p>
+              )}
+
             <div className="flex items-start gap-4">
               <span className="mt-1 shrink-0 font-display text-lg leading-none text-brass/80">
                 {index + 1}
@@ -455,18 +467,17 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
         ))}
       </ol>
 
-      <SectionHeading
-        eyebrow="Self-graded"
-        title="Tree diagrams"
-      />
+      {trees.length > 0 && (
+        <>
+          <SectionHeading eyebrow="Self-graded" title="Tree diagrams" />
 
-      <p className="mt-4 text-sm leading-7 text-ink-soft">
-        Draw the tree for each sentence on paper first, then reveal the model
-        answer and compare the categories you used.
-      </p>
+          <p className="mt-4 text-sm leading-7 text-ink-soft">
+            Draw the tree for each sentence on paper first, then reveal the
+            model answer and compare the categories you used.
+          </p>
 
-      <ol className="mt-6 space-y-5">
-        {quiz.trees.map((question, index) => (
+          <ol className="mt-6 space-y-5">
+            {trees.map((question, index) => (
           <li key={index} className="border border-line bg-parchment p-6 sm:p-7">
             <div className="flex items-start gap-4">
               <span className="mt-1 shrink-0 font-display text-lg leading-none text-brass/80">
@@ -510,6 +521,9 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
           </li>
         ))}
       </ol>
+        </>
+      )}
     </div>
   );
 }
+

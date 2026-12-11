@@ -19,6 +19,12 @@ export type EssayQuestion = {
   keyPoints?: string[];
 };
 
+// An essay question taken from the end of a chapter, kept with the chapter it
+// came from so a pool of them can be shown grouped under its source.
+export type PoolQuestion = EssayQuestion & {
+  chapter: string;
+};
+
 export type TreeQuestion = {
   sentence: string;
   model: string;
@@ -32,6 +38,10 @@ export type Quiz = {
   note: string;
   trueFalse: TrueFalseQuestion[];
   choices: ChoiceQuestion[];
-  essays: EssayQuestion[];
-  trees: TreeQuestion[];
+  essays?: EssayQuestion[];
+  // End-of-chapter questions the student picks two or three of, instead of
+  // the fixed essay list.
+  essayPool?: PoolQuestion[];
+  essayIntro?: string;
+  trees?: TreeQuestion[];
 };
