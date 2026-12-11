@@ -25,6 +25,20 @@ export type PoolQuestion = EssayQuestion & {
   chapter: string;
 };
 
+// A form the student types: a case ending, a changed noun form, a verb form.
+export type TypedItem = {
+  prompt: string;
+  answer: string;
+  accept?: string[];
+  reason?: string;
+};
+
+export type DrillSection = {
+  title: string;
+  note?: string;
+  items: TypedItem[];
+};
+
 export type TreeQuestion = {
   sentence: string;
   model: string;
@@ -43,5 +57,7 @@ export type Quiz = {
   // the fixed essay list.
   essayPool?: PoolQuestion[];
   essayIntro?: string;
+  // Typed form drills: change the number, give the verb form, and so on.
+  drills?: DrillSection[];
   trees?: TreeQuestion[];
 };

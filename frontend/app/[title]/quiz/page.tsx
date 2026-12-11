@@ -88,9 +88,11 @@ export default async function QuizPage({
           Back to the subject summaries
         </Link>
         <p className="text-xs text-ink-soft">
-          {quiz.trees?.length
-            ? "Essays and trees reveal their model answers after you try"
-            : "Essays reveal their model answers after you try"}
+          {quiz.drills?.length
+            ? "Every answer is checked as you give it"
+            : quiz.trees?.length
+              ? "Essays and trees reveal their model answers after you try"
+              : "Essays reveal their model answers after you try"}
         </p>
       </div>
     </main>

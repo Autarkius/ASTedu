@@ -4,6 +4,15 @@ import { useMemo, useState } from "react";
 import type { EssayQuestion, Quiz } from "../../lib/quizzes/types";
 
 const LETTERS = ["A", "B", "C", "D"];
+
+// Typed Latin answers are compared without macrons, case or stray spaces.
+function normalizeForm(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z]/g, "");
+}
 const API_URL = "https://as-tedu.vercel.app";
 
 type Grade = { verdict: boolean; why: string; feedback: string };
@@ -56,15 +65,26 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
   const [grades, setGrades] = useState<Record<number, Grade>>({});
   const [checking, setChecking] = useState<Record<number, boolean>>({});
   const [gradeErrors, setGradeErrors] = useState<Record<number, string>>({});
+  const [drillInputs, setDrillInputs] = useState<Record<string, string>>({});
+  const [drillResults, setDrillResults] = useState<Record<string, boolean>>({});
 
   const essayItems: EssayQuestion[] = quiz.essayPool ?? quiz.essays ?? [];
+  const drillSections = quiz.drills ?? [];
+  const drillTotal = drillSections.reduce(
+    (sum, section) => sum + section.items.length,
+    0,
+  );
+  const drillCorrect = Object.values(drillResults).filter(Boolean).length;
   const trees = quiz.trees ?? [];
 
-  const gradedTotal = quiz.trueFalse.length + quiz.choices.length;
+  const gradedTotal =
+    quiz.trueFalse.length + quiz.choices.length + drillTotal;
   const answered =
-    Object.keys(trueFalse).length + Object.keys(choices).length;
+    Object.keys(trueFalse).length +
+    Object.keys(choices).length +
+    Object.keys(drillResults).length;
 
-  const correct = useMemo(() => {
+  const autoCorrect = useMemo(() => {
     let total = 0;
 
     quiz.trueFalse.forEach((question, index) => {
@@ -78,6 +98,8 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
     return total;
   }, [quiz, trueFalse, choices]);
 
+  const correct = autoCorrect + drillCorrect;
+
   const percent =
     gradedTotal === 0 ? 0 : Math.round((answered / gradedTotal) * 100);
 
@@ -89,6 +111,8 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
     setAnswers({});
     setGrades({});
     setGradeErrors({});
+    setDrillInputs({});
+    setDrillResults({});
   }
 
   async function gradeEssay(index: number) {
@@ -343,15 +367,133 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
         })}
       </ol>
 
-      <SectionHeading
-        eyebrow={quiz.essayPool ? "Part two" : "Self-graded"}
-        title="Essay questions"
-      />
+      {drillSections.map((section, sectionIndex) => (
+        <div key={section.title}>
+          <SectionHeading
+            eyebrow={quiz.essayPool ? "Part two" : "Auto-graded"}
+            title={section.title}
+          />
 
+          {section.note && (
+            <p className="mt-4 text-sm leading-7 text-ink-soft">
+              {section.note}
+            </p>
+          )}
+
+          <ol className="mt-6 space-y-4">
+            {section.items.map((item, itemIndex) => {
+              const key = `${sectionIndex}-${itemIndex}`;
+              const checked = drillResults[key];
+              const isRight = checked === true;
+              const accepted = [item.answer, ...(item.accept ?? [])].map(
+                normalizeForm,
+              );
+
+              return (
+                <li
+                  key={key}
+                  className="border border-line bg-parchment p-5 sm:p-6"
+                >
+                  <div className="flex items-start gap-4">
+                    <span className="mt-1 shrink-0 font-display text-lg leading-none text-brass/80">
+                      {itemIndex + 1}
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <p dir="auto" className="text-[15px] leading-7 text-ink">
+                        {item.prompt}
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap items-center gap-3">
+                        <input
+                          dir="ltr"
+                          value={drillInputs[key] ?? ""}
+                          disabled={checked !== undefined}
+                          onChange={(event) =>
+                            setDrillInputs((current) => ({
+                              ...current,
+                              [key]: event.target.value,
+                            }))
+                          }
+                          onKeyDown={(event) => {
+                            if (event.key !== "Enter") return;
+                            const value = drillInputs[key] ?? "";
+                            if (!normalizeForm(value)) return;
+                            setDrillResults((current) => ({
+                              ...current,
+                              [key]: accepted.includes(normalizeForm(value)),
+                            }));
+                          }}
+                          placeholder="Your answer"
+                          className="h-11 w-full max-w-xs border border-line bg-paper px-4 text-sm text-ink outline-none transition-colors duration-200 placeholder:text-ink-soft/60 hover:border-line-strong focus:border-brass disabled:bg-parchment disabled:text-ink"
+                        />
+
+                        <button
+                          type="button"
+                          disabled={
+                            checked !== undefined ||
+                            !normalizeForm(drillInputs[key] ?? "")
+                          }
+                          onClick={() => {
+                            const value = normalizeForm(drillInputs[key] ?? "");
+                            setDrillResults((current) => ({
+                              ...current,
+                              [key]: accepted.includes(value),
+                            }));
+                          }}
+                          className="h-11 border border-brass bg-brass px-5 text-sm text-paper transition-colors duration-200 hover:border-brand hover:bg-brand disabled:cursor-default disabled:opacity-50"
+                        >
+                          Check
+                        </button>
+                      </div>
+
+                      {checked !== undefined && (
+                        <div
+                          className={`mt-3 border-s-2 ps-4 ${
+                            isRight ? "border-brand" : "border-danger"
+                          }`}
+                        >
+                          <p
+                            className={`text-sm ${
+                              isRight ? "text-brand" : "text-danger"
+                            }`}
+                          >
+                            {isRight
+                              ? "Correct."
+                              : `Not quite. The answer is ${item.answer}.`}
+                          </p>
+                          {item.reason && (
+                            <p
+                              dir="auto"
+                              className="mt-1 text-sm leading-7 text-ink-soft"
+                            >
+                              {item.reason}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ))}
+
+      {essayItems.length > 0 && (
+        <SectionHeading
+          eyebrow={quiz.essayPool ? "Part two" : "Self-graded"}
+          title="Essay questions"
+        />
+      )}
+
+      {essayItems.length > 0 && (
       <p className="mt-4 text-sm leading-7 text-ink-soft">
         {quiz.essayIntro ??
           "Write your answer first, then reveal the model answer and compare. Nothing you type here is saved."}
       </p>
+      )}
 
       <ol className="mt-6 space-y-5">
         {essayItems.map((question, index) => (
