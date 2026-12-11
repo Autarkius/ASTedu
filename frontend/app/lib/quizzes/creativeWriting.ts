@@ -9,12 +9,26 @@ export const creativeWritingQuiz: Quiz = {
   subject: "الكتابة الإبداعية",
   cardTitle: "اختبار تدريبي على المنهج",
   title: "Practice exam: Creative Writing",
-  note: "Essay answers only, in the shape of the paper: pick any seven of these questions and give each answer the length it deserves. Every answer is checked against a model answer, and nothing you type here is saved.",
+  note: "Essay answers only, in the shape of the paper: pick any seven of these questions and give each answer the length it deserves. Every question is one printed at the end of a chapter, every answer is checked against a model answer, and nothing you type here is saved.",
   essayIntro:
-    "Answer any seven of these questions. The questions at the end of each chapter are the ones to know; write your answer, then check it, then read the model answer and compare. A long question deserves a long answer, a short one a short answer.",
+    "Answer any seven of these questions. Each one is printed at the end of a chapter of the book, which is where she said the questions come from. Write your answer, then check it, then read the model answer and compare. A long question deserves a long answer, a short one a short answer.",
   trueFalse: [],
   choices: [],
   essayPool: [
+    {
+      chapter: "Chapter One",
+      prompt:
+        "Define \"creative writing\" as implied in the chapter, and say how it differs from other forms of writing.",
+      model:
+        "The chapter treats creative writing as writing approached as a made thing: a craft that can be taught and learned, like the workshop crafts it compares itself to, whose purpose is to create worlds in language rather than to transmit information. It opens with Geoffrey de Vinsauf's medieval manual on style, which hammers raw material into sentences and calls the glory of a brief work saying nothing more or less than is fitting, and it imagines the blank page as open space, without dimension or time, where anything can grow and the only constraints are the writer's honesty and the scope of imagination. Three differences follow. Its aim is a world a reader can enter and live in rather than a message delivered, so the reader becomes a co-creator who fills the gaps the writer leaves. Its material is language itself, valued for its sound, rhythm and associations rather than used as a neutral carrier. And it is made by revision, since writing is rewriting, so the writer's own character is reshaped by the work.",
+      keyPoints: [
+        "Creative writing is writing approached as a made thing: a craft that can be taught and learned.",
+        "Its purpose is to create worlds in language rather than to transmit information.",
+        "The blank page as open space, limited only by the writer's honesty and imagination.",
+        "Language is the material, and the reader is a co-creator who fills the gaps left.",
+        "It is made by revision: writing is rewriting.",
+      ],
+    },
     {
       chapter: "Chapter One",
       prompt:
@@ -41,6 +55,20 @@ export const creativeWritingQuiz: Quiz = {
         "Composition works by deliberate sparseness: matters left unexplained or untold, economical without becoming opaque.",
         "The gaps invite the reader to fill them, so the reader co-creates the world of the text.",
         "Withholding must be deliberate, or the writing turns opaque.",
+      ],
+    },
+    {
+      chapter: "Chapter One",
+      prompt:
+        "Explain how creative writing can be both therapeutic and anti-therapeutic.",
+      model:
+        "The therapeutic case is that writing absorbs the writer and makes him feel more alive, concentrated and euphoric at once, and that it can recover something he had lost without noticing, his sense of wonder. Some writers find the practice therapeutic, and some teachers believe it helps with depression and social rehabilitation; more modestly, it contributes to self-development and self-awareness, because writing wakes you up, forcing you beyond ordinary attention and giving you perspectives on yourself and on others. The anti-therapeutic case is the other half of the same activity. Writers spend a great deal of time producing the opposite of what they wanted, storm-blind language and stillborn literature, and most days this feels more like anti-therapy than art therapy. To make truth through fiction and form, the writer must journey into an abyss in himself, and those journeys are unforgiving rather than consoling, leading to a sense of worthlessness and loss of direction. Good writers also keep a sharpened discrimination that lets very little of their own work pass, which is rewarding only with practice. The chapter's conclusion is that writing is more therapeutic when it is allowed to be both a pleasure and a form of work, rather than an outlet exclusively for emotions.",
+      keyPoints: [
+        "Therapeutic: writing absorbs the writer, makes him feel alive and can restore a sense of wonder.",
+        "It may aid self-development and self-awareness; writing wakes you up beyond ordinary attention.",
+        "Anti-therapeutic: the work often yields storm-blind language and stillborn literature instead of what was intended.",
+        "Making truth through fiction means a journey into an abyss, with worthlessness and loss of direction.",
+        "More therapeutic as both a pleasure and a form of work than as a pure outlet for emotion.",
       ],
     },
     {
@@ -113,45 +141,17 @@ export const creativeWritingQuiz: Quiz = {
       ],
     },
     {
-      chapter: "Dialogue and point of view",
+      chapter: "Chapter Three",
       prompt:
-        "What are the main functions of dialogue in creative writing, according to the chapter?",
+        "Describe the three main sources of characters discussed in the chapter: borrowed from life, emerging unbidden, created consciously.",
       model:
-        "Dialogue works on several levels at once. It is one of the main ways of revealing character directly: a character's choice of words, his vocabulary, his verbal tics and his accent tell the reader who he is, and where the writing is inside a character's head, dialogue can show the gap between what he says and what he thinks. It carries information the reader needs, the past, other people, the way the world works, without a lecture, because it arrives as exchange. It creates and sustains conflict: characters talk at cross purposes, press and withhold, and the scene moves forward on what is said and refused. It establishes relationships and the social world, since register and idiom show class, education, power and intimacy. It can be action in itself, a scene in which something happens rather than is reported. And it controls pace: short exchanges quicken a scene, long speeches slow it down. Because it is speech, it also gives the book its audible voice, the sound the reader hears. Its craft demands are accuracy of register and restraint: vocabulary appropriate to the character, mannerisms used sparingly.",
+        "The first source is life. In autobiography the writer draws on himself, and in biography on another real person, where the facts constrain him and the fictional techniques of scene, dialogue and selection are still needed to make a life readable; in fiction a real person is often the basis, and his characteristics are then changed and adapted for the story being written. The second source is that a character comes to the writer unbidden: he springs to mind and takes on vivid shape, sometimes arriving fully formed and known inside out without any conscious creation, perhaps because the writer is tapping into unknown aspects of his own personality. The third is conscious construction: the writer needs a particular character to fill a role, finds that he stubbornly refuses to come to life, and builds him deliberately, deciding what he looks like, his background and how he behaves. Whichever route is used, the chapter adds that listing a character's characteristics helps, his personal, social and family details and a history, because a character written from a position of knowledge comes across as more fully fleshed even when the reader is never told every quirk.",
       keyPoints: [
-        "Reveals character directly through word choice, vocabulary, verbal mannerisms and accent.",
-        "Shows the gap between what a character says and what he thinks.",
-        "Carries necessary information as exchange rather than exposition.",
-        "Creates conflict and moves the scene; establishes relationships, class and power through register.",
-        "Controls pace, and gives the text its audible voice; mannerisms must not be overdone.",
-      ],
-    },
-    {
-      chapter: "Dialogue and point of view",
-      prompt:
-        "Compare the first-person and third-person limited voices. What are the key emotional and technical differences between them?",
-      model:
-        "Both voices stay inside a single consciousness, and that is why they are often confused. First person says I: the narrator is a character in the story, so everything reaches the reader through his knowledge, his vocabulary and his bias. Emotionally that is the closest the novel comes to a voice, and it produces intimacy and confession, but it also produces unreliability and a hard limit: he cannot report what he does not know, cannot describe his own face, and cannot tell us what another character is thinking. Third person limited says he or she while staying inside one character's head. The narrator is outside, but the knowledge remains the character's, which keeps a little distance and gives the writer room to describe the character from outside as others might see him, and to move the centre of consciousness between chapters or scenes without breaking the book's frame. The emotional difference follows from that: first person makes the reader a confidant, third person limited makes the reader a close observer. Technically, first person ties the style of the book to the narrator's voice and constrains information most tightly; third person limited lets the prose keep the author's own style.",
-      keyPoints: [
-        "Both are confined to one consciousness, but the grammar differs: I versus he or she.",
-        "First person: the narrator is a character, which gives intimacy and unreliability and a strict limit on information.",
-        "Third person limited: an outside narrator inside one head, which keeps some distance and can describe the character from outside.",
-        "Third person limited can shift the centre of consciousness more easily.",
-        "Emotional effect: first person makes the reader a confidant, third person limited a close observer.",
-      ],
-    },
-    {
-      chapter: "Dialogue and point of view",
-      prompt:
-        "Examine the omniscient narrator. What challenges does this perspective present for modern writers, and why might it appear \"old-fashioned\"?",
-      model:
-        "The omniscient narrator knows everything: the past and the future, the thoughts of every character, and the meaning of what happens. He can also comment, judge and address the reader directly, as Fielding does throughout Tom Jones. The gain is range and authority: whole societies, long stretches of time, a world seen from above and understood. The challenges are real. Omniscience claims to know other minds, and that claim sits awkwardly with a culture that doubts anyone's authority to speak for other people. A narrator who already knows the ending can drain suspense, and one who explains what events mean slides easily into telling the reader what to think instead of letting a scene do the work. It also demands a consistent, audible narrative personality, which many modern writers do not want to sustain. It looks old-fashioned because it is the voice of the eighteenth- and nineteenth-century novel, the confident narrator of Fielding, Dickens and Eliot, and because modern fiction since Flaubert and James has preferred to withdraw the narrator and let a character's consciousness carry the story. It can still be used, but knowingly: broken up, made ironic, or handed to an unreliable voice.",
-      keyPoints: [
-        "The omniscient narrator knows all minds, all times and the meaning of events, and may comment or address the reader (Fielding).",
-        "Gains: range, authority, a whole world seen from above.",
-        "Challenges: the claim to know other minds, loss of suspense, sliding into telling, the demand for a strong narrative personality.",
-        "Reads old-fashioned as the voice of the eighteenth- and nineteenth-century novel.",
-        "Modern fiction since Flaubert and James withdraws the narrator and stays with a character's consciousness.",
+        "Borrowed from life: the self in autobiography, another real person in biography, a real person adapted for the story in fiction.",
+        "A character who comes unbidden, fully formed, perhaps from unknown parts of the writer's own personality.",
+        "A character built consciously to fill a role: appearance, background and behaviour decided deliberately.",
+        "Detailing personal, social and family facts, and inventing a history.",
+        "Writing from a position of knowledge makes the character convincing even when the details are not told.",
       ],
     },
   ],
