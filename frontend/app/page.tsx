@@ -265,7 +265,7 @@ export default function Home() {
                         </span>
                         {hasQuiz(subject.title) && (
                           <span className="border border-brass/35 px-2 py-[3px] text-[10px] leading-none text-brass">
-                            اختبار
+                            Q
                           </span>
                         )}
                       </div>
