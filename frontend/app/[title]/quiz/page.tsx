@@ -92,7 +92,9 @@ export default async function QuizPage({
             ? "Every answer is checked as you give it"
             : quiz.trees?.length
               ? "Essays and trees reveal their model answers after you try"
-              : "Essays reveal their model answers after you try"}
+              : quiz.trueFalse.length || quiz.choices.length
+                ? "Essays reveal their model answers after you try"
+                : "Each answer is checked against a model answer after you write"}
         </p>
       </div>
     </main>

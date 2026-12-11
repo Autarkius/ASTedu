@@ -100,8 +100,19 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
 
   const correct = autoCorrect + drillCorrect;
 
+  // A quiz made only of essays has nothing to mark as it goes, so the bar
+  // follows the essays that have been checked instead.
+  const essayChecked = Object.keys(grades).length;
+  const essayCorrect = Object.values(grades).filter(
+    (grade) => grade.verdict,
+  ).length;
+  const essayOnly = gradedTotal === 0 && essayItems.length > 0;
+  const barTotal = essayOnly ? essayItems.length : gradedTotal;
+  const barCorrect = essayOnly ? essayCorrect : correct;
+  const barAnswered = essayOnly ? essayChecked : answered;
+
   const percent =
-    gradedTotal === 0 ? 0 : Math.round((answered / gradedTotal) * 100);
+    barTotal === 0 ? 0 : Math.round((barAnswered / barTotal) * 100);
 
   function reset() {
     setTrueFalse({});
@@ -171,16 +182,16 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-baseline gap-2">
             <p className="font-display text-2xl leading-none text-brand">
-              {correct}
+              {barCorrect}
             </p>
             <p className="text-[11.5px] text-ink-soft sm:text-xs">
-              of {gradedTotal} correct
+              of {barTotal} correct
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <p className="hidden text-xs text-ink-soft sm:block">
-              answered {answered} of {gradedTotal}
+              answered {barAnswered} of {barTotal}
             </p>
             <button
               type="button"
@@ -200,6 +211,8 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
         </div>
       </div>
 
+      {quiz.trueFalse.length > 0 && (
+      <>
       <SectionHeading
         eyebrow={quiz.essayPool ? "Part one" : "Auto-graded"}
         title="True or false"
@@ -280,7 +293,11 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
           );
         })}
       </ol>
+      </>
+      )}
 
+      {quiz.choices.length > 0 && (
+      <>
       <SectionHeading
         eyebrow={quiz.essayPool ? "Part one" : "Auto-graded"}
         title="Multiple choice"
@@ -366,6 +383,8 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
           );
         })}
       </ol>
+      </>
+      )}
 
       {drillSections.map((section, sectionIndex) => (
         <div key={section.title}>
@@ -483,7 +502,13 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
 
       {essayItems.length > 0 && (
         <SectionHeading
-          eyebrow={quiz.essayPool ? "Part two" : "Self-graded"}
+          eyebrow={
+            quiz.essayPool
+              ? essayOnly
+                ? "Exam paper"
+                : "Part two"
+              : "Self-graded"
+          }
           title="Essay questions"
         />
       )}

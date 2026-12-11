@@ -7,6 +7,7 @@ export const quizSubjects = [
   "علم النحو والصرف",
   "تحليل الأسلوب",
   "لغة لاتينية",
+  "الكتابة الإبداعية",
 ];
 
 export function hasQuiz(subjectTitle: string): boolean {

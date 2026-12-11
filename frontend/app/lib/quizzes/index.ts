@@ -1,5 +1,6 @@
 import { normalizeArabic } from "../format";
 import { quizSubjects } from "./catalog";
+import { creativeWritingQuiz } from "./creativeWriting";
 import { latinQuiz } from "./latin";
 import { nahwQuiz } from "./nahw";
 import { stylisticsQuiz } from "./stylistics";
@@ -7,7 +8,7 @@ import type { Quiz } from "./types";
 
 export type { Quiz } from "./types";
 
-export const quizzes: Quiz[] = [nahwQuiz, stylisticsQuiz, latinQuiz];
+export const quizzes: Quiz[] = [nahwQuiz, stylisticsQuiz, latinQuiz, creativeWritingQuiz];
 
 // Keeps the home-page marker and the quiz list from drifting apart.
 if (process.env.NODE_ENV !== "production") {
