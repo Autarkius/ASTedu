@@ -636,39 +636,14 @@ export const stylisticsQuiz: Quiz = {
     },
     {
       chapter: "Chapter Four",
-      prompt: "There are two ways of looking at grammar when we analyze texts, clarify.",
-      model: "The two ways are prescriptive and descriptive. A prescriptive approach treats a native speaker's usage as right or wrong and lays down instructions for stylistically correct sentences: do not start a sentence with and, do not split an infinitive, do not end a sentence with a preposition. A descriptive approach describes what happens when the language is used and records what native speakers actually do, which is the approach the course takes. The choice matters for analysis because literature works by stretching and disrupting the structures of grammar. Where a prescriptive reader sees a mistake, a descriptive reader can ask what the deviation achieves. In the Carter extract, sentences begin with and and the last one ends with of, and those choices are deliberate features of the style rather than failures of correctness.",
-      keyPoints: [
-        "Prescriptive grammar treats usage as right or wrong and issues rules",
-        "Descriptive grammar records what native speakers actually do",
-        "The course takes the descriptive approach",
-        "Literary texts stretch and disrupt grammatical structures deliberately",
-        "The descriptive view lets us ask what a deviation achieves instead of calling it a mistake"
-      ]
-    },
-    {
-      chapter: "Chapter Four",
       prompt: "What is the difference between open and closed class words?",
-      model: "The open classes are the nouns, verbs, adjectives and adverbs, and they are open because the language keeps taking in new members: new nouns and verbs arrive with new things and new activities, and an adjective such as moonly or a verb such as unbe can be invented and still understood. The closed classes are the determiners, pronouns, prepositions and conjunctions, and they are closed because they form a small and almost fixed set that a speaker cannot add to: no one invents a new preposition or a new pronoun and expects to be understood. The difference is why invented words in a poem can be read at all. They are placed in open class slots, as brillig and slithy are, and the closed class words around them carry the grammatical structure that tells the reader which slot is which.",
+      model: "The open classes are the nouns, verbs, adjectives and adverbs, and they are open because the language keeps taking in new members: new nouns and verbs arrive with new things and new activities, and an adjective such as moonly or a verb such as unbe can be invented and still be understood. The closed classes are the determiners, pronouns, prepositions and conjunctions, and they are closed because they form a small and almost fixed set that a speaker cannot add to: no one invents a new preposition or a new pronoun and expects to be understood. The difference is why invented words in a poem can be read at all. They are placed in open class slots, as brillig and slithy are, and the closed class words around them carry the grammatical structure that tells the reader which slot is which.",
       keyPoints: [
         "Open classes: nouns, verbs, adjectives and adverbs, which accept new members",
         "Closed classes: determiners, pronouns, prepositions and conjunctions, a small almost fixed set",
         "New words can be invented in open classes and still be understood",
         "Closed class words cannot be invented without breaking the structure",
         "The closed class words around an invented word show which slot it fills"
-      ]
-    },
-    {
-      chapter: "Chapter Four",
-      prompt: "In the following extract, explain the linguistic potential that is used by the writer to produce some kind of aesthetic effect: 'It is most mad and moonly / and less it shall unbe / than all the sea which only / is deeper than the sea.'",
-      model: "The effect comes from deviation at the level of the word and of the sentence. Moonly is built by adding the adverb-forming suffix -ly to a noun, which produces an adjective the language does not have, and unbe is built by adding the negative prefix un- to the verb be, which produces a verb the language does not have. Both inventions sit inside ordinary grammatical frames, most mad and moonly, it shall unbe, so the reader recognises the pattern while the word filling it is new, and the new word is read through the pattern. The comparison less it shall unbe than all the sea which only is deeper than the sea cannot be literally true, because the sea cannot be deeper than itself. That paradox forces the reader to construct a meaning instead of receiving one, and the strained grammar carries the sense of something that surpasses nature and cannot be measured in ordinary terms.",
-      keyPoints: [
-        "Moonly is an invented adjective, formed by adding -ly to a noun",
-        "Unbe is an invented verb, formed by adding un- to be",
-        "Ordinary grammatical frames make the invented words stand out and guide their reading",
-        "The comparison with the sea that is deeper than the sea is paradoxical and not literally true",
-        "The deviation makes the reader construct the meaning",
-        "The effect is a sense of something surpassing nature and beyond ordinary measurement"
       ]
     }
   ]
