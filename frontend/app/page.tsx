@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CloseIcon, SearchIcon } from "./Components/Icons";
+import { hasQuiz } from "./lib/quizzes/catalog";
 import {
   normalizeArabic,
   ordinal,
@@ -258,9 +259,16 @@ export default function Home() {
                     </span>
 
                     <div className="relative flex items-center justify-between">
-                      <span className="font-display text-lg leading-none text-brass/80">
-                        {ordinal(index + 1)}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="font-display text-lg leading-none text-brass/80">
+                          {ordinal(index + 1)}
+                        </span>
+                        {hasQuiz(subject.title) && (
+                          <span className="border border-brass/35 px-2 py-[3px] text-[10px] leading-none text-brass">
+                            اختبار
+                          </span>
+                        )}
+                      </div>
                       <span
                         className="h-px w-10 bg-line-strong"
                         aria-hidden="true"
