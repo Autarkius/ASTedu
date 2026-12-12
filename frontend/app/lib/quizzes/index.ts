@@ -4,11 +4,18 @@ import { creativeWritingQuiz } from "./creativeWriting";
 import { latinQuiz } from "./latin";
 import { nahwQuiz } from "./nahw";
 import { stylisticsQuiz } from "./stylistics";
+import { worldLiteratureQuiz } from "./worldLiterature";
 import type { Quiz } from "./types";
 
 export type { Quiz } from "./types";
 
-export const quizzes: Quiz[] = [nahwQuiz, stylisticsQuiz, latinQuiz, creativeWritingQuiz];
+export const quizzes: Quiz[] = [
+  nahwQuiz,
+  stylisticsQuiz,
+  latinQuiz,
+  creativeWritingQuiz,
+  worldLiteratureQuiz,
+];
 
 // Keeps the home-page marker and the quiz list from drifting apart.
 if (process.env.NODE_ENV !== "production") {

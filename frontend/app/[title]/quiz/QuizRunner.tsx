@@ -42,6 +42,7 @@ function SectionHeading({
   eyebrow: string;
   title: string;
 }) {
+
   return (
     <div className="mt-14 flex items-end justify-between gap-6 border-b border-line pb-4">
       <div>
@@ -59,16 +60,18 @@ function SectionHeading({
 export default function QuizRunner({ quiz }: { quiz: Quiz }) {
   const [trueFalse, setTrueFalse] = useState<Record<number, boolean>>({});
   const [choices, setChoices] = useState<Record<number, number>>({});
-  const [openEssays, setOpenEssays] = useState<Record<number, boolean>>({});
+  const [openEssays, setOpenEssays] = useState<Record<string, boolean>>({});
   const [openTrees, setOpenTrees] = useState<Record<number, boolean>>({});
-  const [answers, setAnswers] = useState<Record<number, string>>({});
-  const [grades, setGrades] = useState<Record<number, Grade>>({});
-  const [checking, setChecking] = useState<Record<number, boolean>>({});
-  const [gradeErrors, setGradeErrors] = useState<Record<number, string>>({});
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [grades, setGrades] = useState<Record<string, Grade>>({});
+  const [checking, setChecking] = useState<Record<string, boolean>>({});
+  const [gradeErrors, setGradeErrors] = useState<Record<string, string>>({});
   const [drillInputs, setDrillInputs] = useState<Record<string, string>>({});
   const [drillResults, setDrillResults] = useState<Record<string, boolean>>({});
 
-  const essayItems: EssayQuestion[] = quiz.essayPool ?? quiz.essays ?? [];
+  const paperItems = quiz.paper ?? [];
+  const practiceItems: EssayQuestion[] = quiz.essayPool ?? quiz.essays ?? [];
+  const essayItems: EssayQuestion[] = [...paperItems, ...practiceItems];
   const drillSections = quiz.drills ?? [];
   const drillTotal = drillSections.reduce(
     (sum, section) => sum + section.items.length,
@@ -126,20 +129,19 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
     setDrillResults({});
   }
 
-  async function gradeEssay(index: number) {
-    const question = essayItems[index];
-    const answer = (answers[index] ?? "").trim();
+  async function gradeEssay(question: EssayQuestion, key: string) {
+    const answer = (answers[key] ?? "").trim();
 
     if (answer.length < 10) {
       setGradeErrors((current) => ({
         ...current,
-        [index]: "Write a little more before checking.",
+        [key]: "Write a little more before checking.",
       }));
       return;
     }
 
-    setGradeErrors((current) => ({ ...current, [index]: "" }));
-    setChecking((current) => ({ ...current, [index]: true }));
+    setGradeErrors((current) => ({ ...current, [key]: "" }));
+    setChecking((current) => ({ ...current, [key]: true }));
 
     try {
       const res = await fetch(`${API_URL}/api/grade/essay`, {
@@ -165,15 +167,133 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
         );
       }
 
-      setGrades((current) => ({ ...current, [index]: data as Grade }));
+      setGrades((current) => ({ ...current, [key]: data as Grade }));
     } catch (error) {
       setGradeErrors((current) => ({
         ...current,
-        [index]: (error as Error).message,
+        [key]: (error as Error).message,
       }));
     } finally {
-      setChecking((current) => ({ ...current, [index]: false }));
+      setChecking((current) => ({ ...current, [key]: false }));
     }
+  }
+
+  // One essay card, shared by the paper and the practice list, so both behave
+  // the same way and keep their answers apart.
+  function renderEssay(
+    question: EssayQuestion,
+    key: string,
+    number: number,
+    chapter?: string,
+  ) {
+    return (
+          <li key={key} className="border border-line bg-parchment p-6 sm:p-7">
+            {chapter && (
+              <p className="mb-4 border-b border-line pb-3 text-[11px] uppercase tracking-[0.12em] text-brass">
+                {chapter}
+              </p>
+            )}
+
+            <div className="flex items-start gap-4">
+              <span className="mt-1 shrink-0 font-display text-lg leading-none text-brass/80">
+                {number}
+              </span>
+
+              <div className="min-w-0 flex-1">
+                <p dir="auto" className="text-[15px] leading-7 text-ink">
+                  {question.prompt}
+                </p>
+
+                <textarea
+                  dir="auto"
+                  rows={4}
+                  value={answers[key] ?? ""}
+                  onChange={(event) =>
+                    setAnswers((current) => ({
+                      ...current,
+                      [key]: event.target.value,
+                    }))
+                  }
+                  placeholder="Write your answer here"
+                  className="mt-4 w-full border border-line bg-paper px-4 py-3 text-sm leading-7 text-ink outline-none transition-colors duration-200 placeholder:text-ink-soft/60 hover:border-line-strong focus:border-brass"
+                />
+
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    disabled={checking[key]}
+                    onClick={() => gradeEssay(question, key)}
+                    className="h-10 border border-brass bg-brass px-5 text-sm text-paper transition-colors duration-200 hover:border-brand hover:bg-brand disabled:cursor-default disabled:opacity-60"
+                  >
+                    {checking[key] ? "Checking..." : "Check my answer"}
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-expanded={Boolean(openEssays[key])}
+                    onClick={() =>
+                      setOpenEssays((current) => ({
+                        ...current,
+                        [key]: !current[key],
+                      }))
+                    }
+                    className="h-10 border border-brand px-5 text-sm text-brand transition-colors duration-200 hover:bg-brand hover:text-paper"
+                  >
+                    {openEssays[key] ? "Hide model answer" : "Show model answer"}
+                  </button>
+                </div>
+
+                {gradeErrors[key] && (
+                  <p className="mt-3 text-sm text-danger">{gradeErrors[key]}</p>
+                )}
+
+                {grades[key] && (
+                  <div
+                    className={`mt-4 border p-5 ${
+                      grades[key].verdict
+                        ? "border-brand/40 bg-brand/[0.04]"
+                        : "border-danger/40 bg-danger-bg"
+                    }`}
+                  >
+                    <p className="text-[10px] uppercase tracking-[0.12em] text-brass">
+                      Checked by Gemini
+                    </p>
+                    <p
+                      className={`mt-2 text-sm font-medium ${
+                        grades[key].verdict ? "text-brand" : "text-danger"
+                      }`}
+                    >
+                      {grades[key].verdict ? "Correct" : "Needs work"}
+                    </p>
+                    <p dir="auto" className="mt-1 text-sm leading-7 text-ink">
+                      {grades[key].why}
+                    </p>
+                    <p
+                      dir="auto"
+                      className="mt-2 whitespace-pre-line text-sm leading-7 text-ink-soft"
+                    >
+                      {grades[key].feedback}
+                    </p>
+                  </div>
+                )}
+
+                {openEssays[key] && (
+                  <div className="mt-4 border border-brass/40 bg-paper p-5">
+                    <p className="text-[10px] uppercase tracking-[0.12em] text-brass">
+                      Model answer
+                    </p>
+                    <p
+                      dir="auto"
+                      className="mt-2 whitespace-pre-line text-sm leading-7 text-ink"
+                    >
+                      {question.model}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </li>
+    );
   }
 
   return (
@@ -500,139 +620,58 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
         </div>
       ))}
 
-      {essayItems.length > 0 && (
-        <SectionHeading
-          eyebrow={
-            quiz.essayPool
-              ? essayOnly
-                ? "Exam paper"
-                : "Part two"
-              : "Self-graded"
-          }
-          title="Essay questions"
-        />
+      {paperItems.length > 0 && (
+        <>
+          <SectionHeading eyebrow="Exam paper" title="Essay questions" />
+
+          <p className="mt-4 text-sm leading-7 text-ink-soft">
+            {quiz.paperIntro ??
+              "Answer any two of these questions. Write your answer, then check it against the model answer and compare."}
+          </p>
+
+          <ol className="mt-6 space-y-5">
+            {paperItems.map((question, index) =>
+              renderEssay(question, `paper-${index}`, index + 1),
+            )}
+          </ol>
+        </>
       )}
 
-      {essayItems.length > 0 && (
-      <p className="mt-4 text-sm leading-7 text-ink-soft">
-        {quiz.essayIntro ??
-          "Write your answer first, then reveal the model answer and compare. Nothing you type here is saved."}
-      </p>
+      {practiceItems.length > 0 && (
+        <>
+          <SectionHeading
+            eyebrow={
+              quiz.paper
+                ? "Further practice"
+                : quiz.essayPool
+                  ? essayOnly
+                    ? "Exam paper"
+                    : "Part two"
+                  : "Self-graded"
+            }
+            title={quiz.paper ? "Topics from the course" : "Essay questions"}
+          />
+
+          <p className="mt-4 text-sm leading-7 text-ink-soft">
+            {quiz.essayIntro ??
+              "Write your answer first, then reveal the model answer and compare. Nothing you type here is saved."}
+          </p>
+
+          <ol className="mt-6 space-y-5">
+            {practiceItems.map((question, index) => {
+              const previous = quiz.essayPool?.[index - 1];
+              const chapter = quiz.essayPool?.[index]?.chapter;
+
+              return renderEssay(
+                question,
+                `practice-${index}`,
+                index + 1,
+                chapter && previous?.chapter !== chapter ? chapter : undefined,
+              );
+            })}
+          </ol>
+        </>
       )}
-
-      <ol className="mt-6 space-y-5">
-        {essayItems.map((question, index) => (
-          <li key={index} className="border border-line bg-parchment p-6 sm:p-7">
-            {quiz.essayPool &&
-              (index === 0 ||
-                quiz.essayPool[index - 1].chapter !==
-                  quiz.essayPool[index].chapter) && (
-                <p className="mb-4 border-b border-line pb-3 text-[11px] uppercase tracking-[0.12em] text-brass">
-                  {quiz.essayPool[index].chapter}
-                </p>
-              )}
-
-            <div className="flex items-start gap-4">
-              <span className="mt-1 shrink-0 font-display text-lg leading-none text-brass/80">
-                {index + 1}
-              </span>
-
-              <div className="min-w-0 flex-1">
-                <p dir="auto" className="text-[15px] leading-7 text-ink">
-                  {question.prompt}
-                </p>
-
-                <textarea
-                  dir="auto"
-                  rows={4}
-                  value={answers[index] ?? ""}
-                  onChange={(event) =>
-                    setAnswers((current) => ({
-                      ...current,
-                      [index]: event.target.value,
-                    }))
-                  }
-                  placeholder="Write your answer here"
-                  className="mt-4 w-full border border-line bg-paper px-4 py-3 text-sm leading-7 text-ink outline-none transition-colors duration-200 placeholder:text-ink-soft/60 hover:border-line-strong focus:border-brass"
-                />
-
-                <div className="mt-4 flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    disabled={checking[index]}
-                    onClick={() => gradeEssay(index)}
-                    className="h-10 border border-brass bg-brass px-5 text-sm text-paper transition-colors duration-200 hover:border-brand hover:bg-brand disabled:cursor-default disabled:opacity-60"
-                  >
-                    {checking[index] ? "Checking..." : "Check my answer"}
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-expanded={Boolean(openEssays[index])}
-                    onClick={() =>
-                      setOpenEssays((current) => ({
-                        ...current,
-                        [index]: !current[index],
-                      }))
-                    }
-                    className="h-10 border border-brand px-5 text-sm text-brand transition-colors duration-200 hover:bg-brand hover:text-paper"
-                  >
-                    {openEssays[index] ? "Hide model answer" : "Show model answer"}
-                  </button>
-                </div>
-
-                {gradeErrors[index] && (
-                  <p className="mt-3 text-sm text-danger">{gradeErrors[index]}</p>
-                )}
-
-                {grades[index] && (
-                  <div
-                    className={`mt-4 border p-5 ${
-                      grades[index].verdict
-                        ? "border-brand/40 bg-brand/[0.04]"
-                        : "border-danger/40 bg-danger-bg"
-                    }`}
-                  >
-                    <p className="text-[10px] uppercase tracking-[0.12em] text-brass">
-                      Checked by Gemini
-                    </p>
-                    <p
-                      className={`mt-2 text-sm font-medium ${
-                        grades[index].verdict ? "text-brand" : "text-danger"
-                      }`}
-                    >
-                      {grades[index].verdict ? "Correct" : "Needs work"}
-                    </p>
-                    <p dir="auto" className="mt-1 text-sm leading-7 text-ink">
-                      {grades[index].why}
-                    </p>
-                    <p
-                      dir="auto"
-                      className="mt-2 whitespace-pre-line text-sm leading-7 text-ink-soft"
-                    >
-                      {grades[index].feedback}
-                    </p>
-                  </div>
-                )}
-
-                {openEssays[index] && (
-                  <div className="mt-4 border border-brass/40 bg-paper p-5">
-                    <p className="text-[10px] uppercase tracking-[0.12em] text-brass">
-                      Model answer
-                    </p>
-                    <p
-                      dir="auto"
-                      className="mt-2 whitespace-pre-line text-sm leading-7 text-ink"
-                    >
-                      {question.model}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </li>
-        ))}
-      </ol>
 
       {trees.length > 0 && (
         <>

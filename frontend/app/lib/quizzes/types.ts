@@ -53,6 +53,10 @@ export type Quiz = {
   trueFalse: TrueFalseQuestion[];
   choices: ChoiceQuestion[];
   essays?: EssayQuestion[];
+  // The paper itself: a small set of questions the student answers a fixed
+  // number of, shown above the practice pool with its own introduction.
+  paper?: EssayQuestion[];
+  paperIntro?: string;
   // End-of-chapter questions the student picks two or three of, instead of
   // the fixed essay list.
   essayPool?: PoolQuestion[];
