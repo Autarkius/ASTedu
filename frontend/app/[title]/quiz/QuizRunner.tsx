@@ -206,7 +206,10 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
               </span>
 
               <div className="min-w-0 flex-1">
-                <p dir="auto" className="text-[15px] leading-7 text-ink">
+                <p
+                  dir="auto"
+                  className="whitespace-pre-line text-[15px] leading-7 text-ink"
+                >
                   {question.prompt}
                 </p>
 
