@@ -44,6 +44,15 @@ export type TreeQuestion = {
   model: string;
 };
 
+// A titled block of questions inside one quiz, for a paper that is made of
+// separate parts: terms to define, a passage to comment on, short answers.
+export type EssaySection = {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  items: EssayQuestion[];
+};
+
 export type Quiz = {
   subject: string;
   // Arabic label for the entry card on the subject page; the quiz itself is English.
@@ -61,6 +70,8 @@ export type Quiz = {
   // the fixed essay list.
   essayPool?: PoolQuestion[];
   essayIntro?: string;
+  // Titled question blocks, shown in the order they are given.
+  sections?: EssaySection[];
   // Typed form drills: change the number, give the verb form, and so on.
   drills?: DrillSection[];
   trees?: TreeQuestion[];

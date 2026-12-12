@@ -71,7 +71,13 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
 
   const paperItems = quiz.paper ?? [];
   const practiceItems: EssayQuestion[] = quiz.essayPool ?? quiz.essays ?? [];
-  const essayItems: EssayQuestion[] = [...paperItems, ...practiceItems];
+  const sectionBlocks = quiz.sections ?? [];
+  const sectionItems = sectionBlocks.flatMap((section) => section.items);
+  const essayItems: EssayQuestion[] = [
+    ...paperItems,
+    ...practiceItems,
+    ...sectionItems,
+  ];
   const drillSections = quiz.drills ?? [];
   const drillTotal = drillSections.reduce(
     (sum, section) => sum + section.items.length,
@@ -672,6 +678,28 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
           </ol>
         </>
       )}
+
+      {sectionBlocks.map((section, sectionIndex) => (
+        <div key={section.title}>
+          <SectionHeading eyebrow={section.eyebrow} title={section.title} />
+
+          {section.intro && (
+            <p className="mt-4 text-sm leading-7 text-ink-soft">
+              {section.intro}
+            </p>
+          )}
+
+          <ol className="mt-6 space-y-5">
+            {section.items.map((question, index) =>
+              renderEssay(
+                question,
+                `section-${sectionIndex}-${index}`,
+                index + 1,
+              ),
+            )}
+          </ol>
+        </div>
+      ))}
 
       {trees.length > 0 && (
         <>
