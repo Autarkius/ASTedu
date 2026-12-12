@@ -1,215 +1,201 @@
 import type { Quiz } from "./types";
 
-// Question bank for the early American literature subject, built on the nine
-// answers the course covers and on the shape of the EN312 paper: answer every
-// question, no choosing.
+// Question bank for the early American literature subject, built on the course
+// book and on the essay list the course fixes for each chapter.
 //
-// Section one defines terms, the way the paper's first question does.
-// Section two comments on a passage from a set text, the paper's heaviest
-// question. Section three is the short answer on a set text, the paper's last
-// question. Every question carries a model answer and the points the grader
-// checks against.
+// The exam gives three questions and the student answers two, so every question
+// here is an essay question and none of them is multiple choice. The chapter
+// labels follow the four parts of the book: exploration and discovery, colonial
+// America, the revolutionary period, and the new nation.
+//
+// Two questions from the revolutionary chapter replace the two devotional poems
+// the chapter carries, with the chapter's own historical introduction and
+// Wheatley's biography instead.
 export const earlyAmericanLiteratureQuiz: Quiz = {
   subject: "الأدب الأمريكي المبكر",
   cardTitle: "امتحان تدريبي على المنهج",
   title: "Practice exam: Early American Literature",
-  note: "Answer every question, in the shape of the paper: define the terms, comment on the passage in a full essay, then give a short answer to each of the last questions. Every question comes with a model answer and is checked against its key points. Nothing you type here is saved.",
+  note: "The exam gives three questions and you answer two. Every question below comes from the course's own essay list, grouped by the chapter it belongs to, and each one comes with a model answer and the points it is checked against. Nothing you type here is saved.",
   trueFalse: [],
   choices: [],
-  sections: [
+  essayIntro:
+    "Write the essay you would hand in: open with a thesis, move through the texts in order, quote the words you use, and close by answering the question you were asked. Then reveal the model answer and compare it with yours.",
+  essayPool: [
     {
-      eyebrow: "Section one",
-      title: "Define the following",
-      intro:
-        "Define each term in three or four sentences. A definition that only names the term earns nothing, so say what it means and where it does its work in the reading. Every term below is used in the course material itself.",
-      items: [
-        {
-          prompt: "The Puritan plain style.",
-          model:
-            "The plain style is the writing the Puritans of colonial America preferred, and the book defines it by what it removes: a style that lacked embellishment or ornamentation and strove for simplicity and accessibility to the average person. It eschewed classical allusions, it was didactic, intended to teach a lesson, rather than entertaining, and it showed limited variation in syntactical structures. Its figures came from the Bible or from everyday experience rather than from Greek and Roman literature.\n\nWilliam Bradford states the method himself in the opening of Of Plymouth Plantation, promising to begine at ye very roote & rise of the same and to endevor to manefest in a plaine stile, with singuler regard unto ye simple trueth in all things. The book sets the style against the more ornate style of European writers like William Shakespeare, where ornate writing aims to display skill while plain style is didactic, and it notes that the same taste appeared outside writing, in the narrow colour range of Puritan clothing.",
-          keyPoints: [
-            "The writing style of colonial Puritan America, defined by what it removes.",
-            "Lacked embellishment or ornamentation, and strove for simplicity and accessibility to the average person.",
-            "Eschewed classical allusions, and drew its figures from the Bible or everyday experience.",
-            "Didactic, intended to teach a lesson, rather than entertaining.",
-            "Limited variation in syntactical structures.",
-            "Bradford states it in his own words at the start of Of Plymouth Plantation: plain style, with regard to the simple truth in all things.",
-            "Set against the ornate style of European writers like Shakespeare.",
-          ],
-        },
-        {
-          prompt: "Typology.",
-          model:
-            "Typology is the Puritan way of reading, and the book defines it as the belief that all of human history and experience is part of a larger pattern of meanings that communicate God's will. The Bible was its first source, since the Puritans held it to be the most direct expression of God's will and read it for figures that prefigured later events.\n\nBradford applies it to the settlement itself. In his history Satan has always fought the Saincts, first by bloody death and cruell torments and then by errours, heresies, and wounderful dissentions, so the quarrels of his own day take their place in a war that began before them. The profane young seaman who curses the sick passengers is smitten with a grievous disease and becomes the first thrown overboard, and Bradford writes that his curses light on his own head. Squanto is a spetiall instrument sent of God for their good. In each case an event stops being an accident and becomes evidence of design, which is what typology does.",
-          keyPoints: [
-            "The Puritan belief that all of human history and experience is part of a larger pattern of meanings that communicate God's will.",
-            "The Bible is its first source, read as the most direct expression of God's will.",
-            "Bradford applies it: Satan has always fought the saints, by torments and then by errors, heresies and dissentions.",
-            "The profane seaman is smitten and becomes the first thrown overboard: his curses light on his own head.",
-            "Squanto is a special instrument sent of God for their good.",
-            "It turns events into evidence of divine design rather than accident.",
-          ],
-        },
-        {
-          prompt: "Predestination.",
-          model:
-            "Predestination is the doctrine that follows from Calvinism, the theology the Puritans subscribed to. Calvinism held that mankind was born depraved as a result of Adam's original sin, and that only God's intervention could save people from the damnation they deserved. Salvation came through unconditional election, which could not be earned through good behaviour and was limited to a relatively small number of people.\n\nPredestination is the eternal decree of God, by which He hath determined in Himself what He would have to become of every individual of mankind. The practical consequence the book stresses is a strange one: since the decree is fixed and hidden, one should always behave piously because one did not know one's destined outcome. The doctrine therefore does not free the Puritan from conduct; it makes conduct a duty without a guarantee.",
-          keyPoints: [
-            "A doctrine of Calvinism, the theology the Puritans followed.",
-            "Mankind born depraved through Adam's original sin, and only God's intervention could save people.",
-            "Salvation through unconditional election, which could not be earned through good behaviour.",
-            "Election is limited to a relatively small number of people.",
-            "Defined as the eternal decree of God determining what would become of every individual.",
-            "Practical result: one should always behave piously because one did not know one's destined outcome.",
-          ],
-        },
-        {
-          prompt: "The Earth Diver pattern.",
-          model:
-            "The Earth Diver is one of the two patterns the book explains in Native American creation stories, the other being the Emergence pattern. In Earth Diver stories a woman falls from a sky world into a watery world, and animals make dry land for her to live on. The book uses the Haudenosaunee Creation Story to define it: deep water covers the earth, a woman falls from the sky, huge ducks gather in council to break her fall, and a giant tortoise holds her while his growing body becomes an island.\n\nBecause the Seneca were one of the five tribes of that confederacy, the Origin of Folk Stories comes from the same oral world and can be compared with it directly. The Pima story answers the pattern point by point but follows neither pattern exactly, since its creator works alone in the dark and makes land from his own sweat rather than receiving it from a diving animal.",
-          keyPoints: [
-            "One of two patterns the book gives for Native American creation stories, with the Emergence pattern.",
-            "A woman falls from a sky world into a watery world, and animals make dry land.",
-            "The Haudenosaunee Creation Story is the book's example: ducks gather in council to break her fall, and the tortoise's growing body becomes an island.",
-            "The Seneca belonged to that confederacy, so their folk stories come from the same oral world.",
-            "The Pima story answers the pattern point by point but follows neither pattern exactly, since its creator works alone.",
-          ],
-        },
-        {
-          prompt: "The Revolutionary Period.",
-          model:
-            "The American eighteenth century is often called the Revolutionary or Early National period, because it coincided with the establishment of the soon-to-be United States. It was a century punctuated by warfare and nation building. The first major war was the French and Indian War, which began in 1754 with territorial disputes over the upper Ohio River Valley. Resentment peaked with the so-called Intolerable Acts of 1774, and the Battles of Lexington and Concord in April 1775 initiated the American Revolutionary War. The Constitution was later drafted and the Bill of Rights added, and both were finally ratified by the last state in 1790.\n\nFor the course the period matters twice: it is the world Phillis Wheatley's poetry belongs to, and it is the period in which the argument over slavery hardened, since the use of enslaved Africans grew through the seventeenth century even as the New England colonies were the first to codify slavery, in Massachusetts in 1641, and the first to forbid it, in Rhode Island in 1652.",
-          keyPoints: [
-            "The American eighteenth century, also called the Early National period, coinciding with the founding of the United States.",
-            "A century punctuated by warfare and nation building.",
-            "French and Indian War began in 1754 over the upper Ohio River Valley.",
-            "Resentment peaked with the Intolerable Acts of 1774; Lexington and Concord in April 1775 began the Revolutionary War.",
-            "Constitution drafted and Bill of Rights added, both ratified by the last state in 1790.",
-            "It is the world of Wheatley's poetry, and the period in which the argument over slavery hardened.",
-          ],
-        },
-        {
-          prompt: "Regionalism.",
-          model:
-            "Regionalism is the name the introduction to the Literature of the New Nation gives to the way American writers made their work American. The period's problem was that much of America's cultural understanding was shaped by the art and literature of Europe, and that a new American writer competed with English authors who were already famous. The answer was not to reject Europe but to naturalize it, which is what Washington Irving does when he takes German folk tales and fills them with American place and American scenery in The Sketch Book of Geoffrey Crayon, Gent.\n\nRegionalism is the general form of that answer: a writer could be American by being local, by writing about a particular village, river or forest instead of an imaginary European scene. The book adds that regionalism is something that continues throughout America's literature, extending even to today, so the term names both a solution to a problem of the 1790s and a habit that outlasted it.",
-          keyPoints: [
-            "The way writers of the new nation made their work American: being American by being local.",
-            "Writing about a particular village, river or forest instead of an imaginary European scene.",
-            "It answers the period's problem that American culture was shaped by Europe and competed with famous English authors.",
-            "The method is to naturalize a European form: Irving takes German folk tales and fills them with American place and scenery.",
-            "The book says regionalism continues throughout America's literature, extending to today.",
-          ],
-        },
-        {
-          prompt: "The heroic couplet.",
-          model:
-            "The heroic couplet is the verse form Phillis Wheatley learned from Alexander Pope, whom the book calls the master of the heroic couplet. It is built in pairs of rhyming lines, and Wheatley responds to Pope above all other English writers, along with Milton.\n\nTo Maecenas shows the form openly, in pairs such as shade and play'd, and same and flame, and the poem is filled with names from the classical world, Homer, Virgil, the Muses, Helicon, Parnassus and Maecenas himself. To the University of Cambridge, in New England is a verse address in heroic couplets to the students of Harvard College, and there the couplets carry an exhortation: the students must improve their privileges while they stay and suppress the deadly serpent in its egg, and the turn of the argument falls into a single pair of lines, Ye blooming plants of human race divine, / An Ethiop tells you 'tis your greatest foe. The form matters to the argument of the course, because an enslaved African woman in Boston writes in the metre of the oldest poetry of Europe and asks for a place in it.",
-          keyPoints: [
-            "Pairs of rhyming lines, the form Alexander Pope was master of.",
-            "Wheatley responds especially to Pope, and to Milton, in her reading.",
-            "To Maecenas is built in pairs of rhyming lines, as in shade and play'd, same and flame.",
-            "To the University of Cambridge, in New England is a verse address in heroic couplets to Harvard students.",
-            "To the University of Cambridge, in New England is a verse address in heroic couplets to Harvard students, carrying an exhortation and turning on the couplet An Ethiop tells you 'tis your greatest foe.",
-            "The borrowed form lets an enslaved African woman in Boston speak in the language of the oldest poetry of Europe and ask for a place in it.",
-          ],
-        },
+      chapter: "Chapter one",
+      prompt:
+        "Orality, Performance, and the Problem of Mediation: Native American oral literature was originally performative, relying on physical gestures, vocal expressions, and shared cultural assumptions. Analyse the literary and historical implications of committing these oral tales to written English near the turn of the 20th century. How do translation and editorial mediation affect the reader's understanding of these texts? Discuss with reference to the compilation context of stories like the Seneca \"Origin of Folk Stories\" or the Pima \"Story of Creation\".",
+      model:
+        "The tales in this chapter were not written to be read. They were told, and the telling carried part of the meaning. The book's own editor says it plainly: the stories were passed down orally for many years before they were committed to paper around the turn of the twentieth century, and many of them are performative as well as oral, so the words alone do not represent their full significance. Every question about these texts begins from that gap.\n\nThe Seneca story shows what is lost and what survives. Its author is not one person: the book prints VARIOUS AUTHORS above the title and names Arthur C. Parker's collection at the end, but the real authors are the storytellers who repeated it for generations and the listeners who answered at the right moments. What a reader receives is a transcript of a performance, with the gestures, the pauses and the answering voices removed, and what remains is a plot: a boy with no home, a flying canoe, a cliff with a face, a voice that asks for tobacco and sets the custom of a small gift for a story. The customs survive as instructions inside the text, since the story teaches its own telling, but the reader meets them as information rather than as practice.\n\nThe Pima story shows the same loss and adds a second layer. It reaches us through three named hands: J. William Lloyd collected the stories from the Pima through an interpreter in the early twentieth century, the teller was an old man called Comalk Hakw-Kih, Thin Buckskin, who said these were stories he used to hear his father tell, handed down from father to son, and the interpreter was Edward H. Wood, who certified in 1904 that the myths were correct and genuine to the best of his ability to interpret them. That certificate is the honest document of mediation: it claims fidelity and admits a limit in the same sentence.\n\nThe implications are literary and historical at once. Literarily, a written text fixes one version of a story that existed in many, and it turns a shared event into a private object that can be owned, printed and taught. The repetitions that look primitive on the page, four attempts before the world holds, are the marks of a telling built for memory and for an audience that answers. Historically, the date matters: these texts were written down at the moment the cultures that carried them were being dismantled, so the collection is both a rescue and a record of loss.\n\nThe book guards against one misuse. It warns that the selections are not representative of Native American culture as a whole, because there are thousands of different Native American tribes, all with distinct practices. A reader who treats one Seneca tale as the voice of Native America repeats the error the editor is trying to prevent. Mediation is therefore not a flaw to be corrected; it is the condition of reading these texts, and the honest reading names it and works with it.",
+      keyPoints: [
+        "The tales were oral and performative before they were written, and the book says the words alone do not represent their full significance.",
+        "They were committed to paper around the turn of the twentieth century, so the written text is a late record of an older practice.",
+        "The Seneca story has no single author: VARIOUS AUTHORS, collected by Arthur C. Parker, but authored by the storytellers and the listeners who answered them.",
+        "Its customs survive inside the text as instructions, the tobacco gift, Nio and Hen, which the reader meets as information rather than practice.",
+        "The Pima story reaches us through three hands: Lloyd the collector, Thin Buckskin the teller, and Edward Wood the interpreter.",
+        "Wood's 1904 certificate claims the myths are correct and genuine to the best of his ability, which is a claim of fidelity and an admission of limit.",
+        "Literarily, writing fixes one version of a many-versioned story and turns a shared performance into a text that can be owned and taught.",
+        "Historically, the tales were recorded while the cultures that carried them were being dismantled, so the collection is both a rescue and a record of loss.",
+        "The book warns the selections are not representative of Native American culture as a whole, since there are thousands of tribes with distinct practices.",
+        "Mediation is the condition of reading these texts, and an honest reading names it rather than pretending to an unmediated original.",
       ],
     },
     {
-      eyebrow: "Section two",
-      title: "Comment on the passage",
-      intro:
-        "This is the heaviest question on the paper, so answer it as a full essay: place the passage, work through it line by line in your own words, then say what the poem is doing with the language it borrows. Quote only the words you actually use.",
-      items: [
-        {
-          prompt:
-            "Comment on the following lines from \"To Maecenas\" by Phillis Wheatley. The lines in the middle are left out and marked, so place what is quoted inside the poem:\n\nMAECENAS, you, beneath the myrtle shade,\nRead o'er what poets sung, and shepherds play'd.\n...\nBut here I sit, and mourn a grov'ling mind,\nThat fain would mount, and ride upon the wind.\n...\nThen grant, Maecenas, thy paternal rays,\nHear me propitious, and defend my lays.",
-          model:
-            "The lines come from \"To Maecenas\", which appeared in Wheatley's Poems on Various Subjects, Religious and Moral in 1773, and the poem is an address to Maecenas, a patron of poets. Three moments of it are quoted here, and the gaps between them are marked.\n\nThe opening couplet is an address and a compliment at once. Maecenas, you, beneath the myrtle shade, / Read o'er what poets sung, and shepherds play'd. The patron is pictured at his ease, reading the oldest poetry there is, what poets sung, and the speaker places herself at the end of that line of readers rather than outside it.\n\nThe middle couplet is the turn, and the book calls it the centre of the poem: But here I sit, and mourn a grov'ling mind, / That fain would mount, and ride upon the wind. But marks the reversal, and sit answers the patron's ease in the shade. Grov'ling is the opposite of the flight the mind wants, since it would mount and ride upon the wind and it cannot. The lines the first gap covers make the failure concrete: she follows Homer, in whom celestial gods appear in mortal forms, and feels a deep felt horror thrill through all her veins; she turns to Virgil, whose strain flows in heav'nly numbers, and wishes she could rival his page; and then the music fails, because the fault'ring music dies upon my tongue.\n\nBetween that failure and the last couplet she remembers Terence, who, as the book's note says, was an African by birth, and the memory changes the question. She asks the Muses why this partial grace was given to one alone of Afric's sable race. The complaint is not that she has no talent; it is that the grace has been given once, to one man, and that the one man was African.\n\nThe closing couplet turns the complaint into a request: Then grant, Maecenas, thy paternal rays, / Hear me propitious, and defend my lays. Grant, hear and defend are three imperatives in two lines, paternal rays keeps the image of light and shelter at once, and lays is the poem itself. What she asks for is exactly what a patron gives, protection.\n\nSo the whole passage is a request for protection made in the borrowed voice of classical poetry, and at the same time a quiet claim that an African poet can stand in that line. The form is the couplet Pope was master of, and the poem is filled with names from the classical world, Homer, Virgil, the Muses, Helicon, Parnassus and Maecenas himself. The book's point is that a poem by an enslaved African woman in Boston speaks in the language of the oldest poetry of Europe and asks for a place in it.",
-          keyPoints: [
-            "The lines come from \"To Maecenas\", printed in Poems on Various Subjects, Religious and Moral in 1773, and the poem is an address to Maecenas, a patron of poets.",
-            "The opening couplet pictures the patron beneath the myrtle shade, reading what poets sung and shepherds play'd.",
-            "It places the speaker in that line of poetry rather than outside it.",
-            "The middle couplet is the turn, which the book calls the centre of the poem: But here I sit, and mourn a grov'ling mind.",
-            "Grov'ling is the opposite of the flight the mind wants, that fain would mount and ride upon the wind.",
-            "The lines between show the failure: Homer's celestial gods, a deep felt horror in her veins, Virgil's heav'nly numbers, and the fault'ring music dying upon her tongue.",
-            "Between the failure and the close she remembers Terence, an African by birth, and asks the Muses why partial grace was given to one alone of Afric's sable race.",
-            "The closing couplet turns complaint into a request: grant thy paternal rays, hear me propitious, and defend my lays.",
-            "Grant, hear and defend are three imperatives, and what they ask for is what a patron gives, protection.",
-            "The passage is a request for protection in the borrowed voice of classical poetry, and a quiet claim that an African poet can stand in that line.",
-            "The form is the couplet Pope was master of, and the names are Homer, Virgil, the Muses, Helicon, Parnassus and Maecenas.",
-          ],
-        },
+      chapter: "Chapter one",
+      prompt:
+        "Rhetorical Strategy in Columbus's Letter of Discovery: Analyse Christopher Columbus's primary audience and objectives in his 1493 Letter of Discovery addressed to Lord Raphael Sanchez. How does Columbus employ promotional language, idealise the natural landscape, and frame the character of the Indigenous peoples to satisfy his royal patrons and secure future funding for his voyages?",
+      model:
+        "The letter is not a report; it is a case for another voyage. Its addressee is Lord Raphael Sanchez, treasurer to Ferdinand and Isabella, so the audience behind the audience is the crown that paid for the first crossing and would have to pay for the second. Everything in the letter can be read as an answer to one question the patrons are asking: was this worth the money, and will more of it be worth more.\n\nThe first strategy is possession, stated as ritual. Columbus reports taking possession of numerous Caribbean islands in thirty-three days without resistance, by public proclamation and unfurling of the King's standard, and he renames them as he goes: Guanahani becomes San Salvador, then Johana, Hispana, Fernandina, Hysabella. The renaming does the work of a legal document. A place that has a Spanish name and a proclamation read over it is claimed in the only way the crown's lawyers will accept, and the speed of it, thirty-three days, flatters the patrons with the size of what they now hold.\n\nThe second strategy is abundance, described in the language of a paradise. The islands are fertile, filled with lofty trees reaching to the stars, nightingales singing in November, harbours, several kinds of palm, fields, and all different metals except iron. The catalogue is not observation for its own sake. Nightingales in November and trees to the stars are the details a European reader will hear as Eden, and the metals are the details an investor will hear as return. The same sentence works on both.\n\nThe third strategy is the framing of the people, and it is the most calculated part of the letter. The inhabitants are timid and full of terror, unclothed, guileless and honest, without iron or weapons. Timidity removes the threat that would make the venture expensive; guilelessness makes trade easy; the absence of iron and weapons makes the islands easy to hold. He adds that they traded gold and cotton for trifles, broken dish pieces and glass straps, and that he stopped the unfair trade in order to be just and to win their affection, which turns a complaint about exploitation into evidence of his own virtue. He reports that the islanders believed the ships and crew came from heaven, and that their shared language makes them ready candidates for conversion, which supplies the religious warrant the crown needs.\n\nAway from the court, the letter also promises. He offers as much gold as they have need of, with spices, cotton, mastic, aloes and heathen slaves, in return for modest continued support. That sentence is the point of the whole document: the first voyage is presented as a sample and the second as an investment. The rumours he passes on, of a province where people are born with tails, of a fierce man-eating tribe, of warrior women on an island, belong to the same rhetoric, since they make the unexplored interior sound both dangerous and worth exploring.\n\nRead this way, the letter is a model of promotional prose: possession performed as ceremony, nature idealised into wealth, and the people described in whatever terms serve the request. Its most revealing word is the one he gets wrong. He calls the inhabitants Indians because he believes he has reached the Indian Sea near Cathay, and the mistake sits in the letter as evidence that the document is a projection of what the voyage was supposed to find rather than a record of what it found.",
+      keyPoints: [
+        "The letter is addressed to Lord Raphael Sanchez, treasurer to the monarchs, so the real audience is the crown that funded the voyage.",
+        "Its purpose is a case for a second voyage: was the first worth the money, and will more be worth more.",
+        "Possession is performed as ritual: thirty-three days, public proclamation, the King's standard unfurled, no resistance.",
+        "Renaming the islands for Spanish places and royals turns discovery into a legal claim.",
+        "The landscape is idealised in the language of paradise: trees reaching to the stars, nightingales in November, harbours, palms, all metals except iron.",
+        "Abundance serves two readers at once, the European who hears Eden and the investor who hears return.",
+        "The people are framed as timid, guileless, unclothed and without iron or weapons, which removes threat and makes the islands easy to hold.",
+        "The trade in gold for trifles is reported together with his stopping it, turning exploitation into evidence of justice.",
+        "Conversion and the belief that the ships came from heaven supply the religious warrant the crown needs.",
+        "The offer of gold, spices, cotton, mastic, aloes and heathen slaves for modest support is the document's real purpose.",
+        "Calling the inhabitants Indians, because he thought he had reached the Indian Sea near Cathay, shows the letter projecting what the voyage was meant to find.",
       ],
     },
     {
-      eyebrow: "Section three",
-      title: "Short answers",
-      intro:
-        "Give a short answer to each question. A list is what is asked for, so number the points and keep each one to a sentence or two, with the words of the text where you have them.",
-      items: [
-        {
-          prompt:
-            "List the customs the voice sets for the telling of stories in \"Origin of Folk Stories\" (Seneca), and say what that story explains that the Haudenosaunee Creation Story does not.",
-          model:
-            "1. The gift comes first. On the first night the voice says, Give me some tobacco, and when Gaqka throws it over the cliff the voice says, Now I will tell you a story. Then it fixes the practice: It shall be the custom here after to present me with a small gift for my stories.\n\n2. The listeners answer as they listen. The voice teaches Gaqka to answer Nio when a story is announced, and Hen while it is told.\n\n3. The ending has its own words. The teller waits for Da'neho nigaga'is, which the book translates as So thus finished is the length of my story.\n\n4. The tale is kept as a trophy. The woman he marries gives him a pouch to hold a trophy for every tale.\n\n5. What the story explains is a cultural practice, not the physical world: why people give tobacco, why listeners answer Nio and Hen, and why legends exist. The Haudenosaunee Creation Story explains the physical world instead, since deep water covers the earth, a woman falls from the sky, huge ducks gather in council to break her fall, and a giant tortoise holds her while his growing body becomes an island.\n\n6. The two belong to the same oral world, because the Seneca were one of the five tribes of that confederacy, and the book says such accounts show the different ways in which cultures explain themselves to themselves.",
-          keyPoints: [
-            "The voice asks for tobacco, and sets the custom of a small gift for its stories.",
-            "The listeners answer Nio when a story is announced and Hen while it is told.",
-            "The ending is Da'neho nigaga'is, So thus finished is the length of my story.",
-            "The wife gives Gaqka a pouch for a trophy for every tale.",
-            "It explains a cultural practice, why people give tobacco, why listeners answer, and why legends exist.",
-            "The Creation Story explains the physical world instead: deep water, a woman falling, ducks breaking her fall, a tortoise whose body becomes an island.",
-            "The Seneca were one of the five tribes, so both come from the same oral world, showing the different ways cultures explain themselves to themselves.",
-          ],
-        },
-        {
-          prompt:
-            "List the purposes of William Bradford's Of Plymouth Plantation, regarding the settlement at Plymouth.",
-          model:
-            "1. To record the settlement from its beginning, in his own declared method: he promises to begine at ye very roote & rise of ye same and to endevor to manefest in a plaine stile, with singuler regard unto ye simple trueth in all things. The sentence is both a purpose and an example of the style it describes.\n\n2. To answer the growth of Non-Separatist settlers, whom he saw as competing with the Separatists. He started the chronicle largely in response to them, so the book is an argument about who the colony belongs to as much as a record of what happened in it.\n\n3. To read the whole enterprise as proof of God's design. Satan has always fought the Saincts; the profane young seaman who curses the sick is smitten and becomes the first thrown overboard, his curses lighting on his own head; the pilgrims fall on their knees and bless the God of heaven when they reach land; Squanto is a spetiall instrument sent of God for their good.\n\n4. To set down the Mayflower Compact as the colony's foundation, printed in full in the history as the first foundation of their govermente, which matches his holding to its democratic principles as governor.\n\n5. To record the landing and the first Thanksgiving, the events for which the book is read.\n\n6. To warn. The history ends in worry rather than triumph: as their stocks grow the people scatter, and the church must also be devided, which Bradford fears will be ye ruine of New-England.",
-          keyPoints: [
-            "To begin at the very root and rise of the settlement, and to write in a plain style with regard to the simple truth in all things.",
-            "To answer the growth of Non-Separatist settlers, whom Bradford saw as competing with the Separatists.",
-            "To read the settlement as proof of God's design, in the manner of typology.",
-            "To set down the Mayflower Compact as the first foundation of their government.",
-            "To record the landing and the first Thanksgiving.",
-            "To warn that scattering and division will be the ruin of New England.",
-          ],
-        },
-        {
-          prompt:
-            "List the problems the introduction to the Literature of the New Nation says American writing faced, and the answers it gives.",
-          model:
-            "1. A national literature is a problem, not a fact. A country can win a war and still not have a culture of its own, and that is the doubt standing behind every other argument in the introduction.\n\n2. Europe set the terms. Much of America's cultural understanding was shaped by the art and literature of Europe, and there was an assumption that culture was for the socially elite.\n\n3. The competition was real. Many Americans still read and circulated European books, so a new American writer competed with English authors who were already famous.\n\n4. Two arguments followed from that: controversy among artists and writers about how to develop an American culture that was different, and controversy in the country at large about creating an American language distinct from the English of Great Britain.\n\n5. Fiction was attacked and read anyway. There was a significant controversy about the reading of fiction, and yet the novel became widely popular during the late eighteenth and early nineteenth centuries; the introduction defends it by treating that popularity as evidence of what readers wanted.\n\n6. The answer is not to reject Europe but to naturalize it. Washington Irving takes German folk tales and fills them with American themes and American scenery in The Sketch Book of Geoffrey Crayon, Gent., which is the method of the whole group: take a European form, fill it with American material, and make the result belong to the new nation.\n\n7. The subjects are American. The introduction lists the wilderness, local landscapes, rural villages, issues of slavery and images of native peoples, and it names regionalism as the way individual writers embrace them: a writer could be American by being local, by writing about a particular village, river or forest instead of an imaginary European scene. The book adds that regionalism continues throughout America's literature, extending even to today.",
-          keyPoints: [
-            "A national literature is a problem, not a fact: a country can win a war and still not have a culture of its own.",
-            "America's cultural understanding was shaped by the art and literature of Europe, with an assumption that culture was for the socially elite.",
-            "Americans still read and circulated European books, so a new writer competed with English authors already famous.",
-            "Two controversies followed: how to develop a different American culture, and how to create an American language distinct from British English.",
-            "Fiction was attacked yet the novel became widely popular, and the introduction treats that popularity as evidence of what readers wanted.",
-            "The answer is to naturalize Europe, not reject it: Irving fills German folk tales with American themes and scenery in The Sketch Book.",
-            "The American subjects are the wilderness, local landscapes, rural villages, slavery and native peoples.",
-            "Regionalism is the way writers embrace them: being American by being local, and it continues through American literature to today.",
-          ],
-        },
-        {
-          prompt:
-            "List the ways Judith Sargent Murray attacked the assumption that women are inferior, and what she said when she put the mask of Vigilius aside.",
-          model:
-            "1. She used logic, scientific method and wit. The book puts her method in one sentence: with logic, scientific method and wit, Murray targeted societal constructs that both assumed and imposed on women their inferiority, adversely affecting their spiritual and mental well-being. Logic means argument rather than complaint, scientific method means observation and proof, the language of the new nation's educated men, and wit means she could make her opponents ridiculous as well as wrong.\n\n2. She aimed at constructs, not at men. Her target was the assumptions a society builds and then treats as nature, which is why her case is not a quarrel between the sexes.\n\n3. She made the case moral by naming the damage. Because these constructs injure women's spiritual and mental well-being, the wrong is not a matter of manners but of harm.\n\n4. She argued for equal education as the remedy, the means of correcting the wrongs she described.\n\n5. She argued from her universalist faith that women should hold themselves in reverence. Religion becomes a reason for self-respect rather than for silence, since a woman who is reverent toward herself will not accept a doctrine of her own inferiority.\n\n6. She published as Vigilius, or the Gleaner, a male pseudonym, and tested her readers with it. At the end of The Gleaner, in 1798, she put the pseudonym aside and presented her true self, explaining her deception as due to her doubts of her works being taken seriously if known from the start as written by a woman. That confession is the sharpest argument in the book, because the pseudonym proves the prejudice it was meant to escape. The Gleaner was also her most profitable work, which shows the argument found readers.",
-          keyPoints: [
-            "With logic, scientific method and wit, she targeted societal constructs that assumed and imposed women's inferiority.",
-            "Her target was constructs, the assumptions a society builds and then treats as nature, not men.",
-            "She named the damage: the constructs adversely affected women's spiritual and mental well-being, which makes the case moral.",
-            "Equal education was her remedy, the means of correcting the wrongs.",
-            "Her universalist faith made reverence for oneself a duty, so religion became a reason for self-respect rather than silence.",
-            "She published as Vigilius, or the Gleaner, a male pseudonym that tested her readers.",
-            "At the end of The Gleaner (1798) she set the mask aside and presented her true self.",
-            "She explained the deception as doubt that her work would be taken seriously if known to be a woman's, which proves the prejudice the pseudonym escaped.",
-            "The Gleaner was her most profitable work, evidence that the argument found readers.",
-          ],
-        },
+      chapter: "Chapter two",
+      prompt:
+        "Separatists versus Non-Separatists and Settlement Ideals: Compare the religious and economic motivations of the Plymouth Separatists led by William Bradford with the Massachusetts Bay Non-Separatist Puritans led by John Winthrop. How do their differing goals show in their core civic and religious documents, the Mayflower Compact and Winthrop's A Model of Christian Charity?",
+      model:
+        "The two colonies came from the same English argument and drew opposite conclusions from it. Both groups wanted the Church of England reformed. The Separatists concluded that it could not be reformed from inside and left it, while the non-Separatist Puritans concluded that it could be purified from within and stayed, then carried the institution with them. The book states the difference directly: the non-separatists, like John Winthrop's company, wanted to correct the Anglican Church from within, while the separatists, represented by William Bradford's Plymouth company, wanted to leave it.\n\nThe economic motives were mixed on both sides, and the mixture explains the documents. Jamestown in 1607 was founded as a commercial venture, and the Mayflower group of 1620 represented a mix of goals, since some were Separatists and others had commercial interests. That mixture is exactly what made the Mayflower Compact necessary. Some passengers argued that the patent they held was for Virginia, not New England, and that landing outside its terms left them under no government at all. The Compact answers them by making government out of agreement rather than out of a charter: the signers covenant and combine themselves into a civill body politick for their better ordering and preservation, and agree to enact just and equall lawes. It is a civic document with a religious frame, signed in the presence of God and of one another, and its principle is consent.\n\nWinthrop's sermon is the other kind of document. Delivered aboard the Arbella in 1630 to a company that already held a charter, A Model of Christian Charity does not found a government; it explains what the government is for. Winthrop speaks plainly and clearly of an earthly life in the wilderness, and he sets the community a standard: a harmonious, selfless society bound by love, watched by the world, a city upon a hill. Where the Compact says who may govern and by what right, the sermon says what the governed owe each other and what failure will look like.\n\nThe difference of position shows in the two men's careers and in their writing. Bradford was elected governor after Carver's death and re-elected thirty times, and he wrote a chronicle of years, with storms, sickness and quarrels, in the plain style. Winthrop was chosen governor in 1629 and held the position for twenty years, and he wrote the principles of the community he governed. One records an experiment, the other states its theory.\n\nWhat they share is the goal the book names for both: a community built around religious principles that could stand as a model. What separates them is the question each document answers. The Mayflower Compact answers how a company with no charter over its land may still bind itself, and it answers with consent. A Model of Christian Charity answers what that binding is for, and it answers with example. Plymouth's ideal was a body of people who had left; Massachusetts Bay's ideal was a body of people who had stayed and would be watched.",
+      keyPoints: [
+        "Both groups wanted the Church of England reformed; the Separatists left it, the non-Separatists stayed to purify it from within.",
+        "The book states the split directly: Winthrop's company wanted to correct the church from within, Bradford's Plymouth company wanted to leave it.",
+        "Plymouth's 1620 company was a mix of Separatists and commercial investors, and that mix produced the Mayflower Compact.",
+        "The Compact answered the argument that the patent was for Virginia, so landing in New England left the passengers under no government.",
+        "It covenants the signers into a civill body politick for their better ordering and preservation, to enact just and equall lawes: government by consent.",
+        "Winthrop's sermon of 1630 does not found a government but states what it is for: a selfless community bound by love, a city upon a hill.",
+        "Bradford governed Plymouth and was re-elected thirty times; Winthrop governed Massachusetts Bay for twenty years.",
+        "Bradford wrote a chronicle of years in the plain style; Winthrop wrote the principles of the community he governed.",
+        "Both aimed at a community built on religious principles that could stand as a model.",
+        "The Compact answers how the company may bind itself, by consent; the sermon answers what the binding is for, by example.",
+      ],
+    },
+    {
+      chapter: "Chapter two",
+      prompt:
+        "Puritan Theology, Typology, and Divine Providence: Analyse how Calvinist doctrines, such as total depravity, unconditional election and predestination, shaped early New England thought and daily living. How does William Bradford use typological readings of events, such as the death of the profane seaman or the rescue of John Howland, to show providence in Of Plymouth Plantation?",
+      model:
+        "The Puritans subscribed to Calvinist theology, and the book sets out what that meant. Mankind was born depraved as a result of Adam's original sin, and only God's intervention could save people from the damnation they deserved. Salvation came through unconditional election, which could not be earned through good behaviour and was limited to a relatively small number of people. From this came predestination, the eternal decree of God by which He had determined what would become of every individual of mankind.\n\nThe doctrines shaped daily living in a way that looks contradictory from outside. If salvation cannot be earned, effort is pointless; yet the Puritans held that one should always behave piously because one did not know one's destined outcome. The result is a life of examination. Conduct becomes a duty without a guarantee, and every event, public or private, becomes readable, since a God who has decreed the end may also be showing signs along the way. That habit of reading is what the book calls typology: the belief that all of human history and experience is part of a larger pattern of meanings that communicate God's will. The Bible was its first source, the most direct expression of that will, but the Puritans extended the habit to their own history.\n\nBradford's history is built on that extension. He opens by promising to begin at the very root and rise of the settlement and to write in a plain style with regard to the simple truth in all things, and then he reads the whole enterprise as one pattern. Satan has always fought the saints, first by bloody death and cruel torments, then by errors, heresies and wonderful dissentions, so the quarrels of his own day take their place in a war older than the colony.\n\nThe two episodes the question names are the method in miniature. A proud and very profane young man among the seamen curses the sick passengers, and it pleased God to smite him with a grievous disease; he becomes the first thrown overboard, and Bradford writes that his curses light on his own head, noting that it was an astonishment to all his fellows, who took it as the just hand of God upon him. The death is not reported as an accident of a hard crossing but as a judgement, and the community is invited to read it. The rescue of John Howland works the same way in the other direction: he falls overboard in a storm, catches hold of the topsail halliards, and is saved, and Bradford records that he lived many years after and became a profitable member both in church and commonwealth. A death and a rescue become a pair of signs, one of judgement and one of mercy.\n\nSquanto belongs to the same reading. Bradford calls him a special instrument sent of God for their good beyond their expectation, which turns a piece of extraordinary luck into evidence of design. The effect on the reader is the point: a chronicle arranged this way does not merely record the colony, it argues that the colony is being watched, and it teaches the community to read its own life the same way.",
+      keyPoints: [
+        "Calvinism held that mankind was born depraved through Adam's original sin, and only God's intervention could save people.",
+        "Salvation came through unconditional election, which could not be earned and was limited to a relatively small number of people.",
+        "Predestination is the eternal decree of God determining what would become of every individual.",
+        "The practical result was a life of examination: behave piously because you do not know your destined outcome.",
+        "Typology is the belief that all of human history and experience is part of a pattern of meanings that communicate God's will.",
+        "The Bible was its first source, the most direct expression of God's will, and the Puritans extended the habit to their own history.",
+        "Bradford reads the colony as one pattern: Satan has always fought the saints, by torments and then by errors and dissentions.",
+        "The profane seaman curses the sick, is smitten with a grievous disease and is the first thrown overboard, his curses lighting on his own head.",
+        "The rescue of John Howland, who caught the topsail halliards and lived to be a profitable member, reads as the sign in the other direction.",
+        "Squanto is a special instrument sent of God, turning luck into evidence of design.",
+        "The effect is that the chronicle teaches the community to read its own life as a pattern of judgement and mercy.",
+      ],
+    },
+    {
+      chapter: "Chapter three",
+      prompt:
+        "Classical Inheritance and the Claim to a Place in Poetry: \"To Maecenas\" asks for protection in the borrowed voice of classical poetry. Discuss what Wheatley takes from the classical tradition, what she asks for in the poem, and what the poem quietly claims for an African poet writing in Boston.",
+      model:
+        "The poem is an address to Maecenas, a patron of poets, and its first move is to put its author inside a tradition rather than outside it. Maecenas, you, beneath the myrtle shade, reads o'er what poets sung, and shepherds play'd, and the speaker says that what those old poets felt, Maecenas feels the same. The compliment to the patron is also a claim about herself: the line of poetry that runs from the shepherds to Homer and Virgil runs through the room where she is writing.\n\nWhat she takes from the tradition is visible on the surface. The poem is built in pairs of rhyming lines, the form Pope was master of, and it is filled with names from the classical world: Homer, Virgil, the Muses, Helicon, Parnassus and Maecenas himself. She follows Homer, in whom celestial gods appear in mortal forms, and she feels the poetry in her body, since a deep felt horror thrills through all her veins. She turns to Virgil, whose strain flows in heav'nly numbers, and wishes she could rival his page. The ambition is stated in the grammar of the tradition, which is what makes the next movement possible.\n\nThen the poem turns, and the book calls this turn its centre: But here I sit, and mourn a grov'ling mind, / That fain would mount, and ride upon the wind. Sit answers the patron's ease in the shade, and grov'ling is the opposite of the flight the mind wants. The music fails, since the fault'ring music dies upon my tongue. The failure is not modesty. It is the moment the poem stops imitating and starts asking.\n\nWhat it asks for comes at the end, and it is asked of two different parties. She remembers Terence, who, as the book's note says, was an African by birth, and the memory changes the question: she asks the Muses why this partial grace was given to one alone of Afric's sable race. The complaint is precise. It is not that she lacks talent but that the gift has been given once, to one man, and that the one man was African. From the Muses she turns to Maecenas with a request in three verbs: Then grant, Maecenas, thy paternal rays, / Hear me propitious, and defend my lays. Grant, hear and defend are what a patron does, and paternal rays keeps the image of light and shelter in one phrase.\n\nSo the poem is a request for protection made in the borrowed voice of classical poetry, and at the same time a quiet claim that an African poet can stand in that line. The two are not separate arguments. By writing in the couplet and filling the poem with the tradition's own names, Wheatley answers the question she puts to the Muses, and the book's formulation is exact: a poem by an enslaved African woman in Boston speaks in the language of the oldest poetry of Europe, and asks for a place in it.",
+      keyPoints: [
+        "The poem addresses Maecenas, a patron of poets, and puts its author inside the classical tradition rather than outside it.",
+        "The opening couplet pictures the patron reading what poets sung and shepherds play'd beneath the myrtle shade.",
+        "It is built in pairs of rhyming lines, the form Pope was master of.",
+        "It is filled with names from the classical world: Homer, Virgil, the Muses, Helicon, Parnassus and Maecenas.",
+        "She follows Homer and Virgil, feels a deep felt horror thrill through her veins, and wishes she could rival Virgil's page.",
+        "The turn the book calls the centre of the poem: she sits and mourns a grov'ling mind that would mount and ride upon the wind.",
+        "The music fails: the fault'ring music dies upon her tongue.",
+        "She remembers Terence, an African by birth, and asks the Muses why partial grace was given to one alone of Afric's sable race.",
+        "What she asks of Maecenas is protection: grant thy paternal rays, hear me propitious, and defend my lays.",
+        "The poem is a request for protection in the borrowed voice of classical poetry and a quiet claim that an African poet can stand in that line.",
+        "The book's formulation: a poem by an enslaved African woman in Boston speaks in the language of the oldest poetry of Europe and asks for a place in it.",
+      ],
+    },
+    {
+      chapter: "Chapter three",
+      prompt:
+        "Revolution and Nation Building: Trace the events the introduction to this chapter gives, from the French and Indian War to the ratification of the Constitution and the Bill of Rights, and explain how the political argument of the period shaped the writing of the American eighteenth century.",
+      model:
+        "The American eighteenth century is often called the Revolutionary or Early National period, because it coincided with the establishment of the soon-to-be United States, and it was punctuated by warfare and nation building. The introduction gives the sequence, and the sequence is an argument about why the literature of the period sounds the way it does.\n\nThe first war came before there was a nation. The French and Indian War began in 1754 with territorial disputes over the upper Ohio River Valley between traders and settlers of New France and of the Virginia and Pennsylvania colonies, and it escalated when both sides built forts and called their mother countries into the argument. The North American phase concluded in 1760 and the larger conflict in 1763, when France ceded Canada and the lands east of the Mississippi to England.\n\nThe war shaped the Revolution in two ways. American militias gained military experience they later used, and American dissatisfaction erupted once the bills arrived, since the British government and public thought the colonists should help pay for a war fought on their behalf, while the colonists objected that they had no representation in the government that decided what to tax. Resentment peaked with the Intolerable Acts of 1774, which closed the port of Boston until the destroyed tea was repaid, put the Massachusetts government under direct British control, and required colonists to quarter British soldiers. The colonies except Georgia convened the First Continental Congress and sent a Declaration of Rights and Grievances; England replied with troops, and Lexington and Concord in April 1775 began the war.\n\nAfter the fighting came the problem of governing. The Articles of Confederation, completed in 1777 and ratified in 1781, codified a loose connection among sovereign states with a limited central government, and they established the new name of the country and a bicameral legislature. They proved inadequate once peace was declared in 1783, because Congress could pass laws and could not enforce them, and within four years of nationhood a new plan was needed.\n\nThe Constitutional Convention met in 1787 under a rule of secrecy, and when the draft was released in 1789 the national debate began in earnest. The Federalists, including Washington and Franklin, supported the Constitution as written and wanted a strong central government with executive and judicial branches and relatively weaker states. The Anti-Federalists, like Patrick Henry, feared the consolidation of power in a presidency and argued that the Constitution replicated the system they had just left; they wanted strong state governments as the better protection of individual freedoms. They influenced the outcome by securing the Bill of Rights, and the Constitution with its ten amendments was ratified by the last state in 1790.\n\nThe writing of the period follows this argument. A century of war and debate produced a literature of public speech, letters and political prose, and it produced writers who knew that a poem printed in London could make them famous while their own country was still deciding what it was. Wheatley's poems belong to this world and use its language of freedom and equality for a claim the new nation had not settled. Reading the period's chronology beside its poems is therefore not background but method: the documents explain what the poems could assume, and the poems show what the documents left out.",
+      keyPoints: [
+        "The American eighteenth century is called the Revolutionary or Early National period because it coincided with the founding of the United States.",
+        "It was punctuated by warfare and nation building.",
+        "The French and Indian War began in 1754 over the upper Ohio River Valley and ended with France ceding Canada and the lands east of the Mississippi in 1763.",
+        "The war gave the militias military experience and produced the tax dispute, since the colonists had no representation.",
+        "The Intolerable Acts of 1774 closed Boston's port, put Massachusetts under British control and required quartering troops.",
+        "The First Continental Congress sent a Declaration of Rights and Grievances; Lexington and Concord began the war in April 1775.",
+        "The Articles of Confederation, ratified in 1781, created a limited central government that could pass laws but not enforce them.",
+        "The Constitutional Convention met in 1787 under secrecy; the draft was released in 1789 and the debate began.",
+        "Federalists wanted a strong central government; Anti-Federalists feared it and wanted strong states, and secured the Bill of Rights.",
+        "The Constitution and the ten amendments were ratified by the last state in 1790.",
+        "The period's writing is public and political, and Wheatley's poems use its language of freedom for a claim the nation had not settled.",
+      ],
+    },
+    {
+      chapter: "Chapter three",
+      prompt:
+        "The Life and Literary Career of Phillis Wheatley: Give an account of Wheatley's life as the book tells it, from her enslavement in Boston to her death in 1784, and explain how her career as a writer relates to the position she was writing from.",
+      model:
+        "Phillis Wheatley was born in Africa, probably in Senegal or Gambia, and was enslaved at the age of seven or eight when she was bought by John Wheatley of Boston to serve as a companion for his wife Susannah. The detail matters to everything that follows, because her education began as an arrangement inside a household. Susannah fostered her intellectual avidity by having her daughter Mary oversee the girl's education, and the result was a reader of the Bible, of classical literature including some of the classics in their original Latin, and of English literature, responding especially to Alexander Pope, master of the heroic couplet, and to John Milton.\n\nHer career has a clear shape in the book's account. Her first poem, On Messrs. Hussey and Coffin, appeared in the Newport Mercury in 1767. What brought her attention as a writer, let alone as an articulate black female slave, was her 1771 broadside elegy on George Whitefield, a famous evangelist minister. Touted as a prodigy, she travelled to London for the publication of her Poems on Various Subjects, Religious and Moral in 1773, where she became a minor celebrity, meeting the lord mayor of London, Benjamin Franklin, and William Legge, the second Earl of Dartmouth, to whom she appealed for justice for those snatched from Africa, taken from their parent's breast and deprived of freedom.\n\nThe same year her Poems appeared, she was freed from slavery. She was with Susannah when Susannah died a year later, and in 1778 she married John Peters, a free black man, the same year John Wheatley died. The end of the story is hard. Wheatley and her husband lived in poverty, a proposal for a second volume appeared in 1779 promising letters and thirty-three poems and was never fulfilled, and none of the projected poems have been discovered. Over the course of her marriage she lost two children and died in 1784 soon after the birth of her third, and she and her infant were buried together in an unmarked grave.\n\nThe relation between the career and the position is the question the book puts to the reader. In the past her poetry was deemed unoriginal, as giving little sense of Africa, her race, or her life as a slave, and the book answers that judgement directly: this reading attests to her strategic success in opposing prevalent views of women, blacks and slaves during her era. Her poems are now recognised for their strong assertion of equality among all humankind and their strong-minded expression of self, addressed to readers who denied that selfhood.\n\nSo the biography is not a frame around the poems; it is the condition of them. A poet who could not publish under her own circumstances without a patron's protection, a London printer and a certificate of authorship wrote poems that ask for protection and claim equality in the same breath. The poverty of her last years and the unmarked grave belong in the account too, because they show how little the celebrity of 1773 was worth to a free black woman in Boston, and they make the claim in the poems look less like gratitude and more like insistence.",
+      keyPoints: [
+        "Born in Africa, probably Senegal or Gambia, enslaved at seven or eight and bought by John Wheatley of Boston as a companion for his wife Susannah.",
+        "Susannah had her daughter Mary oversee Wheatley's education, which was unusual for the time.",
+        "She became well read in the Bible, in classical literature including some classics in Latin, and in English literature, especially Pope and Milton.",
+        "Her first poem, On Messrs. Hussey and Coffin, appeared in the Newport Mercury in 1767.",
+        "Her 1771 broadside elegy on George Whitefield brought her attention as a writer.",
+        "She travelled to London for Poems on Various Subjects, Religious and Moral in 1773 and became a minor celebrity, meeting Franklin and the Earl of Dartmouth.",
+        "She was freed from slavery the same year her Poems appeared.",
+        "She married John Peters in 1778, lived in poverty, lost two children and died in 1784, buried with her infant in an unmarked grave.",
+        "The book says her poetry was once deemed unoriginal and that the reading attests to her strategic success against prevalent views of women, blacks and slaves.",
+        "Her poems are now recognised for their assertion of equality among all humankind and their strong-minded expression of self.",
+        "The biography is the condition of the poems: protection had to be asked for, and equality had to be claimed, by a writer in her position.",
+      ],
+    },
+    {
+      chapter: "Chapter four",
+      prompt:
+        "A National Literature as a Problem: Discuss the argument of the introduction to the Literature of the New Nation. What problems does it say American writing faced after the Revolution, what answers does it give, and how does Washington Irving's method illustrate them?",
+      model:
+        "The introduction argues rather than describes, and its first claim is that a national literature is a problem, not a fact. A country can win a war and still not have a culture of its own, and that doubt stands behind every other argument in the piece.\n\nThe problems come in a list. Much of America's cultural understanding was shaped by the art and literature of Europe, and there was an assumption that culture was for the socially elite. Many Americans still read and circulated European books, so a new American writer competed with English authors who were already famous. Two controversies followed: among artists and writers about how to develop an American culture that was different, and in the country at large about creating an American language distinct from the English of Great Britain. A third controversy concerned fiction, since there was significant objection to the reading of fiction, and yet the novel became widely popular during the late eighteenth and early nineteenth centuries. The introduction defends the novel by treating that popularity as evidence of what readers wanted.\n\nThe answers it gives are the interesting part, because none of them is rejection. The answer is to naturalise Europe rather than refuse it, and Washington Irving is the example. At the prodding of Sir Walter Scott, Irving took German Romantic literature, specifically folk tales, and naturalised them to display a strong sense of American place; the stories collected in The Sketch Book of Geoffrey Crayon, Gent. are couched in American themes and American scenery. The method is stated as a formula: take a European form, fill it with American material, and make the result belong to the new nation.\n\nThe second answer is a list of subjects. American writers focused on things uniquely American: the wilderness, local landscapes, rural villages, issues of slavery and images of native peoples. The introduction names regionalism as the way individual writers embrace this, and it says regionalism is something that continues throughout America's literature, extending even to today. The word carries the argument, since it explains how the period solved its problem: a writer could be American by being local, by writing about a particular village, river or forest instead of an imaginary European scene.\n\nPut together, the three claims make a coherent position. A national literature is not guaranteed by independence; language carries habits of thought, so writing in another nation's English borrows them; and the way out is neither imitation nor refusal but domestication. The introduction also concedes what the period was: a time of experiment in poems, essays, plays, travel sketches and tales, in which writers asked how American writing could be American and still be literature. That question, rather than any answer to it, is the period's subject, and the literature of the time celebrates America as unique physically, culturally and politically while it is still arguing about whether it can be.",
+      keyPoints: [
+        "The introduction argues that a national literature is a problem, not a fact: a country can win a war and still lack a culture of its own.",
+        "American cultural understanding was shaped by Europe, with an assumption that culture was for the socially elite.",
+        "Americans still read and circulated European books, so a new writer competed with famous English authors.",
+        "There was controversy about how to develop a different American culture, and about creating an American language distinct from British English.",
+        "There was objection to reading fiction, yet the novel became widely popular, and the introduction treats that popularity as evidence of what readers wanted.",
+        "The answer is to naturalise Europe, not reject it: Irving took German folk tales and filled them with American themes and scenery in The Sketch Book.",
+        "The method is a formula: take a European form, fill it with American material, make the result belong to the new nation.",
+        "The American subjects are the wilderness, local landscapes, rural villages, slavery and native peoples.",
+        "Regionalism is the way writers embrace them, being American by being local, and it continues through American literature to today.",
+        "The period was one of experiment in poems, essays, plays, travel sketches and tales, asking how American writing could be American and still be literature.",
+      ],
+    },
+    {
+      chapter: "Chapter four",
+      prompt:
+        "Judith Sargent Murray and the Argument for Women's Equality: Explain Murray's method as the book describes it, the case she made about women's minds and education, and what her use of the name Vigilius reveals about the audience she wrote for.",
+      model:
+        "Murray's method can be put in one sentence the book supplies: with logic, scientific method and wit, Murray targeted societal constructs that both assumed and imposed on women their inferiority, adversely affecting their spiritual and mental well-being. Each part of that sentence matters. Logic means argument rather than complaint. Scientific method means observation and proof, the language of the new nation's educated men. Wit means she could make her opponents ridiculous as well as wrong.\n\nHer target was not men but constructs, the assumptions a society builds and then treats as nature. That distinction is what makes the argument modern, and it is why her case is finally a moral one: because these constructs damage women's spiritual and mental well-being, the wrong is not a matter of manners but of harm. From that follows her remedy, equal education, which she advocated as an important means to correcting the wrongs she described.\n\nTwo more elements complete her position. The first is her universalist faith, through which she advocated the need for women to hold themselves in reverence. Religion here is not a reason for silence but a reason for self-respect, since a woman who is reverent toward herself will not accept a doctrine of her own inferiority. The second is her use of the mask. She published under various pseudonyms, including the male pseudonym Vigilius, or the Gleaner, from which the title of her collection The Gleaner of 1798 derives, and that book proved to be her most profitable work.\n\nAt the conclusion of The Gleaner she put the pseudonym aside and presented her true self to her readers, explaining her deception as due to her doubts of her works being taken seriously if known from the start as written by a woman. That confession is the sharpest argument in the book, because the pseudonym proves the prejudice it was meant to escape. A writer who had to borrow a man's name to be read has demonstrated, without arguing, that the objection to women's writing was about the writer and not the writing. That the collection was also her most profitable work completes the demonstration: when the argument reached readers, it found them.\n\nHer biography explains why the argument was necessary. Murray came from a wealthy sea merchant family and, with her brother Winslow, was tutored by a clergyman in classical languages and mathematics, an education unusual for women of her era. She married Captain John Stevens in 1769, endured his economic catastrophes and his death as a debtor, and then married the Reverend John Murray, a spiritual and intellectual partnership to which she remained devoted even after his death. She had two children, with only a daughter surviving infancy. Unlike women of her era she wrote and published poems, essays and plays, and her later work stayed within the position of wife, editing her husband's letters, sermons and autobiography. Yet her enduring writing focused on women as individuals with a claim to rights equal to men's, and that is the work the period remembers.",
+      keyPoints: [
+        "Her method, in the book's words: with logic, scientific method and wit, she targeted societal constructs that assumed and imposed women's inferiority.",
+        "Logic means argument rather than complaint; scientific method means observation and proof; wit means making opponents ridiculous as well as wrong.",
+        "Her target was constructs, not men: assumptions a society builds and then treats as nature.",
+        "The case is moral because the constructs damaged women's spiritual and mental well-being.",
+        "Her remedy was equal education, the means of correcting the wrongs.",
+        "Her universalist faith made reverence for oneself a duty, so religion became a reason for self-respect rather than silence.",
+        "She published as Vigilius, or the Gleaner, a male pseudonym, and The Gleaner of 1798 was her most profitable work.",
+        "At the end of The Gleaner she set the mask aside and explained her deception as doubt that her work would be taken seriously if known to be a woman's.",
+        "That confession is the sharpest argument, because the pseudonym proves the prejudice it was meant to escape.",
+        "She was tutored with her brother in classical languages and mathematics, an education unusual for women of her era.",
+        "She married Captain John Stevens in 1769 and later the Reverend John Murray, and only one of her two children survived infancy.",
       ],
     },
   ],
