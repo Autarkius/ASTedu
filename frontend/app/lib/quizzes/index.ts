@@ -1,7 +1,6 @@
 import { normalizeArabic } from "../format";
 import { quizSubjects } from "./catalog";
 import { creativeWritingQuiz } from "./creativeWriting";
-import { earlyAmericanLiteratureQuiz } from "./earlyAmericanLiterature";
 import { latinQuiz } from "./latin";
 import { nahwQuiz } from "./nahw";
 import { stylisticsQuiz } from "./stylistics";
@@ -16,7 +15,6 @@ export const quizzes: Quiz[] = [
   latinQuiz,
   creativeWritingQuiz,
   worldLiteratureQuiz,
-  earlyAmericanLiteratureQuiz,
 ];
 
 // Keeps the home-page marker and the quiz list from drifting apart.
