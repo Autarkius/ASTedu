@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async rewrites() {
+    return [
+      { source: "/coach-demo", destination: "/coach-demo/index.html" },
+      { source: "/coach-demo/", destination: "/coach-demo/index.html" },
+    ];
+  },
 };
 
 export default nextConfig;
