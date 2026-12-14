@@ -29,7 +29,7 @@ export function render() {
   return `${demoBar('trainee')}
   <header class="trainee-head">
     <div class="wrap">
-      <a class="brand" href="#/"><span class="mark">${icon.barbell}</span><span class="name">${coach.name}</span></a>
+      <a class="brand" href="#/"><span class="mark"><img src="${coach.photos.avatar}" alt="${coach.name}"></span><span class="name">${coach.name}</span></a>
       <div class="who">
         <label class="switch">جرّب كمتدرب آخر
           <select id="switch-trainee">

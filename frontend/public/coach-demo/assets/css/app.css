@@ -84,7 +84,8 @@ h1, h2, h3 { font-family: "Thmanyah Serif Display", serif; font-weight: 700; lin
 .site-head { position: sticky; top: 0; z-index: 20; background: var(--ink); border-bottom: 1px solid var(--line); }
 .site-head .wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; }
 .brand { display: flex; align-items: center; gap: 12px; }
-.mark { width: 34px; height: 34px; background: var(--flame); display: grid; place-items: center; flex: none; }
+.mark { width: 34px; height: 34px; background: var(--flame); display: grid; place-items: center; flex: none; overflow: hidden; }
+.mark img { width: 100%; height: 100%; object-fit: cover; }
 .mark svg { width: 20px; height: 20px; color: #140301; }
 .brand .name { font-family: "Thmanyah Serif Display", serif; font-weight: 700; font-size: 21px; }
 .site-head nav { display: flex; gap: 26px; font-size: 14.5px; color: rgba(239, 233, 220, .78); }
@@ -121,24 +122,20 @@ section.paper { background: var(--paper); color: var(--ink); }
 .sec-head h2 { font-family: "Thmanyah Serif Display", serif; font-weight: 700; font-size: clamp(30px, 3.6vw, 46px); }
 .sec-head p { font-size: 15px; color: rgba(11, 11, 12, .6); max-width: 36ch; }
 
-/* قبل / بعد */
-.ba { position: relative; height: 420px; border: 1px solid var(--line-ink); overflow: hidden; cursor: ew-resize; user-select: none; touch-action: pan-y; --ba-x: 50%; }
-.ba:focus-visible { outline: 2px solid var(--flame); outline-offset: 4px; }
-.ba.dragging { cursor: grabbing; }
-.plate { position: absolute; inset: 0; overflow: hidden; display: grid; align-items: end; justify-items: start; padding: 22px; }
-.plate.after { justify-items: end; }
-.plate .ghost { position: absolute; inset-block-start: 6px; inset-inline-start: 18px; font-family: "Thmanyah Serif Display", serif; font-weight: 900; font-size: clamp(120px, 22vw, 220px); line-height: .8; color: rgba(239, 233, 220, .07); pointer-events: none; }
-.plate.after .ghost { color: rgba(255, 61, 31, .14); inset-inline-start: auto; inset-inline-end: 18px; }
-.plate.before { background: radial-gradient(120% 90% at 70% 10%, #2A2A28 0%, #151514 60%, #0E0E0D 100%); }
-.plate.after { background: radial-gradient(120% 90% at 70% 10%, #3A2A24 0%, #1B1210 60%, #0C0908 100%); }
-.plate::after { content: ""; position: absolute; inset: 0; opacity: .5; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.35'/></svg>"); }
-.plate .lab { position: relative; z-index: 2; font-family: "Thmanyah Serif Display", serif; font-weight: 900; font-size: 34px; color: var(--paper); }
-.plate.after .lab { color: #FFE7E0; }
-.split { position: absolute; inset-block: 0; left: 50%; width: 2px; background: var(--flame); z-index: 3; will-change: left; }
-.split .knob { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; background: var(--flame); display: grid; place-items: center; box-shadow: 0 0 0 6px rgba(255, 61, 31, .18); }
-.split .knob svg { width: 22px; height: 22px; color: #140301; }
-.ba-cap { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; font-size: 14px; color: rgba(11, 11, 12, .65); flex-wrap: wrap; }
-.ba-cap .hint { color: rgba(11, 11, 12, .45); }
+/* صورة الهيرو */
+.hero-side { display: grid; gap: 26px; align-content: end; }
+.hero-photo { position: relative; overflow: hidden; border: 1px solid var(--line); background: var(--ink2); }
+.hero-photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; filter: contrast(1.04) saturate(.94); }
+.hero-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(11,11,12,0) 58%, rgba(11,11,12, .74)); }
+.hero-photo figcaption { position: absolute; z-index: 2; inset-inline-start: 14px; bottom: 12px; font-size: 11.5px; letter-spacing: .02em; color: rgba(239, 233, 220, .82); }
+
+/* صور من الصالة */
+.gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.gal figure { position: relative; overflow: hidden; background: var(--ink); border: 1px solid var(--line-ink); }
+.gal img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; transition: transform .6s ease; }
+.gal figure:hover img { transform: scale(1.03); }
+.gal figcaption { position: absolute; inset-inline: 0; bottom: 0; padding: 44px 16px 14px; font-size: 13px; font-weight: 500; color: var(--paper); background: linear-gradient(0deg, rgba(11, 11, 12, .9), rgba(11, 11, 12, 0)); }
+.gal-note { margin-top: 14px; font-size: 13px; color: rgba(11, 11, 12, .5); }
 
 /* الباقات */
 .plans { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line-ink); }
@@ -161,9 +158,10 @@ section.paper { background: var(--paper); color: var(--ink); }
 /* نبذة */
 .bio-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
 .bio-copy p { font-size: 17px; line-height: 1.95; color: rgba(239, 233, 220, .8); margin-bottom: 14px; }
-.bio-plate { aspect-ratio: 4/3; background: radial-gradient(90% 80% at 30% 20%, #26262A, #111113 70%); border: 1px solid var(--line); display: grid; place-items: center; position: relative; }
-.bio-plate .mark-lg { font-family: "Thmanyah Serif Display", serif; font-size: 120px; color: rgba(239, 233, 220, .12); }
-.bio-plate .cap { position: absolute; bottom: 12px; inset-inline-start: 14px; font-size: 11.5px; color: var(--steel); }
+.bio-plate { aspect-ratio: 4/5; background: var(--ink2); border: 1px solid var(--line); position: relative; overflow: hidden; }
+.bio-plate img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.04) saturate(.94); }
+.bio-plate::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(11,11,12,0) 62%, rgba(11,11,12, .7)); }
+.bio-plate .cap { position: absolute; z-index: 2; bottom: 12px; inset-inline-start: 14px; font-size: 11.5px; color: rgba(239, 233, 220, .78); }
 
 /* آراء */
 .quotes { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
@@ -510,7 +508,8 @@ table.clients { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .q { border-inline-start: 0; border-top: 1px solid var(--line); }
   .q:first-child { border-top: 0; }
   .site-head nav { display: none; }
-  .ba { height: 300px; }
+  .hero-photo img { aspect-ratio: 5 / 4; }
+  .hero-side { gap: 22px; }
   .sec { padding: 60px 0; }
   .bio-grid { grid-template-columns: 1fr; gap: 26px; }
   .t-stats { grid-template-columns: 1fr 1fr; }
@@ -520,6 +519,12 @@ table.clients { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .trainee-head .switch { display: none; }
   .hist-row { grid-template-columns: 1fr auto; }
   .hist-row .muted { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  .gal { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .gal figure:first-child { grid-column: span 2; }
+  .gal figure:first-child img { aspect-ratio: 16 / 11; }
 }
 
 @media (max-width: 520px) {

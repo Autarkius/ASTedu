@@ -47,7 +47,11 @@ export function render() {
     )
     .join('');
 
-  const r = c.results.items[0];
+  const gallery = c.photos.gallery
+    .map(
+      (g) => `<figure><img src="${g.src}" alt="${g.alt}" width="640" height="853" loading="lazy"><figcaption>${g.cap}</figcaption></figure>`
+    )
+    .join('');
 
   return `${demoBar()}
   ${siteHeader()}
@@ -64,7 +68,13 @@ export function render() {
           </div>
           <p class="micro">${c.hero.micro}</p>
         </div>
-        <div class="board">${scoreboard}</div>
+        <div class="hero-side">
+          <figure class="hero-photo">
+            <img src="${c.photos.hero.src}" alt="${c.photos.hero.alt}" width="640" height="800" fetchpriority="high">
+            <figcaption>${c.photos.hero.cap}</figcaption>
+          </figure>
+          <div class="board">${scoreboard}</div>
+        </div>
       </div>
       <div class="ticker"><div class="track">${ticker}</div></div>
     </section>
@@ -74,17 +84,8 @@ export function render() {
         <h2>${c.results.title}</h2>
         <p>${c.results.note}</p>
       </div>
-      <div class="ba" id="ba" role="slider" tabindex="0" aria-label="مقارنة قبل وبعد — اسحب أو استخدم أسهم الكيبورد" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
-        <div class="plate before"><b class="ghost" aria-hidden="true">${r.beforeValue}</b><span class="lab">${r.beforeLabel} · ${r.beforeValue} ${r.unit}</span></div>
-        <div class="plate after" id="ba-after"><b class="ghost" aria-hidden="true">${r.afterValue}</b><span class="lab">${r.afterLabel} · ${r.afterValue} ${r.unit}</span></div>
-        <div class="split" id="ba-split">
-          <span class="knob">${icon.barbell}</span>
-        </div>
-      </div>
-      <div class="ba-cap">
-        <span>${r.caption}</span>
-        <span class="hint">اسحب الفاصل للمقارنة</span>
-      </div>
+      <div class="gal">${gallery}</div>
+      <p class="gal-note">الصور من حساب ${c.name} على إنستجرام.</p>
     </div></section>
 
     <section class="paper" id="plans" style="padding-top:0"><div class="wrap sec" style="padding-top:0">
@@ -100,8 +101,8 @@ export function render() {
       <div class="bio-grid">
         <div class="bio-copy">${c.bio.body.map((p) => `<p>${p}</p>`).join('')}</div>
         <div class="bio-plate">
-          <span class="mark-lg">${c.name.replace('كوتش ', '').charAt(0)}</span>
-          <span class="cap">صورة الكوتش · تُستبدل من ملف الإعدادات</span>
+          <img src="${c.photos.bio.src}" alt="${c.photos.bio.alt}" width="640" height="800" loading="lazy">
+          <span class="cap">${c.photos.bio.cap}</span>
         </div>
       </div>
     </div></section>
@@ -138,90 +139,6 @@ export function mount(root) {
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
-
-  // سلايدر قبل / بعد
-  const ba = root.querySelector('#ba');
-  const split = root.querySelector('#ba-split');
-  const after = root.querySelector('#ba-after');
-  if (ba && split && after) {
-    let pct = 50;
-    let dragging = false;
-    let pointerId = null;
-
-    const clamp = (v, rect) => {
-      const knobHalf = 23;
-      const minPct = rect.width ? (knobHalf / rect.width) * 100 : 6;
-      return Math.min(100 - minPct, Math.max(minPct, v));
-    };
-    const render = () => {
-      ba.style.setProperty('--ba-x', pct + '%');
-      split.style.left = pct + '%';
-      after.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
-      ba.setAttribute('aria-valuenow', String(Math.round(pct)));
-    };
-    const setFromClientX = (clientX) => {
-      const rect = ba.getBoundingClientRect();
-      if (!rect.width) return;
-      pct = clamp(((clientX - rect.left) / rect.width) * 100, rect);
-      render();
-    };
-
-    render();
-
-    const onDown = (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      dragging = true;
-      pointerId = e.pointerId;
-      ba.classList.add('dragging');
-      try { ba.setPointerCapture(e.pointerId); } catch (_) {}
-      setFromClientX(e.clientX);
-      e.preventDefault();
-    };
-    const onMove = (e) => {
-      if (!dragging || e.pointerId !== pointerId) return;
-      setFromClientX(e.clientX);
-      e.preventDefault();
-    };
-    const onUp = (e) => {
-      if (!dragging || (pointerId !== null && e.pointerId !== pointerId)) return;
-      dragging = false;
-      ba.classList.remove('dragging');
-      try { if (pointerId !== null) ba.releasePointerCapture(pointerId); } catch (_) {}
-      pointerId = null;
-    };
-    const onKey = (e) => {
-      const step = e.shiftKey ? 10 : 2;
-      const rect = ba.getBoundingClientRect();
-      let next = null;
-      if (e.key === 'ArrowLeft') next = pct - step;
-      else if (e.key === 'ArrowRight') next = pct + step;
-      else if (e.key === 'ArrowUp') next = pct + step;
-      else if (e.key === 'ArrowDown') next = pct - step;
-      else if (e.key === 'Home') next = 0;
-      else if (e.key === 'End') next = 100;
-      if (next === null) return;
-      e.preventDefault();
-      pct = clamp(next, rect);
-      render();
-    };
-
-    ba.addEventListener('pointerdown', onDown);
-    ba.addEventListener('pointermove', onMove);
-    ba.addEventListener('pointerup', onUp);
-    ba.addEventListener('pointercancel', onUp);
-    ba.addEventListener('lostpointercapture', onUp);
-    ba.addEventListener('keydown', onKey);
-
-    // تنظيف عند مغادرة الصفحة
-    root._cleanup = () => {
-      ba.removeEventListener('pointerdown', onDown);
-      ba.removeEventListener('pointermove', onMove);
-      ba.removeEventListener('pointerup', onUp);
-      ba.removeEventListener('pointercancel', onUp);
-      ba.removeEventListener('lostpointercapture', onUp);
-      ba.removeEventListener('keydown', onKey);
-    };
-  }
 
   // فتح/غلق الأسئلة مع تبديل الإشارة
   root.querySelectorAll('.faq details').forEach((d) => {

@@ -40,7 +40,7 @@ function shell(inner) {
   return `<div class="app">
     <aside class="side">
       <div class="side-brand">
-        <span class="mark">${icon.barbell}</span>
+        <span class="mark"><img src="${coach.photos.avatar}" alt="${coach.name}"></span>
         <div><b>${coach.name}</b><span>لوحة الكوتش · ديمو</span></div>
       </div>
       <nav class="snav">
