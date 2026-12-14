@@ -74,9 +74,9 @@ export function render() {
         <h2>${c.results.title}</h2>
         <p>${c.results.note}</p>
       </div>
-      <div class="ba" id="ba">
-        <div class="plate before"><span class="lab">${r.beforeLabel} · ${r.beforeValue} ${r.unit}</span></div>
-        <div class="plate after" id="ba-after"><span class="lab">${r.afterLabel} · ${r.afterValue} ${r.unit}</span></div>
+      <div class="ba" id="ba" role="slider" tabindex="0" aria-label="مقارنة قبل وبعد — اسحب أو استخدم أسهم الكيبورد" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <div class="plate before"><b class="ghost" aria-hidden="true">${r.beforeValue}</b><span class="lab">${r.beforeLabel} · ${r.beforeValue} ${r.unit}</span></div>
+        <div class="plate after" id="ba-after"><b class="ghost" aria-hidden="true">${r.afterValue}</b><span class="lab">${r.afterLabel} · ${r.afterValue} ${r.unit}</span></div>
         <div class="split" id="ba-split">
           <span class="knob">${icon.barbell}</span>
         </div>
@@ -144,39 +144,82 @@ export function mount(root) {
   const split = root.querySelector('#ba-split');
   const after = root.querySelector('#ba-after');
   if (ba && split && after) {
+    let pct = 50;
     let dragging = false;
-    const setPos = (clientX) => {
+    let pointerId = null;
+
+    const clamp = (v, rect) => {
+      const knobHalf = 23;
+      const minPct = rect.width ? (knobHalf / rect.width) * 100 : 6;
+      return Math.min(100 - minPct, Math.max(minPct, v));
+    };
+    const render = () => {
+      ba.style.setProperty('--ba-x', pct + '%');
+      split.style.left = pct + '%';
+      after.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      ba.setAttribute('aria-valuenow', String(Math.round(pct)));
+    };
+    const setFromClientX = (clientX) => {
       const rect = ba.getBoundingClientRect();
-      const pct = Math.min(96, Math.max(4, ((clientX - rect.left) / rect.width) * 100));
-      split.style.insetInlineStart = pct + '%';
-      after.style.clipPath = `inset(0 0 0 ${100 - pct}%)`;
+      if (!rect.width) return;
+      pct = clamp(((clientX - rect.left) / rect.width) * 100, rect);
+      render();
     };
-    split.style.insetInlineStart = '50%';
-    after.style.clipPath = 'inset(0 0 0 50%)';
 
-    const start = (e) => {
+    render();
+
+    const onDown = (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       dragging = true;
-      setPos(e.touches ? e.touches[0].clientX : e.clientX);
+      pointerId = e.pointerId;
+      ba.classList.add('dragging');
+      try { ba.setPointerCapture(e.pointerId); } catch (_) {}
+      setFromClientX(e.clientX);
+      e.preventDefault();
     };
-    const move = (e) => {
-      if (!dragging) return;
-      setPos(e.touches ? e.touches[0].clientX : e.clientX);
+    const onMove = (e) => {
+      if (!dragging || e.pointerId !== pointerId) return;
+      setFromClientX(e.clientX);
+      e.preventDefault();
     };
-    const end = () => (dragging = false);
+    const onUp = (e) => {
+      if (!dragging || (pointerId !== null && e.pointerId !== pointerId)) return;
+      dragging = false;
+      ba.classList.remove('dragging');
+      try { if (pointerId !== null) ba.releasePointerCapture(pointerId); } catch (_) {}
+      pointerId = null;
+    };
+    const onKey = (e) => {
+      const step = e.shiftKey ? 10 : 2;
+      const rect = ba.getBoundingClientRect();
+      let next = null;
+      if (e.key === 'ArrowLeft') next = pct - step;
+      else if (e.key === 'ArrowRight') next = pct + step;
+      else if (e.key === 'ArrowUp') next = pct + step;
+      else if (e.key === 'ArrowDown') next = pct - step;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = 100;
+      if (next === null) return;
+      e.preventDefault();
+      pct = clamp(next, rect);
+      render();
+    };
 
-    ba.addEventListener('mousedown', start);
-    ba.addEventListener('touchstart', start, { passive: true });
-    window.addEventListener('mousemove', move);
-    window.addEventListener('touchmove', move, { passive: true });
-    window.addEventListener('mouseup', end);
-    window.addEventListener('touchend', end);
+    ba.addEventListener('pointerdown', onDown);
+    ba.addEventListener('pointermove', onMove);
+    ba.addEventListener('pointerup', onUp);
+    ba.addEventListener('pointercancel', onUp);
+    ba.addEventListener('lostpointercapture', onUp);
+    ba.addEventListener('keydown', onKey);
 
     // تنظيف عند مغادرة الصفحة
     root._cleanup = () => {
-      window.removeEventListener('mousemove', move);
-      window.removeEventListener('touchmove', move);
-      window.removeEventListener('mouseup', end);
-      window.removeEventListener('touchend', end);
+      ba.removeEventListener('pointerdown', onDown);
+      ba.removeEventListener('pointermove', onMove);
+      ba.removeEventListener('pointerup', onUp);
+      ba.removeEventListener('pointercancel', onUp);
+      ba.removeEventListener('lostpointercapture', onUp);
+      ba.removeEventListener('keydown', onKey);
     };
   }
 
