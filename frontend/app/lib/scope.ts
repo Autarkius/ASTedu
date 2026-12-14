@@ -39,7 +39,11 @@ export const subjectScopes: SubjectScope[] = [
         value:
           "من بداية المادة إلى «Elements of Creative Writing»، والوقوف عند «Choosing a Name» في الصفحة ٤٠.",
       },
-      { label: "الامتحان", value: UNKNOWN_EXAM },
+      {
+        label: "الامتحان",
+        value:
+          "أسئلة مقالية فقط: عشرة أسئلة يجيب الطالب منها سبعة، وحجم كل إجابة على قدر السؤال، ولا يوجد سؤال على القصة القصيرة.",
+      },
     ],
   },
   {
@@ -53,7 +57,7 @@ export const subjectScopes: SubjectScope[] = [
     subject: "تحليل الأسلوب",
     rows: [
       { label: "المقرر حتى الآن", value: "حتى الفصل الرابع." },
-      { label: "الشرح", value: "فيديوهات شرح للدكتور رفعت على المنصة." },
+      { label: "الشرح", value: "شروح مصوّرة منشورة على المنصة." },
       { label: "الامتحان", value: UNKNOWN_EXAM },
     ],
   },
