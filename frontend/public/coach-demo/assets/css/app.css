@@ -128,7 +128,7 @@ section.paper { background: var(--paper); color: var(--ink); }
 .plate { position: absolute; inset: 0; overflow: hidden; display: grid; align-items: end; justify-items: start; padding: 22px; }
 .plate.after { justify-items: end; }
 .plate .ghost { position: absolute; inset-block-start: 6px; inset-inline-start: 18px; font-family: "Thmanyah Serif Display", serif; font-weight: 900; font-size: clamp(120px, 22vw, 220px); line-height: .8; color: rgba(239, 233, 220, .07); pointer-events: none; }
-.plate.after .ghost { color: rgba(255, 61, 31, .12); }
+.plate.after .ghost { color: rgba(255, 61, 31, .14); inset-inline-start: auto; inset-inline-end: 18px; }
 .plate.before { background: radial-gradient(120% 90% at 70% 10%, #2A2A28 0%, #151514 60%, #0E0E0D 100%); }
 .plate.after { background: radial-gradient(120% 90% at 70% 10%, #3A2A24 0%, #1B1210 60%, #0C0908 100%); }
 .plate::after { content: ""; position: absolute; inset: 0; opacity: .5; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.35'/></svg>"); }
