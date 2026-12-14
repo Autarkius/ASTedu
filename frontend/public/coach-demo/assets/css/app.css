@@ -42,7 +42,7 @@ body.no-scroll { overflow: hidden; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 input, select, textarea { font: inherit; color: inherit; }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 h1, h2, h3 { font-family: "Thmanyah Serif Display", serif; font-weight: 700; line-height: 1.15; }
 .wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
 .wrap.narrow { width: min(760px, 100% - 40px); margin-inline: auto; }
@@ -125,14 +125,14 @@ section.paper { background: var(--paper); color: var(--ink); }
 /* صورة الهيرو */
 .hero-side { display: grid; gap: 26px; align-content: end; }
 .hero-photo { position: relative; overflow: hidden; border: 1px solid var(--line); background: var(--ink2); }
-.hero-photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; filter: contrast(1.04) saturate(.94); }
+.hero-photo img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; filter: contrast(1.04) saturate(.94); }
 .hero-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(11,11,12,0) 58%, rgba(11,11,12, .74)); }
 .hero-photo figcaption { position: absolute; z-index: 2; inset-inline-start: 14px; bottom: 12px; font-size: 11.5px; letter-spacing: .02em; color: rgba(239, 233, 220, .82); }
 
 /* صور من الصالة */
 .gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .gal figure { position: relative; overflow: hidden; background: var(--ink); border: 1px solid var(--line-ink); }
-.gal img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; transition: transform .6s ease; }
+.gal img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; transition: transform .6s ease; }
 .gal figure:hover img { transform: scale(1.03); }
 .gal figcaption { position: absolute; inset-inline: 0; bottom: 0; padding: 44px 16px 14px; font-size: 13px; font-weight: 500; color: var(--paper); background: linear-gradient(0deg, rgba(11, 11, 12, .9), rgba(11, 11, 12, 0)); }
 .gal-note { margin-top: 14px; font-size: 13px; color: rgba(11, 11, 12, .5); }
