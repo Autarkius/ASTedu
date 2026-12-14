@@ -93,7 +93,7 @@ h1, h2, h3 { font-family: "Thmanyah Serif Display", serif; font-weight: 700; lin
 
 /* ---------- الهيرو ---------- */
 .hero { padding: 76px 0 0; position: relative; overflow: hidden; }
-.hero .wrap { display: grid; grid-template-columns: 1.25fr .75fr; gap: 64px; align-items: end; }
+.hero .wrap { display: grid; grid-template-columns: 1.25fr .75fr; gap: 56px; align-items: start; }
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; color: rgba(239, 233, 220, .7); border: 1px solid var(--line); padding: 6px 12px; }
 .eyebrow i { width: 7px; height: 7px; background: var(--flame); border-radius: 50%; display: block; }
 .hero h1 { font-family: "Thmanyah Serif Display", serif; font-weight: 900; font-size: clamp(46px, 6.4vw, 92px); line-height: 1.03; margin: 26px 0 22px; }
@@ -508,7 +508,6 @@ table.clients { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .q { border-inline-start: 0; border-top: 1px solid var(--line); }
   .q:first-child { border-top: 0; }
   .site-head nav { display: none; }
-  .hero-photo img { aspect-ratio: 5 / 4; }
   .hero-side { gap: 22px; }
   .sec { padding: 60px 0; }
   .bio-grid { grid-template-columns: 1fr; gap: 26px; }
