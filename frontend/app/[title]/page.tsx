@@ -3,12 +3,32 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { summaryCount } from "../lib/format";
 import { getQuizForSubject } from "../lib/quizzes";
+import { getScopeForSubject } from "../lib/scope";
 import SummaryLibrary, { type Summary } from "./SummaryLibrary";
 import SubjectSkeleton from "./SubjectSkeleton";
 
 const API_URL = "https://as-tedu.vercel.app";
 
 type Subject = { title: string; prof: string };
+
+// English titles inside the scope text keep their own direction and stay on
+// one line, so «Choosing a Name» is not split across two lines on a phone.
+function ScopeValue({ value }: { value: string }) {
+  return (
+    <>
+      {value.split(/(«[^»]*»)/g).map((part, index) =>
+        part.startsWith("«") ? (
+          <span key={index} dir="ltr" className="inline-block">
+            {part}
+          </span>
+        ) : (
+          <span key={index}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 
 async function SubjectContent({
   params,
@@ -32,6 +52,7 @@ async function SubjectContent({
   const subject: Subject = await subjectRes.json();
   const summaries: Summary[] = await summariesRes.json();
   const quiz = getQuizForSubject(subject.title);
+  const scope = getScopeForSubject(subject.title);
 
   return (
     <>
@@ -105,6 +126,43 @@ async function SubjectContent({
               ابدأ الاختبار
             </span>
           </Link>
+        </section>
+      )}
+
+      {scope && (
+        <section className="mt-10" aria-labelledby="subject-scope">
+          <div className="border border-line bg-parchment px-7 py-8 sm:px-10 sm:py-9">
+            <div className="flex items-center gap-3">
+              <span className="h-px w-8 bg-brass/50" aria-hidden="true" />
+              <p className="text-[11px] text-brass">تحديد المادة</p>
+            </div>
+            <h2
+              id="subject-scope"
+              className="mt-2 font-display text-2xl leading-[1.5] text-brand sm:text-[28px]"
+            >
+              المقرر والامتحان
+            </h2>
+
+            <dl className="mt-6">
+              {scope.rows.map((row) => (
+                <div
+                  key={row.label}
+                  className="flex flex-col gap-1 border-t border-line py-4 sm:flex-row sm:items-baseline sm:gap-8"
+                >
+                  <dt className="shrink-0 text-[11px] text-brass sm:w-36">
+                    {row.label}
+                  </dt>
+                  <dd className="text-[15px] leading-8 text-ink">
+                    <ScopeValue value={row.value} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <p className="border-t border-line pt-4 text-[11px] text-ink-soft">
+              التحديد بحسب ما جُمع من الطلاب.
+            </p>
+          </div>
         </section>
       )}
 
