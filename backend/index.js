@@ -29,6 +29,7 @@ const normalize = (s) => s.trim().replace(/\/+$/, "");
 
 const allowedOrigins = [
   "https://as-tedu-jsxl.vercel.app",
+  "https://unc-fawzy.vercel.app",
   "http://localhost:3000",
   ...(process.env.ALLOWED_ORIGINS || "").split(","),
 ]
