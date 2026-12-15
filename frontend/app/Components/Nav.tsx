@@ -2,8 +2,8 @@ import Link from "next/link";
 
 export default function Navbar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper">
-      <div className="mx-auto flex h-[76px] w-full max-w-6xl items-center justify-between gap-6 px-6 lg:h-20 lg:px-8">
+    <header className="sticky top-0 z-40 bg-paper px-4 py-2 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[60px] w-full max-w-6xl items-center justify-between gap-4 rounded-2xl border-[3px] border-ink bg-parchment px-4 shadow-[5px_5px_0_var(--ink)] lg:h-16 lg:px-6">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2.5"
@@ -16,20 +16,20 @@ export default function Navbar() {
             width={640}
             height={640}
             draggable={false}
-            className="h-10 w-10 select-none"
+            className="h-10 w-10 select-none rounded-full border-[2.5px] border-ink"
           />
         </Link>
 
-        <nav className="flex items-center gap-5 text-[15px] sm:gap-8">
+        <nav className="flex items-center gap-3 sm:gap-6">
           <Link
             href="/"
-            className="hidden text-ink-soft transition-colors duration-200 hover:text-brand sm:inline"
+            className="hidden text-[15px] font-semibold text-ink transition-colors duration-200 hover:text-coral sm:inline"
           >
             الرئيسية
           </Link>
           <Link
             href="/add"
-            className="flex h-10 items-center border border-brand bg-brand px-4 text-paper transition-colors duration-200 hover:border-brand-deep hover:bg-brand-deep sm:px-5"
+            className="st-btn st-btn-coral h-9 px-4 text-[14px] sm:px-5"
           >
             أضف ملخّصاً
           </Link>

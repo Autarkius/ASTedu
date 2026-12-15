@@ -31,7 +31,7 @@ function FileThumbnail({ summary }: { summary: Summary }) {
 
   if (failed) {
     return (
-      <span className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#ece4d3] text-brass">
+      <span className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#ddf7ee] text-brass">
         {summary.fileType === "pdf" ? (
           <FileIcon className="h-10 w-10" strokeWidth={1} />
         ) : (
@@ -103,7 +103,7 @@ export default function SummaryLibrary({
       <div className="flex flex-col gap-5 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] text-brass">أرشيف المادة</p>
-          <h2 className="mt-1.5 font-display text-3xl text-brand sm:text-[34px]">
+          <h2 className="st-h2 mt-1.5 text-[28px] sm:text-[36px]">
             الملخّصات
           </h2>
         </div>
@@ -118,7 +118,7 @@ export default function SummaryLibrary({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="ابحث في الملخّصات"
-                className="h-11 w-full border border-line bg-parchment ps-10 pe-10 text-sm text-ink outline-none transition-colors duration-200 placeholder:text-ink-soft/60 hover:border-line-strong focus:border-brass"
+                className="st-input h-11 w-full ps-10 pe-10 text-sm"
               />
               {query && (
                 <button
@@ -141,8 +141,8 @@ export default function SummaryLibrary({
       </div>
 
       {summaries.length === 0 ? (
-        <div className="mt-8 flex flex-col items-center border border-line bg-parchment px-6 py-16 text-center">
-          <p className="font-display text-2xl text-brand">
+        <div className="st-card mt-8 flex flex-col items-center px-6 py-16 text-center">
+          <p className="st-h2 text-2xl">
             لا توجد ملخّصات بعد
           </p>
           <p className="mt-2 text-sm leading-7 text-ink-soft">
@@ -150,14 +150,14 @@ export default function SummaryLibrary({
           </p>
           <Link
             href={`/add?subject=${encodeURIComponent(subjectTitle)}`}
-            className="mt-7 flex h-10 items-center border border-brand bg-brand px-6 text-sm text-paper transition-colors duration-200 hover:bg-brand-deep"
+            className="st-btn mt-7 h-11 px-6 text-sm"
           >
             أضف ملخّصاً
           </Link>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="mt-8 flex flex-col items-center border border-line bg-parchment px-6 py-16 text-center">
-          <p className="font-display text-2xl text-brand">
+        <div className="st-card mt-8 flex flex-col items-center px-6 py-16 text-center">
+          <p className="st-h2 text-2xl">
             لا توجد نتائج مطابقة
           </p>
           <p className="mt-2 text-sm leading-7 text-ink-soft">
@@ -166,7 +166,7 @@ export default function SummaryLibrary({
           <button
             type="button"
             onClick={() => setQuery("")}
-            className="mt-7 h-10 border border-brand px-6 text-sm text-brand transition-colors duration-200 hover:bg-brand hover:text-paper"
+            className="st-btn st-btn-ghost mt-7 h-11 px-6 text-sm"
           >
             عرض كل الملخّصات
           </button>
@@ -176,25 +176,25 @@ export default function SummaryLibrary({
           {filtered.map((summary) => (
             <li
               key={summary.id}
-              className="group flex flex-col overflow-hidden border border-line bg-parchment transition-all duration-300 hover:border-brass-soft hover:shadow-[0_22px_48px_-32px_rgba(11,43,32,0.5)]"
+              className="st-card st-lift group flex flex-col overflow-hidden"
             >
               <button
                 type="button"
                 onClick={() => setActive(summary)}
                 aria-label={`معاينة ${summary.title}`}
-                className="relative block aspect-[3/4] w-full overflow-hidden bg-[#ece4d3] text-start"
+                className="relative block aspect-[3/4] w-full overflow-hidden bg-[#ddf7ee] text-start"
               >
                 <FileThumbnail summary={summary} />
-                <span className="absolute end-3 top-3 border border-brass/35 bg-paper/95 px-2 py-1 text-[10px] font-semibold tracking-[0.08em] text-brand">
+                <span className="absolute end-3 top-3 rounded-md border-[2px] border-ink bg-sun px-2 py-1 text-[10px] font-bold tracking-[0.08em] text-ink">
                   {fileTypeLabel(summary.fileType)}
                 </span>
-                <span className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-brand/90 py-2 text-[11px] text-paper opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                <span className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-ink/90 py-2 text-[11px] font-semibold text-paper opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                   معاينة الملف
                 </span>
               </button>
 
               <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
-                <h3 className="line-clamp-2 min-h-14 font-display text-[21px] leading-7 text-brand">
+                <h3 className="line-clamp-2 min-h-14 font-display text-[21px] leading-7 text-ink">
                   {summary.title}
                 </h3>
 
@@ -202,14 +202,14 @@ export default function SummaryLibrary({
                   <button
                     type="button"
                     onClick={() => setActive(summary)}
-                    className="h-10 flex-1 border border-line text-sm text-ink transition-colors duration-200 hover:border-brand hover:text-brand"
+                    className="st-btn-ghost-soft h-10 flex-1 text-sm"
                   >
                     معاينة
                   </button>
                   <a
                     href={downloadUrl(summary.fileUrl)}
                     download
-                    className="flex h-10 flex-1 items-center justify-center border border-brand bg-brand text-sm text-paper transition-colors duration-200 hover:border-brand-deep hover:bg-brand-deep"
+                    className="st-btn h-10 flex-1 text-sm"
                   >
                     تحميل
                   </a>
@@ -232,7 +232,7 @@ export default function SummaryLibrary({
             role="dialog"
             aria-modal="true"
             aria-labelledby="summary-preview-title"
-            className={`flex w-full max-w-5xl flex-col border border-brass/40 bg-paper shadow-[0_32px_80px_-32px_rgba(0,0,0,0.55)] ${
+            className={`st-card flex w-full max-w-5xl flex-col ${
               active.fileType === "pdf"
                 ? "h-[92vh] sm:h-[88vh]"
                 : "max-h-[92vh]"
@@ -243,7 +243,7 @@ export default function SummaryLibrary({
                 <p className="text-[10px] text-brass">معاينة الملخّص</p>
                 <h2
                   id="summary-preview-title"
-                  className="mt-1 line-clamp-2 font-display text-xl leading-8 text-brand sm:text-2xl"
+                  className="st-h2 mt-1 line-clamp-2 text-xl sm:text-2xl"
                 >
                   {active.title}
                 </h2>
@@ -253,7 +253,7 @@ export default function SummaryLibrary({
                 <a
                   href={downloadUrl(active.fileUrl)}
                   download
-                  className="flex h-10 items-center border border-brand bg-brand px-5 text-sm text-paper transition-colors duration-200 hover:border-brand-deep hover:bg-brand-deep"
+                  className="st-btn h-10 px-5 text-sm"
                 >
                   تحميل
                 </a>
@@ -262,7 +262,7 @@ export default function SummaryLibrary({
                   type="button"
                   onClick={() => setActive(null)}
                   aria-label="إغلاق المعاينة"
-                  className="flex h-10 w-10 items-center justify-center border border-line text-ink transition-colors duration-200 hover:border-brand hover:text-brand"
+                  className="st-icon-btn h-10 w-10"
                 >
                   <CloseIcon className="h-4 w-4" />
                 </button>
@@ -270,7 +270,7 @@ export default function SummaryLibrary({
             </div>
 
             <div
-              className={`relative overflow-hidden bg-[#eae1cf] ${
+              className={`relative overflow-hidden bg-[#f3efe4] ${
                 active.fileType === "pdf"
                   ? "flex-1"
                   : "flex items-center justify-center p-4"

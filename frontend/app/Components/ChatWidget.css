@@ -13,19 +13,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--brass);
-  background: var(--brand);
-  color: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--sun);
+  color: var(--ink);
   cursor: pointer;
-  box-shadow: 0 16px 35px -16px rgba(11, 43, 32, 0.6);
+  box-shadow: 4px 4px 0 var(--ink);
   transition:
     background 0.2s ease,
     transform 0.2s ease;
 }
 
 .chat-fab:hover {
-  background: var(--brand-deep);
-  transform: translateY(-1px);
+  background: var(--sun);
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 var(--ink);
 }
 
 .chat-panel {
@@ -39,9 +41,10 @@
   display: flex;
   flex-direction: column;
   background: var(--paper);
-  border: 1px solid var(--brass);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 28px 64px -24px rgba(11, 43, 32, 0.5);
+  box-shadow: 8px 8px 0 var(--ink);
 }
 
 .chat-header {
@@ -49,8 +52,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 14px 18px;
-  background: var(--brand);
-  border-bottom: 1px solid var(--brass);
+  background: var(--ink);
+  border-bottom: 3px solid var(--ink);
   color: var(--paper);
 }
 
@@ -68,7 +71,7 @@
   justify-content: center;
   background: none;
   border: none;
-  color: rgba(246, 241, 231, 0.7);
+  color: rgba(255, 248, 231, 0.75);
   cursor: pointer;
   transition: color 0.2s ease;
 }
@@ -89,7 +92,7 @@
 .chat-bubble {
   max-width: 85%;
   padding: 10px 14px;
-  border-radius: 3px;
+  border-radius: 12px;
   font-size: 14px;
   line-height: 1.8;
   word-break: break-word;
@@ -97,15 +100,16 @@
 
 .chat-bubble.user {
   align-self: flex-start; /* يمين في RTL */
-  background: var(--brand);
-  color: var(--paper);
+  background: var(--sun);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
 }
 
 .chat-bubble.bot {
   align-self: flex-end; /* شمال في RTL */
   background: var(--parchment);
   color: var(--ink);
-  border: 1px solid var(--line);
+  border: 2.5px solid var(--ink);
 }
 
 .chat-bubble p {
@@ -162,15 +166,15 @@
   display: flex;
   gap: 8px;
   padding: 12px;
-  border-top: 1px solid var(--line);
+  border-top: 3px solid var(--ink);
   background: var(--parchment);
 }
 .chat-form input {
   flex: 1;
   padding: 10px 12px;
   background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 2px;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
   color: var(--ink);
   font-size: 16px; /* يمنع الزوم التلقائي على الموبايل */
   outline: none;
@@ -184,17 +188,18 @@
 }
 .chat-form button {
   padding: 0 18px;
-  background: var(--brand);
-  color: var(--paper);
-  border: 1px solid var(--brand);
-  border-radius: 2px;
+  background: var(--sun);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.2s ease;
 }
 .chat-form button:hover {
-  background: var(--brand-deep);
+  background: var(--coral);
+  color: var(--paper);
 }
 .chat-form button:disabled {
   opacity: 0.5;

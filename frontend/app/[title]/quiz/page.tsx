@@ -54,11 +54,7 @@ export default async function QuizPage({
         <span className="text-ink">Quiz</span>
       </nav>
 
-      <header className="relative mt-6 overflow-hidden border border-brass/35 bg-brand px-7 py-10 text-paper sm:px-12 sm:py-12">
-        <span
-          className="pointer-events-none absolute inset-2 border border-brass-soft/20"
-          aria-hidden="true"
-        />
+      <header className="st-panel relative mt-6 overflow-hidden px-7 py-10 sm:px-12 sm:py-12">
 
         <div className="relative">
           <div>
@@ -68,7 +64,7 @@ export default async function QuizPage({
                 Interactive quiz
               </p>
             </div>
-            <h1 className="mt-3 text-balance font-display text-4xl leading-[1.35] sm:text-5xl">
+            <h1 className="st-h2 mt-3 text-balance text-4xl text-paper sm:text-5xl">
               {quiz.title}
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-paper/70">

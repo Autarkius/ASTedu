@@ -21,17 +21,17 @@ type OptionState = "idle" | "correct" | "wrong" | "dimmed";
 
 function optionClass(state: OptionState) {
   const base =
-    "flex min-h-12 items-center gap-2.5 border px-4 py-3 text-start text-sm leading-6 transition-colors duration-200 disabled:cursor-default";
+    "flex min-h-12 items-center gap-2.5 rounded-xl border-[2.5px] border-ink px-4 py-3 text-start text-sm leading-6 shadow-[3px_3px_0_var(--ink)] transition-transform duration-150 disabled:cursor-default";
 
   switch (state) {
     case "correct":
-      return `${base} border-brand bg-brand text-paper`;
+      return `${base} bg-mint text-ink`;
     case "wrong":
-      return `${base} border-danger bg-danger-bg text-danger`;
+      return `${base} bg-danger-bg text-danger`;
     case "dimmed":
-      return `${base} border-line bg-parchment text-ink-soft/70`;
+      return `${base} bg-parchment text-ink-soft/70 shadow-none`;
     default:
-      return `${base} border-line bg-paper text-ink hover:border-brand hover:text-brand`;
+      return `${base} bg-parchment text-ink hover:-translate-y-0.5`;
   }
 }
 
@@ -46,10 +46,10 @@ function SectionHeading({
   return (
     <div className="mt-14 flex items-end justify-between gap-6 border-b border-line pb-4">
       <div>
-        <p className="text-[11px] uppercase tracking-[0.12em] text-brass">
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-coral">
           {eyebrow}
         </p>
-        <h2 className="mt-1 font-display text-2xl text-brand sm:text-[28px]">
+        <h2 className="st-h2 mt-1 text-2xl sm:text-[28px]">
           {title}
         </h2>
       </div>
@@ -193,15 +193,15 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
     chapter?: string,
   ) {
     return (
-          <li key={key} className="border border-line bg-parchment p-6 sm:p-7">
+          <li key={key} className="st-card p-6 sm:p-7">
             {chapter && (
-              <p className="mb-4 border-b border-line pb-3 text-[11px] uppercase tracking-[0.12em] text-brass">
+              <p className="mb-4 border-b border-line pb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-coral">
                 {chapter}
               </p>
             )}
 
             <div className="flex items-start gap-4">
-              <span className="mt-1 shrink-0 font-display text-lg leading-none text-brass/80">
+              <span className="st-chip st-chip-mint mt-0.5 shrink-0 justify-center px-2 font-display text-[13px] leading-none">
                 {number}
               </span>
 
@@ -224,7 +224,7 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
                     }))
                   }
                   placeholder="Write your answer here"
-                  className="mt-4 w-full border border-line bg-paper px-4 py-3 text-sm leading-7 text-ink outline-none transition-colors duration-200 placeholder:text-ink-soft/60 hover:border-line-strong focus:border-brass"
+                  className="st-input mt-4 w-full px-4 py-3 text-sm leading-7"
                 />
 
                 <div className="mt-4 flex flex-wrap gap-3">
@@ -232,7 +232,7 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
                     type="button"
                     disabled={checking[key]}
                     onClick={() => gradeEssay(question, key)}
-                    className="h-10 border border-brass bg-brass px-5 text-sm text-paper transition-colors duration-200 hover:border-brand hover:bg-brand disabled:cursor-default disabled:opacity-60"
+                    className="st-btn h-10 px-5 text-sm disabled:cursor-default disabled:opacity-60"
                   >
                     {checking[key] ? "Checking..." : "Check my answer"}
                   </button>
@@ -246,7 +246,7 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
                         [key]: !current[key],
                       }))
                     }
-                    className="h-10 border border-brand px-5 text-sm text-brand transition-colors duration-200 hover:bg-brand hover:text-paper"
+                    className="st-btn-ghost-soft h-10 px-5 text-sm"
                   >
                     {openEssays[key] ? "Hide model answer" : "Show model answer"}
                   </button>
@@ -258,10 +258,10 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
 
                 {grades[key] && (
                   <div
-                    className={`mt-4 border p-5 ${
+                    className={`st-card-sm mt-4 p-5 ${
                       grades[key].verdict
-                        ? "border-brand/40 bg-brand/[0.04]"
-                        : "border-danger/40 bg-danger-bg"
+                        ? "bg-mint/30"
+                        : "bg-danger-bg"
                     }`}
                   >
                     <p className="text-[10px] uppercase tracking-[0.12em] text-brass">
@@ -287,7 +287,7 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
                 )}
 
                 {openEssays[key] && (
-                  <div className="mt-4 border border-brass/40 bg-paper p-5">
+                  <div className="st-card-sm mt-4 p-5 bg-[#fff6d6]">
                     <p className="text-[10px] uppercase tracking-[0.12em] text-brass">
                       Model answer
                     </p>
@@ -307,7 +307,7 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
 
   return (
     <div>
-      <div className="sticky top-[76px] z-30 mt-8 border border-line bg-paper/95 px-4 py-3 backdrop-blur-sm sm:px-5 sm:py-4 lg:top-20">
+      <div className="sticky top-[76px] z-30 mt-8 rounded-xl border-[3px] border-ink bg-parchment px-4 py-3 shadow-[4px_4px_0_var(--ink)] sm:px-5 sm:py-4 lg:top-20">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-baseline gap-2">
             <p className="font-display text-2xl leading-none text-brand">
@@ -325,16 +325,16 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
             <button
               type="button"
               onClick={reset}
-              className="h-9 shrink-0 border border-line px-3 text-xs text-ink transition-colors duration-200 hover:border-brand hover:text-brand sm:px-4"
+              className="st-btn-ghost-soft h-9 shrink-0 px-3 text-xs sm:px-4"
             >
               Reset
             </button>
           </div>
         </div>
 
-        <div className="mt-3 h-1 w-full bg-line" aria-hidden="true">
+        <div className="mt-3 h-2 w-full rounded-full border-[2px] border-ink bg-parchment" aria-hidden="true">
           <div
-            className="h-full bg-brass transition-[width] duration-300"
+            className="h-full rounded-full bg-coral transition-[width] duration-300"
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -354,9 +354,9 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
           const isRight = picked === question.answer;
 
           return (
-            <li key={index} className="border border-line bg-parchment p-6 sm:p-7">
+            <li key={index} className="st-card p-6 sm:p-7">
               <div className="flex items-start gap-4">
-                <span className="mt-1 shrink-0 font-display text-lg leading-none text-brass/80">
+                <span className="st-chip st-chip-mint mt-0.5 shrink-0 justify-center px-2 font-display text-[13px] leading-none">
                   {index + 1}
                 </span>
 
@@ -396,7 +396,7 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
 
                   {answeredThis && (
                     <div
-                      className={`mt-5 border-s-2 ps-4 ${
+                      className={`mt-5 border-s-[3px] ps-4 ${
                         isRight ? "border-brand" : "border-danger"
                       }`}
                     >
@@ -439,9 +439,9 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
           const isRight = picked === question.answer;
 
           return (
-            <li key={index} className="border border-line bg-parchment p-6 sm:p-7">
+            <li key={index} className="st-card p-6 sm:p-7">
               <div className="flex items-start gap-4">
-                <span className="mt-1 shrink-0 font-display text-lg leading-none text-brass/80">
+                <span className="st-chip st-chip-mint mt-0.5 shrink-0 justify-center px-2 font-display text-[13px] leading-none">
                   {index + 1}
                 </span>
 
@@ -486,7 +486,7 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
 
                   {answeredThis && (
                     <div
-                      className={`mt-5 border-s-2 ps-4 ${
+                      className={`mt-5 border-s-[3px] ps-4 ${
                         isRight ? "border-brand" : "border-danger"
                       }`}
                     >
@@ -540,10 +540,10 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
               return (
                 <li
                   key={key}
-                  className="border border-line bg-parchment p-5 sm:p-6"
+                  className="st-card p-5 sm:p-6"
                 >
                   <div className="flex items-start gap-4">
-                    <span className="mt-1 shrink-0 font-display text-lg leading-none text-brass/80">
+                    <span className="st-chip st-chip-mint mt-0.5 shrink-0 justify-center px-2 font-display text-[13px] leading-none">
                       {itemIndex + 1}
                     </span>
 
@@ -573,7 +573,7 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
                             }));
                           }}
                           placeholder="Your answer"
-                          className="h-11 w-full max-w-xs border border-line bg-paper px-4 text-sm text-ink outline-none transition-colors duration-200 placeholder:text-ink-soft/60 hover:border-line-strong focus:border-brass disabled:bg-parchment disabled:text-ink"
+                          className="st-input h-11 w-full max-w-xs px-4 text-sm disabled:opacity-70"
                         />
 
                         <button
@@ -589,7 +589,7 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
                               [key]: accepted.includes(value),
                             }));
                           }}
-                          className="h-11 border border-brass bg-brass px-5 text-sm text-paper transition-colors duration-200 hover:border-brand hover:bg-brand disabled:cursor-default disabled:opacity-50"
+                          className="st-btn h-11 px-5 text-sm disabled:cursor-default disabled:opacity-50"
                         >
                           Check
                         </button>
@@ -715,9 +715,9 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
 
           <ol className="mt-6 space-y-5">
             {trees.map((question, index) => (
-          <li key={index} className="border border-line bg-parchment p-6 sm:p-7">
+          <li key={index} className="st-card p-6 sm:p-7">
             <div className="flex items-start gap-4">
-              <span className="mt-1 shrink-0 font-display text-lg leading-none text-brass/80">
+              <span className="st-chip st-chip-mint mt-0.5 shrink-0 justify-center px-2 font-display text-[13px] leading-none">
                 {index + 1}
               </span>
 
@@ -735,13 +735,13 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
                       [index]: !current[index],
                     }))
                   }
-                  className="mt-4 h-10 border border-brand px-5 text-sm text-brand transition-colors duration-200 hover:bg-brand hover:text-paper"
+                  className="mt-4 st-btn-ghost-soft h-10 px-5 text-sm"
                 >
                   {openTrees[index] ? "Hide model answer" : "Show model answer"}
                 </button>
 
                 {openTrees[index] && (
-                  <div className="mt-4 border border-brass/40 bg-paper p-5">
+                  <div className="st-card-sm mt-4 p-5 bg-[#fff6d6]">
                     <p className="text-[10px] uppercase tracking-[0.12em] text-brass">
                       Model answer
                     </p>

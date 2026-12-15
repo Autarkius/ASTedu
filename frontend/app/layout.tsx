@@ -1,4 +1,4 @@
-import { Amiri, Noto_Sans_Arabic } from "next/font/google";
+import { Marhey, Noto_Sans_Arabic, Rubik } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import Navbar from "./Components/Nav";
 import Footer from "./Components/Footer";
@@ -13,10 +13,17 @@ const sans = Noto_Sans_Arabic({
   display: "swap",
 });
 
-const display = Amiri({
+const latin = Rubik({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-rubik",
+  display: "swap",
+});
+
+const display = Marhey({
   subsets: ["arabic", "latin"],
-  weight: ["400", "700"],
-  variable: "--font-amiri",
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-marhey",
   display: "swap",
 });
 
@@ -28,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f1e7",
+  themeColor: "#fff8e7",
 };
 
 export default function RootLayout({
@@ -40,7 +47,7 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      className={`${sans.variable} ${display.variable}`}
+      className={`${sans.variable} ${latin.variable} ${display.variable}`}
     >
       <body className="flex min-h-screen flex-col antialiased">
         <Navbar />

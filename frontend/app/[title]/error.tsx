@@ -3,8 +3,8 @@
 export default function SubjectError({ reset }: { reset: () => void }) {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-6 pb-24 pt-10 lg:px-8">
-      <div className="flex flex-col items-center border border-line bg-parchment px-6 py-16 text-center">
-        <p className="font-display text-2xl text-brand">
+      <div className="st-card flex flex-col items-center px-6 py-16 text-center">
+        <p className="st-h2 text-2xl">
           تعذّر تحميل المادة
         </p>
         <p className="mt-2 text-sm leading-7 text-ink-soft">
@@ -13,7 +13,7 @@ export default function SubjectError({ reset }: { reset: () => void }) {
         <button
           type="button"
           onClick={reset}
-          className="mt-7 h-10 border border-brand px-6 text-sm text-brand transition-colors duration-200 hover:bg-brand hover:text-paper"
+          className="st-btn st-btn-ghost mt-7 h-11 px-6 text-sm"
         >
           أعد المحاولة
         </button>

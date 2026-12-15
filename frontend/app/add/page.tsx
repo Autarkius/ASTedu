@@ -39,7 +39,7 @@ function formatSize(bytes: number) {
 
 const labelClass = "mb-2 block text-xs font-medium text-ink-soft";
 const inputClass =
-  "h-12 w-full border border-line bg-paper px-4 text-[15px] text-ink outline-none transition-colors duration-200 placeholder:text-ink-soft/55 focus:border-brass";
+  "st-input h-12 w-full px-4 text-[15px]";
 
 export default function Add() {
   return (
@@ -222,8 +222,8 @@ function AddForm() {
 
         <div className="mt-8">
           <p className="text-[11px] text-brass">مساهمة في الأرشيف</p>
-          <h1 className="mt-4 font-display text-4xl leading-[1.4] text-brand sm:text-5xl">
-            أضف ملخّصاً
+          <h1 className="st-h2 mt-4 text-4xl sm:text-5xl">
+            <span className="st-hl">أضف ملخّصاً</span>
           </h1>
           <p className="mt-4 max-w-xl text-sm leading-8 text-ink-soft">
             ارفع ملفات PDF أو صوراً، وستظهر مباشرة في أرشيف المادة التي
@@ -231,7 +231,7 @@ function AddForm() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-10 border border-line bg-parchment">
+        <form onSubmit={handleSubmit} className="st-card mt-10">
           <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-5 sm:px-8">
             <div>
               <p className="font-display text-xl text-brand">بيانات الملخّص</p>
@@ -346,9 +346,9 @@ function AddForm() {
               <span className={labelClass}>ملفات الملخّص</span>
               <label
                 htmlFor="files"
-                className="flex cursor-pointer flex-col items-center justify-center border border-dashed border-line-strong bg-paper px-6 py-9 text-center transition-colors duration-200 hover:border-brass focus-within:border-brass"
+                className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-[3px] border-dashed border-ink bg-parchment px-6 py-9 text-center transition-transform duration-200 hover:-translate-y-0.5"
               >
-                <span className="flex h-11 w-11 items-center justify-center border border-brass/40 text-brass">
+                <span className="flex h-11 w-11 items-center justify-center rounded-lg border-[2.5px] border-ink bg-sun text-ink">
                   <FileIcon className="h-5 w-5" />
                 </span>
                 <span className="mt-4 text-sm text-ink">
@@ -372,7 +372,7 @@ function AddForm() {
               </label>
 
               {selectedFiles.length > 0 && (
-                <ul className="mt-3 divide-y divide-line border border-line bg-paper">
+                <ul className="mt-3 divide-y divide-line border-[2.5px] border-ink bg-parchment">
                   {selectedFiles.map((file, index) => (
                     <li
                       key={`${file.name}-${index}`}
@@ -395,8 +395,8 @@ function AddForm() {
                 role={status.tone === "error" ? "alert" : "status"}
                 className={`mb-5 flex items-start gap-3 border px-4 py-3 text-sm ${
                   status.tone === "success"
-                    ? "border-brass/40 bg-[#f3ecdc] text-brand"
-                    : "border-[#d3a495] bg-danger-bg text-danger"
+                    ? "rounded-lg border-[2.5px] border-ink bg-mint/45 text-ink"
+                    : "rounded-lg border-[2.5px] border-ink bg-danger-bg text-danger"
                 }`}
               >
                 {status.tone === "success" ? (
@@ -428,7 +428,7 @@ function AddForm() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="h-12 bg-brand px-10 text-sm text-paper transition-colors duration-200 hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-60"
+                className="st-btn h-12 px-10 text-sm disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? "جارٍ النشر…" : "نشر الملخّص"}
               </button>
