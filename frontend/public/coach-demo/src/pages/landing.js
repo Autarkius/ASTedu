@@ -73,8 +73,8 @@ export function render() {
             <img src="${c.photos.hero.src}" alt="${c.photos.hero.alt}" width="640" height="800" fetchpriority="high">
             <figcaption>${c.photos.hero.cap}</figcaption>
           </figure>
-          <div class="board">${scoreboard}</div>
           <p class="board-note">${c.statsNote}</p>
+          <div class="board">${scoreboard}</div>
         </div>
       </div>
       <div class="ticker"><div class="track">${ticker}</div></div>
