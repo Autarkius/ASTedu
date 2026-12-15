@@ -55,9 +55,9 @@ export default function ChatWidget() {
   return (
     <div className="chat-root" dir="rtl">
       {open && (
-        <div className="chat-panel" role="dialog" aria-label="مساعد ASTedu">
+        <div className="chat-panel" role="dialog" aria-label="مساعد عم فوزي">
           <div className="chat-header">
-            <span className="chat-header-title">مساعد ASTedu</span>
+            <span className="chat-header-title">مساعد عم فوزي</span>
             <button
               type="button"
               onClick={() => setOpen(false)}

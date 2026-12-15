@@ -29,8 +29,25 @@ const display = Marhey({
 
 export const metadata: Metadata = {
   title: {
-    default: "ASTedu",
-    template: "%s — ASTedu",
+    default: "عم فوزي القط",
+    template: "%s — عم فوزي القط",
+  },
+  applicationName: "عم فوزي القط",
+  description:
+    "أرشيف ملخّصات المواد الدراسية، واختبارات تفاعلية لكل مادة، في مكان واحد.",
+  openGraph: {
+    title: "عم فوزي القط",
+    description:
+      "أرشيف ملخّصات المواد الدراسية، واختبارات تفاعلية لكل مادة، في مكان واحد.",
+    siteName: "عم فوزي القط",
+    locale: "ar_EG",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "عم فوزي القط",
+    description:
+      "أرشيف ملخّصات المواد الدراسية، واختبارات تفاعلية لكل مادة، في مكان واحد.",
   },
 };
 

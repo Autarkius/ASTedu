@@ -7,7 +7,7 @@ export default function Navbar() {
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2.5"
-          aria-label="ASTedu — الرئيسية"
+          aria-label="عم فوزي القط — الرئيسية"
         >
           {/* The cat is the whole mark now. */}
           <img

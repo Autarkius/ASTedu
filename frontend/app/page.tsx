@@ -92,8 +92,8 @@ export default function Home() {
     <main className="flex-1 pb-24">
       <section className="mx-auto w-full max-w-6xl px-6 lg:px-8">
         <div className="pb-12 pt-10 text-center sm:pt-14">
-          <p className="st-chip st-chip-lilac px-4 py-1.5 text-[12px] tracking-[0.06em]">
-            Astedu Archive
+          <p className="st-chip st-chip-lilac px-4 py-1.5 text-[12px]">
+            أرشيف عم فوزي القط
           </p>
 
           <div className="group relative mx-auto mt-9 w-full max-w-xl">
