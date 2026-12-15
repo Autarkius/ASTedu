@@ -29,7 +29,7 @@ export function render() {
     )
     .join('');
 
-  const quotes = c.testimonials
+  const quotes = c.testimonials.items
     .map(
       (t) => `<div class="q">
         <p>«${t.quote}»</p>
@@ -74,6 +74,7 @@ export function render() {
             <figcaption>${c.photos.hero.cap}</figcaption>
           </figure>
           <div class="board">${scoreboard}</div>
+          <p class="board-note">${c.statsNote}</p>
         </div>
       </div>
       <div class="ticker"><div class="track">${ticker}</div></div>
@@ -108,7 +109,7 @@ export function render() {
     </div></section>
 
     <section class="sec" id="quotes"><div class="wrap">
-      <div class="sec-head" style="margin-bottom:28px"><h2>وش يقولون</h2><p>كلامهم، مو كلامي.</p></div>
+      <div class="sec-head" style="margin-bottom:28px"><h2>${c.testimonials.title}</h2><p>${c.testimonials.note}</p></div>
       <div class="quotes">${quotes}</div>
     </div></section>
 

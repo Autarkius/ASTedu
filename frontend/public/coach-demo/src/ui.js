@@ -174,6 +174,7 @@ export function siteFooter() {
         <a href="https://instagram.com/${coach.instagram}" target="_blank" rel="noopener"><span dir="ltr">@${coach.instagram}</span></a>
         <a href="${wa}" target="_blank" rel="noopener">واتساب <span dir="ltr">${coach.whatsapp}</span></a>
         <span>${coach.footer.note}</span>
+        <span class="demo-mark">نسخة تجريبية · بيانات نموذجية</span>
       </div>
     </div>
   </footer>`;
