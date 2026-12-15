@@ -33,17 +33,22 @@ export default function CatPop() {
       const trigger = target?.closest?.(TRIGGER) as HTMLElement | null;
       if (!trigger) return;
 
-      // Keep the header itself quiet.
-      const header = document.querySelector("header");
-      if (header && header.contains(trigger)) return;
-
       const size = 34;
       const x = Math.min(
         Math.max(event.clientX, size / 2 + 6),
         window.innerWidth - size / 2 - 6,
       );
+
+      // Nothing may cover the sticky header, so a press inside it pops just
+      // under the header instead of over it.
+      const header = document.querySelector("header");
+      const inHeader = header ? header.contains(trigger) : false;
+      const baseY = inHeader
+        ? header!.getBoundingClientRect().bottom + size * 0.8
+        : event.clientY - size * 0.7;
+
       const y = Math.min(
-        Math.max(event.clientY - size * 0.7, size / 2 + 6),
+        Math.max(baseY, size / 2 + 6),
         window.innerHeight - size / 2 - 6,
       );
 
