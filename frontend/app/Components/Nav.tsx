@@ -9,7 +9,7 @@ export default function Navbar() {
           className="flex shrink-0 items-center gap-2.5"
           aria-label="ASTedu — الرئيسية"
         >
-          {/* The cat is the logo, with a single letter beside it. */}
+          {/* The cat is the whole mark now. */}
           <img
             src="/cat-head-round.png"
             alt=""
@@ -18,9 +18,6 @@ export default function Navbar() {
             draggable={false}
             className="h-10 w-10 select-none"
           />
-          <span className="font-display text-[24px] leading-none text-brand">
-            H
-          </span>
         </Link>
 
         <nav className="flex items-center gap-5 text-[15px] sm:gap-8">
