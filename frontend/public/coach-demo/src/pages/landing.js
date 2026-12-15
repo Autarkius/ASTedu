@@ -109,7 +109,7 @@ export function render() {
     </div></section>
 
     <section class="sec" id="quotes"><div class="wrap">
-      <div class="sec-head" style="margin-bottom:28px"><h2>${c.testimonials.title}</h2><p>${c.testimonials.note}</p></div>
+      <div class="sec-head" style="margin-bottom:28px"><h2>${c.testimonials.title}</h2><p class="muted">${c.testimonials.note}</p></div>
       <div class="quotes">${quotes}</div>
     </div></section>
 
