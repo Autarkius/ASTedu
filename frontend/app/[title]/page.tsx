@@ -94,6 +94,12 @@ async function SubjectContent({
               {summaryCount(summaries.length)}
             </p>
             <p className="mt-0.5 text-[11px] text-paper/60">في أرشيف المادة</p>
+            <Link
+              href={`/add?subject=${encoded}`}
+              className="mt-5 inline-flex h-11 items-center border border-brass-soft/70 px-5 text-sm text-paper transition-colors duration-200 hover:bg-brass-soft hover:text-brand-deep"
+            >
+              أضف ملخّصاً لهذه المادة
+            </Link>
           </div>
         </div>
       </header>

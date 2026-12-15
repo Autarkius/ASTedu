@@ -149,7 +149,7 @@ export default function SummaryLibrary({
             كن أول من يضيف ملخّصاً لهذه المادة.
           </p>
           <Link
-            href="/add"
+            href={`/add?subject=${encodeURIComponent(subjectTitle)}`}
             className="mt-7 flex h-10 items-center border border-brand bg-brand px-6 text-sm text-paper transition-colors duration-200 hover:bg-brand-deep"
           >
             أضف ملخّصاً

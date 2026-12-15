@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckIcon, FileIcon } from "../Components/Icons";
 import { arabicNumber } from "../lib/format";
@@ -41,10 +42,29 @@ const inputClass =
   "h-12 w-full border border-line bg-paper px-4 text-[15px] text-ink outline-none transition-colors duration-200 placeholder:text-ink-soft/55 focus:border-brass";
 
 export default function Add() {
+  return (
+    <Suspense fallback={null}>
+      <AddForm />
+    </Suspense>
+  );
+}
+
+function AddForm() {
+  const searchParams = useSearchParams();
+  const presetSubject = searchParams.get("subject") ?? "";
+
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [subject, setSubject] = useState(presetSubject);
+  const [newSubject, setNewSubject] = useState("");
+  const [creatingSubject, setCreatingSubject] = useState(false);
+  const [createdSubject, setCreatedSubject] = useState<string | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<Status>(null);
+
+  useEffect(() => {
+    if (presetSubject) setSubject(presetSubject);
+  }, [presetSubject]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -69,12 +89,28 @@ export default function Add() {
     const form = event.currentTarget;
     const data = new FormData(form);
 
-    const subject = data.get("subject") as string;
+    const newSubjectTitle = creatingSubject ? newSubject.trim() : "";
+    const subjectTitle = creatingSubject ? newSubjectTitle : subject;
     const title = (data.get("title") as string).trim();
     const author = (data.get("author") as string).trim();
     const files = data.getAll("files") as File[];
 
-    if (!subject || !title || !author) {
+    if (!subjectTitle) {
+      setStatus({
+        tone: "error",
+        message: creatingSubject
+          ? "اكتب اسم المادة الجديدة."
+          : "اختر المادة أولاً.",
+      });
+      return;
+    }
+
+    if (creatingSubject && subjectTitle.length < 2) {
+      setStatus({ tone: "error", message: "اسم المادة قصير جداً." });
+      return;
+    }
+
+    if (!title || !author) {
       setStatus({ tone: "error", message: "أكمل بيانات الملخّص أولاً." });
       return;
     }
@@ -104,11 +140,31 @@ export default function Add() {
     setStatus(null);
 
     try {
+      if (creatingSubject) {
+        const subjectRes = await fetch(`${API_URL}/subjects`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: subjectTitle, prof: "" }),
+        });
+
+        // 409 means the subject is already there, which is what we want anyway.
+        if (!subjectRes.ok && subjectRes.status !== 409) {
+          throw new Error("Subject creation failed");
+        }
+
+        setCreatedSubject(subjectTitle);
+        setSubjects((current) =>
+          current.some((item) => item.title === subjectTitle)
+            ? current
+            : [...current, { title: subjectTitle, prof: "" }],
+        );
+      }
+
       const urls = await Promise.all(files.map(uploadToCloudinary));
 
       for (let i = 0; i < files.length; i++) {
         const res = await fetch(
-          `${API_URL}/subjects/${encodeURIComponent(subject)}/summaries`,
+          `${API_URL}/subjects/${encodeURIComponent(subjectTitle)}/summaries`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -125,6 +181,11 @@ export default function Add() {
 
       form.reset();
       setSelectedFiles([]);
+      if (creatingSubject) {
+        setSubject(subjectTitle);
+        setNewSubject("");
+        setCreatingSubject(false);
+      }
       setStatus({
         tone: "success",
         message: "تم نشر الملخّص. شكراً لمساهمتك في الأرشيف.",
@@ -182,33 +243,71 @@ export default function Add() {
 
           <div className="grid gap-6 p-6 sm:p-8">
             <div>
-              <label htmlFor="subject" className={labelClass}>
-                المادة
-              </label>
-              <div className="relative">
-                <select
-                  id="subject"
-                  name="subject"
-                  required
-                  defaultValue=""
-                  className={`${inputClass} appearance-none pe-10`}
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <label htmlFor="subject" className={labelClass}>
+                  المادة
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreatingSubject((current) => !current);
+                    setStatus(null);
+                  }}
+                  className="mb-2 text-xs text-brass underline-offset-4 transition-colors duration-200 hover:text-brand hover:underline"
                 >
-                  <option value="" disabled>
-                    {subjects.length > 0
-                      ? "اختر المادة"
-                      : "جارٍ تحميل المواد…"}
-                  </option>
-                  {subjects.map((subject) => (
-                    <option key={subject.title} value={subject.title}>
-                      {subject.title}
-                    </option>
-                  ))}
-                </select>
-                <span
-                  className="pointer-events-none absolute end-4 top-1/2 h-2 w-2 -translate-y-1/2 rotate-45 border border-brass"
-                  aria-hidden="true"
-                />
+                  {creatingSubject ? "اختر مادة موجودة" : "مادة جديدة؟ أنشئها هنا"}
+                </button>
               </div>
+
+              {creatingSubject ? (
+                <input
+                  id="newSubject"
+                  name="newSubject"
+                  dir="auto"
+                  maxLength={80}
+                  required
+                  value={newSubject}
+                  onChange={(event) => setNewSubject(event.target.value)}
+                  placeholder="اسم المادة الجديدة، مثال: مدخل إلى علم النفس"
+                  className={inputClass}
+                />
+              ) : (
+                <div className="relative">
+                  <select
+                    id="subject"
+                    name="subject"
+                    required
+                    value={subject}
+                    onChange={(event) => setSubject(event.target.value)}
+                    className={`${inputClass} appearance-none pe-10`}
+                  >
+                    <option value="" disabled>
+                      {subjects.length > 0
+                        ? "اختر المادة"
+                        : "جارٍ تحميل المواد…"}
+                    </option>
+                    {subject &&
+                      !subjects.some((item) => item.title === subject) && (
+                        <option value={subject}>{subject}</option>
+                      )}
+                    {subjects.map((item) => (
+                      <option key={item.title} value={item.title}>
+                        {item.title}
+                      </option>
+                    ))}
+                  </select>
+                  <span
+                    className="pointer-events-none absolute end-4 top-1/2 h-2 w-2 -translate-y-1/2 rotate-45 border border-brass"
+                    aria-hidden="true"
+                  />
+                </div>
+              )}
+
+              <p className="mt-2 text-[11px] leading-5 text-ink-soft">
+                {creatingSubject
+                  ? "المادة الجديدة تُضاف إلى قائمة المواد وتظهر للجميع في الأرشيف."
+                  : "المادة غير موجودة؟ اضغط «مادة جديدة» لإنشائها."}
+              </p>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2">
@@ -308,7 +407,17 @@ export default function Add() {
                     aria-hidden="true"
                   />
                 )}
-                <p className="leading-6">{status.message}</p>
+                <div className="leading-6">
+                  <p>{status.message}</p>
+                  {status.tone === "success" && createdSubject && (
+                    <Link
+                      href={`/${encodeURIComponent(createdSubject)}`}
+                      className="mt-1 inline-block text-brass underline-offset-4 hover:underline"
+                    >
+                      افتح مادة «{createdSubject}»
+                    </Link>
+                  )}
+                </div>
               </div>
             )}
 

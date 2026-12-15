@@ -10,13 +10,20 @@ router.get("/", async (req, res) => {
 router.post("/", async (req, res) => {
   const { title, prof } = req.body;
 
-  if (!title || !prof) {
-    return res.status(400).json({ error: "title and prof are required" });
+  // Students create subjects too, and they often do not know who teaches the
+  // course, so only the title is required.
+  const cleanTitle = typeof title === "string" ? title.trim() : "";
+  const cleanProf = typeof prof === "string" ? prof.trim() : "";
+
+  if (cleanTitle.length < 2 || cleanTitle.length > 80) {
+    return res
+      .status(400)
+      .json({ error: "title is required and must be 2 to 80 characters" });
   }
 
   try {
     const added_subject = await prisma.subject.create({
-      data: { title, prof },
+      data: { title: cleanTitle, prof: cleanProf },
     });
     res.status(201).json(added_subject);
   } catch (error) {
