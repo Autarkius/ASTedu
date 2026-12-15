@@ -70,3 +70,36 @@ textarea::placeholder {
     scroll-behavior: auto;
   }
 }
+
+/* The click wink: one cat head, restarted on every press. */
+.cat-pop {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.cat-pop-run {
+  animation: cat-pop 520ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes cat-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.55) rotate(-12deg);
+  }
+  22% {
+    opacity: 1;
+    transform: translate(-50%, -72%) scale(1.06) rotate(-5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -128%) scale(1.16) rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-pop,
+  .cat-pop-run {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

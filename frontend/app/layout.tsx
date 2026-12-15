@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import Navbar from "./Components/Nav";
 import Footer from "./Components/Footer";
 import ChatWidget from "./Components/Chatwid";
+import CatPop from "./Components/CatPop";
 import "./globals.css";
 
 const sans = Noto_Sans_Arabic({
@@ -46,6 +47,7 @@ export default function RootLayout({
         <div className="flex flex-1 flex-col">{children}</div>
         <Footer />
         <ChatWidget />
+        <CatPop />
       </body>
     </html>
   );
