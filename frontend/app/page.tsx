@@ -98,11 +98,24 @@ export default function Home() {
             <span className="h-px w-12 bg-line-strong sm:w-20" aria-hidden />
           </div>
 
-          <form
-            role="search"
-            onSubmit={(event) => event.preventDefault()}
-            className="mx-auto mt-10 w-full max-w-xl"
-          >
+          <div className="group relative mx-auto mt-10 w-full max-w-xl">
+            {/* One wink: the cat peeks over the top edge of the search field.
+                Absolutely placed, so it never moves the page around. */}
+            <img
+              src="/cat-head.png"
+              alt=""
+              aria-hidden="true"
+              width={261}
+              height={240}
+              draggable={false}
+              className="pointer-events-none absolute -top-[32px] end-5 z-0 h-[52px] w-auto -rotate-6 select-none transition-transform duration-300 ease-out group-hover:-translate-y-1 group-focus-within:-translate-y-1"
+            />
+
+            <form
+              role="search"
+              onSubmit={(event) => event.preventDefault()}
+              className="relative z-10 w-full"
+            >
             <label className="relative block">
               <span className="sr-only">ابحث عن مادة</span>
               <SearchIcon className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-brass" />
@@ -123,8 +136,9 @@ export default function Home() {
                   <CloseIcon className="h-4 w-4" />
                 </button>
               )}
-            </label>
-          </form>
+              </label>
+            </form>
+          </div>
 
           {!loading && !error && subjects.length > 0 && (
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[11.5px] text-ink-soft">

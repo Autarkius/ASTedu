@@ -6,10 +6,20 @@ export default function Navbar() {
       <div className="mx-auto flex h-[76px] w-full max-w-6xl items-center justify-between gap-6 px-6 lg:h-20 lg:px-8">
         <Link
           href="/"
-          className="flex shrink-0 items-center"
+          className="flex shrink-0 items-center gap-2.5"
           aria-label="ASTedu — الرئيسية"
         >
-          <span className="font-display text-[27px] leading-none text-brand">
+          {/* The cat is the logo now; the name stays beside it so the site is
+              still called ASTedu. */}
+          <img
+            src="/cat-head.png"
+            alt=""
+            width={261}
+            height={240}
+            draggable={false}
+            className="h-10 w-auto select-none"
+          />
+          <span className="font-display text-[22px] leading-none text-brand">
             ASTedu
           </span>
         </Link>
