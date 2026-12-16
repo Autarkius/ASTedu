@@ -718,9 +718,7 @@ router.post("/", async (req, res) => {
         console.warn("youtube video fallback failed:", error?.message);
         return res.status(422).json({
           error:
-            reason === "no-captions"
-              ? "الفيديو ده مفيهوش ترجمة نقدر نقراها، فمش هينفع نلخصه من غير ما نألف كلام."
-              : "مقدرناش نوصل لمحتوى الفيديو ده. جرب فيديو تاني أو حاول تاني بعد شوية.",
+            "مقدرناش نقرا محتوى الفيديو ده، فمش هينفع نلخصه من غير ما نألف كلام. جرب فيديو تاني، أو تأكد إنه عام ومتاح.",
           reason: reason || "unavailable",
         });
       }
