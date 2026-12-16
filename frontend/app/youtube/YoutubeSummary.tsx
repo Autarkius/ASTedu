@@ -36,11 +36,13 @@ const STEPS = [
 
 
 // A4 عند 96 بكسل/بوصة. بنرسم الصفحة بالمقاس ده وبعدها نقصّها لصفحات PDF.
-const A4_W = 794;
-const A4_H = Math.round((A4_W * 297) / 210);
+// الورقة بالعرض (A4 landscape): 842x595pt. الرقم ده بالبكسل بتاع الـ CSS
+// اللي بنرسم بيه، و PAGE_H هو ارتفاع الصفحة بالبكسل بتاع الكانفس (scale 2).
+const SHEET_W = 1123;
+const PAGE_H = 1586;
 const printCard = {
-  marginTop: 18,
-  padding: 18,
+  marginTop: 20,
+  padding: 22,
   backgroundColor: "#fffdf6",
   border: "3px solid #14110f",
   borderRadius: 16,
@@ -50,9 +52,9 @@ const printCard = {
 const printHeading = {
   display: "flex",
   alignItems: "center",
-  gap: 10,
+  gap: 12,
   margin: 0,
-  fontSize: 19,
+  fontSize: 22,
   fontWeight: 700,
   fontFamily: "var(--font-marhey)",
 } as const;
@@ -211,8 +213,8 @@ export default function YoutubeSummary() {
         backgroundColor: "#fff8e7",
         logging: false,
         useCORS: true,
-        windowWidth: A4_W,
-        width: A4_W,
+        windowWidth: SHEET_W,
+        width: SHEET_W,
       });
 
       const context = canvas.getContext("2d");
@@ -224,7 +226,7 @@ export default function YoutubeSummary() {
       const SCALE = 2; // نفس الـ scale اللي html2canvas بيرسم بيه
       const FOOTER = 56; // مساحة تحت محجوزة لرقم الصفحة وسطر التوقيع
       const PAD_TOP = 24;
-      const PAGE_ROOM = A4_H - FOOTER - PAD_TOP - 12;
+      const PAGE_ROOM = PAGE_H - FOOTER - PAD_TOP - 12;
 
       const nodeTop = node.getBoundingClientRect().top;
       const boxes = (Array.from(node.children) as HTMLElement[])
@@ -242,7 +244,7 @@ export default function YoutubeSummary() {
       while (index < boxes.length) {
         const start = Math.max(0, boxes[index].top - PAD_TOP);
         const span = boxes[index].bottom - start;
-        const limit = start + A4_H - FOOTER - 12;
+        const limit = start + PAGE_H - FOOTER - 12;
 
         if (span > PAGE_ROOM) {
           pages.push({ start, end: boxes[index].bottom, scale: PAGE_ROOM / span });
@@ -260,14 +262,19 @@ export default function YoutubeSummary() {
         index = last + 1;
       }
 
-      const pdf = new jsPDF({ unit: "pt", format: "a4", compress: true });
+      const pdf = new jsPDF({
+        orientation: "landscape",
+        unit: "pt",
+        format: "a4",
+        compress: true,
+      });
       const family =
         getComputedStyle(node).fontFamily || "sans-serif";
 
       pages.forEach(({ start, end, scale }, index) => {
         const pageCanvas = document.createElement("canvas");
         pageCanvas.width = canvas.width;
-        pageCanvas.height = A4_H;
+        pageCanvas.height = PAGE_H;
 
         const pageContext = pageCanvas.getContext("2d");
         if (!pageContext) return;
@@ -277,7 +284,7 @@ export default function YoutubeSummary() {
         const drawHeight = sliceHeight * scale;
 
         pageContext.fillStyle = "#fff8e7";
-        pageContext.fillRect(0, 0, pageCanvas.width, A4_H);
+        pageContext.fillRect(0, 0, pageCanvas.width, PAGE_H);
         pageContext.drawImage(
           canvas,
           0,
@@ -291,23 +298,23 @@ export default function YoutubeSummary() {
         );
 
         if (index === pages.length - 1) {
-          pageContext.font = `400 17px ${family}`;
+          pageContext.font = `400 22px ${family}`;
           pageContext.fillStyle = "rgba(94, 86, 75, 0.85)";
           pageContext.textAlign = "center";
           pageContext.fillText(
             "اتعمل بموقع عم فوزي القط",
             pageCanvas.width / 2,
-            A4_H - 52,
+            PAGE_H - 52,
           );
         }
 
-        pageContext.font = `700 20px ${family}`;
+        pageContext.font = `700 26px ${family}`;
         pageContext.fillStyle = "rgba(94, 86, 75, 0.9)";
         pageContext.textAlign = "center";
         pageContext.fillText(
           `${arabicNumber(index + 1)} / ${arabicNumber(pages.length)}`,
           pageCanvas.width / 2,
-          A4_H - 26,
+          PAGE_H - 26,
         );
 
         if (index > 0) pdf.addPage();
@@ -316,8 +323,8 @@ export default function YoutubeSummary() {
           "JPEG",
           0,
           0,
-          595,
-          842,
+          pdf.internal.pageSize.getWidth(),
+          pdf.internal.pageSize.getHeight(),
           undefined,
           "FAST",
         );
@@ -616,8 +623,8 @@ export default function YoutubeSummary() {
                 ref={printRef}
                 dir="rtl"
                 style={{
-                  width: A4_W,
-                  padding: "44px 40px 60px",
+                  width: SHEET_W,
+                  padding: "48px 72px 44px",
                   backgroundColor: "#fff8e7",
                   backgroundImage: paperTexture(),
                   color: "#14110f",
@@ -635,7 +642,7 @@ export default function YoutubeSummary() {
                     <p
                       style={{
                         margin: 0,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: 700,
                         color: "#ff5c4d",
                       }}
@@ -645,7 +652,7 @@ export default function YoutubeSummary() {
                     <p
                       style={{
                         margin: "4px 0 0",
-                        fontSize: 22,
+                        fontSize: 24,
                         fontWeight: 700,
                         fontFamily: "var(--font-marhey)",
                       }}
@@ -673,7 +680,7 @@ export default function YoutubeSummary() {
                     display: "inline-block",
                     margin: "22px 0 0",
                     padding: "6px 16px 10px",
-                    fontSize: 26,
+                    fontSize: 30,
                     lineHeight: 1.5,
                     fontWeight: 700,
                     fontFamily: "var(--font-marhey)",
@@ -690,7 +697,7 @@ export default function YoutubeSummary() {
                   <p
                     style={{
                       margin: "14px 0 0",
-                      fontSize: 12,
+                      fontSize: 13,
                       color: "#5e564b",
                     }}
                   >
@@ -701,7 +708,7 @@ export default function YoutubeSummary() {
                   <p
                     style={{
                       margin: "4px 0 0",
-                      fontSize: 12,
+                      fontSize: 13,
                       color: "#5e564b",
                       direction: "ltr",
                       textAlign: "right",
@@ -716,7 +723,7 @@ export default function YoutubeSummary() {
                     style={{
                       marginTop: 20,
                       padding: 18,
-                      fontSize: 15,
+                      fontSize: 17,
                       lineHeight: 2,
                       backgroundColor: "#fffdf6",
                       border: "3px solid #14110f",
@@ -736,12 +743,21 @@ export default function YoutubeSummary() {
                       />
                       النقط الأساسية
                     </p>
-                    <ol style={{ margin: "12px 0 0", padding: "0 20px 0 0" }}>
+                    <ol
+                      style={{
+                        margin: "12px 0 0",
+                        padding: "0 22px 0 0",
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1fr",
+                        columnGap: 28,
+                        rowGap: 8,
+                      }}
+                    >
                       {result.study.keyPoints.map((point) => (
                         <li
                           key={point}
                           style={{
-                            fontSize: 15,
+                            fontSize: 17,
                             lineHeight: 2,
                             marginBottom: 6,
                           }}
@@ -761,11 +777,19 @@ export default function YoutubeSummary() {
                       />
                       تعريفات ومصطلحات
                     </p>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1fr",
+                        gap: 12,
+                        marginTop: 12,
+                      }}
+                    >
                     {result.study.definitions.map((item) => (
                       <div
                         key={item.term}
                         style={{
-                          marginTop: 10,
+                          marginTop: 0,
                           padding: 14,
                           backgroundColor: "#fff8e7",
                           border: "2.5px solid #14110f",
@@ -775,7 +799,7 @@ export default function YoutubeSummary() {
                         <p
                           style={{
                             margin: 0,
-                            fontSize: 15,
+                            fontSize: 17,
                             fontWeight: 700,
                           }}
                         >
@@ -784,7 +808,7 @@ export default function YoutubeSummary() {
                         <p
                           style={{
                             margin: "6px 0 0",
-                            fontSize: 14,
+                            fontSize: 16,
                             lineHeight: 1.95,
                             color: "#5e564b",
                           }}
@@ -793,6 +817,7 @@ export default function YoutubeSummary() {
                         </p>
                       </div>
                     ))}
+                    </div>
                   </div>
                 )}
 
@@ -809,7 +834,7 @@ export default function YoutubeSummary() {
                         <li
                           key={example}
                           style={{
-                            fontSize: 15,
+                            fontSize: 17,
                             lineHeight: 2,
                             marginBottom: 6,
                           }}
@@ -829,11 +854,19 @@ export default function YoutubeSummary() {
                       />
                       أسئلة مراجعة
                     </p>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1fr",
+                        gap: 12,
+                        marginTop: 12,
+                      }}
+                    >
                     {result.study.questions.map((item, index) => (
                       <div
                         key={item.q}
                         style={{
-                          marginTop: 10,
+                          marginTop: 0,
                           padding: 14,
                           backgroundColor: "#fff8e7",
                           border: "2.5px solid #14110f",
@@ -843,7 +876,7 @@ export default function YoutubeSummary() {
                         <p
                           style={{
                             margin: 0,
-                            fontSize: 15,
+                            fontSize: 17,
                             fontWeight: 700,
                             lineHeight: 1.9,
                           }}
@@ -853,7 +886,7 @@ export default function YoutubeSummary() {
                         <p
                           style={{
                             margin: "6px 0 0",
-                            fontSize: 14,
+                            fontSize: 16,
                             lineHeight: 1.95,
                             color: "#5e564b",
                           }}
@@ -862,6 +895,7 @@ export default function YoutubeSummary() {
                         </p>
                       </div>
                     ))}
+                    </div>
                   </div>
                 )}
 
@@ -869,7 +903,7 @@ export default function YoutubeSummary() {
                   data-pdf="footer"
                   style={{
                     margin: "22px 0 0",
-                    fontSize: 11,
+                    fontSize: 12,
                     color: "#5e564b",
                     textAlign: "center",
                   }}
