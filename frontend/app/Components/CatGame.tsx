@@ -259,7 +259,7 @@ export default function CatGame() {
       <button
         type="button"
         onClick={openGame}
-        className="st-btn st-btn-mint h-9 px-3 text-[13px] sm:px-5 sm:text-[14px]"
+        className="st-btn st-btn-mint h-9 whitespace-nowrap px-2 text-[11px] sm:px-5 sm:text-[14px]"
       >
         العب مع فوزي
       </button>

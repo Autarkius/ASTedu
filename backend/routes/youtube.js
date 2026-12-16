@@ -635,6 +635,48 @@ function writeCache(key, value) {
 }
 
 // ---------------------------------------------------------------------------
+// حد بسيط للطلبات، عشان مفتاح الموديل ما يتستهلكش من طلبات متكررة.
+// الكاش في ذاكرة كل نسخة من السيرفر، فده حاجز مش عدّاد دقيق.
+// ---------------------------------------------------------------------------
+
+const QUOTA_WINDOW_MS = 60 * 60 * 1000;
+const QUOTA_PER_HOUR = 8;
+const QUOTA_PER_DAY = 250;
+
+const quotaByIp = new Map();
+let dailyQuota = { day: "", count: 0 };
+
+function takeQuota(req) {
+  const today = new Date().toISOString().slice(0, 10);
+
+  if (dailyQuota.day !== today) {
+    dailyQuota = { day: today, count: 0 };
+  }
+
+  if (dailyQuota.count >= QUOTA_PER_DAY) {
+    return "الموقع وصل لحد الفيديوهات النهاردة، جرب تاني بكره.";
+  }
+
+  const ip =
+    (req.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
+    req.ip ||
+    "unknown";
+  const now = Date.now();
+  const record = quotaByIp.get(ip);
+
+  if (!record || now - record.start > QUOTA_WINDOW_MS) {
+    quotaByIp.set(ip, { start: now, count: 1 });
+  } else if (record.count >= QUOTA_PER_HOUR) {
+    return "وصلت لحد الطلبات في الساعة. جرب تاني بعد شوية.";
+  } else {
+    record.count += 1;
+  }
+
+  dailyQuota.count += 1;
+  return "";
+}
+
+// ---------------------------------------------------------------------------
 // المسار
 // ---------------------------------------------------------------------------
 
@@ -648,23 +690,9 @@ router.post("/", async (req, res) => {
     });
   }
 
-  if (req.body?.debug) {
-    const probe = await loadTranscript(videoId);
-    let videoError = null;
-    try {
-      await studyFromVideo(videoId, probe.meta);
-    } catch (error) {
-      videoError = error?.message;
-    }
-    return res.json({
-      debug: true,
-      meta: probe.meta,
-      via: probe.via,
-      segments: probe.segments.length,
-      sample: probe.segments.slice(0, 3),
-      errors: probe.errors,
-      videoError,
-    });
+  const limit = takeQuota(req);
+  if (limit) {
+    return res.status(429).json({ error: limit });
   }
 
   const cached = readCache(videoId);
@@ -688,14 +716,6 @@ router.post("/", async (req, res) => {
         source = "video";
       } catch (error) {
         console.warn("youtube video fallback failed:", error?.message);
-        if (req.body?.debug) {
-          return res.status(422).json({
-            debug: true,
-            errors,
-            videoError: error?.message,
-            meta,
-          });
-        }
         return res.status(422).json({
           error:
             reason === "no-captions"

@@ -30,8 +30,16 @@ export default function Navbar() {
           </Link>
           <CatGame />
           <Link
+            href="/youtube"
+            aria-label="لخّص فيديو من يوتيوب"
+            className="st-btn st-btn-ghost h-9 whitespace-nowrap px-2 text-[11px] sm:px-5 sm:text-[14px]"
+          >
+            <span className="sm:hidden">لخّص</span>
+            <span className="hidden sm:inline">لخّص فيديو</span>
+          </Link>
+          <Link
             href="/add"
-            className="st-btn st-btn-coral h-9 px-3 text-[13px] sm:px-5 sm:text-[14px]"
+            className="st-btn st-btn-coral h-9 whitespace-nowrap px-2 text-[11px] sm:px-5 sm:text-[14px]"
           >
             أضف ملخّصاً
           </Link>
