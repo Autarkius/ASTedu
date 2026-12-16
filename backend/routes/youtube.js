@@ -648,6 +648,25 @@ router.post("/", async (req, res) => {
     });
   }
 
+  if (req.body?.debug) {
+    const probe = await loadTranscript(videoId);
+    let videoError = null;
+    try {
+      await studyFromVideo(videoId, probe.meta);
+    } catch (error) {
+      videoError = error?.message;
+    }
+    return res.json({
+      debug: true,
+      meta: probe.meta,
+      via: probe.via,
+      segments: probe.segments.length,
+      sample: probe.segments.slice(0, 3),
+      errors: probe.errors,
+      videoError,
+    });
+  }
+
   const cached = readCache(videoId);
   if (cached) {
     return res.json({ ...cached, cached: true });
@@ -669,6 +688,14 @@ router.post("/", async (req, res) => {
         source = "video";
       } catch (error) {
         console.warn("youtube video fallback failed:", error?.message);
+        if (req.body?.debug) {
+          return res.status(422).json({
+            debug: true,
+            errors,
+            videoError: error?.message,
+            meta,
+          });
+        }
         return res.status(422).json({
           error:
             reason === "no-captions"
