@@ -250,15 +250,46 @@ export default function YoutubeSummary() {
       const context = canvas.getContext("2d");
       if (!context) throw new Error("no canvas context");
 
+      // بنقسّم على حدود الكروت: كل صفحة بتاخد كروت كاملة، والفاصل بين
+      // الكروت هو مكان القطع، فمافيش سطر بيتقصّ نصّين.
+      const SCALE = 2; // نفس الـ scale اللي html2canvas بيرسم بيه
+      const FOOTER = 46; // مساحة تحت محجوزة لرقم الصفحة
+      const PAD_TOP = 28;
+
+      const nodeTop = node.getBoundingClientRect().top;
+      const boxes = (Array.from(node.children) as HTMLElement[]).map((el) => {
+        const rect = el.getBoundingClientRect();
+        return {
+          top: (rect.top - nodeTop) * SCALE,
+          bottom: (rect.bottom - nodeTop) * SCALE,
+        };
+      });
+
       const pages: Array<[number, number]> = [];
-      let cursor = 0;
-      while (cursor < canvas.height) {
-        let end = Math.min(cursor + A4_H, canvas.height);
-        if (end < canvas.height) {
-          end = safeBreak(context, canvas.width, cursor, end);
+      let index = 0;
+      while (index < boxes.length) {
+        const start = Math.max(0, boxes[index].top - PAD_TOP);
+        const limit = start + A4_H - FOOTER - 12;
+
+        if (boxes[index].bottom > limit) {
+          // كارت أطول من صفحة: بنقطعه على أول سطر فاضي.
+          let cursor = start;
+          while (cursor < boxes[index].bottom - 4) {
+            let end = Math.min(cursor + A4_H - FOOTER, canvas.height);
+            if (end < boxes[index].bottom) {
+              end = safeBreak(context, canvas.width, cursor, end);
+            }
+            pages.push([cursor, end]);
+            cursor = end;
+          }
+          index += 1;
+          continue;
         }
-        pages.push([cursor, end]);
-        cursor = end;
+
+        let last = index;
+        while (last + 1 < boxes.length && boxes[last + 1].bottom <= limit) last += 1;
+        pages.push([start, Math.min(boxes[last].bottom + 16, canvas.height)]);
+        index = last + 1;
       }
 
       const pdf = new jsPDF({ unit: "pt", format: "a4", compress: true });
