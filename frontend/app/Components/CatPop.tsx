@@ -35,6 +35,9 @@ export default function CatPop() {
       const trigger = target?.closest?.(TRIGGER) as HTMLElement | null;
       if (!trigger) return;
 
+      // The game has its own sounds and its own cat; it opts out of this one.
+      if (trigger.closest("[data-cat-pop-off]")) return;
+
       if (audio && (audio.paused || audio.ended)) {
         audio.currentTime = 0;
         const played = audio.play();

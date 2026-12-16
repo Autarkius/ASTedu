@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CatGame from "./CatGame";
 
 export default function Navbar() {
   return (
@@ -20,16 +21,17 @@ export default function Navbar() {
           />
         </Link>
 
-        <nav className="flex items-center gap-3 sm:gap-6">
+        <nav className="flex items-center gap-2 sm:gap-4">
           <Link
             href="/"
             className="hidden text-[15px] font-semibold text-ink transition-colors duration-200 hover:text-coral sm:inline"
           >
             الرئيسية
           </Link>
+          <CatGame />
           <Link
             href="/add"
-            className="st-btn st-btn-coral h-9 px-4 text-[14px] sm:px-5"
+            className="st-btn st-btn-coral h-9 px-3 text-[13px] sm:px-5 sm:text-[14px]"
           >
             أضف ملخّصاً
           </Link>
