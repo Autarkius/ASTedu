@@ -41,8 +41,8 @@ const STEPS = [
 const SHEET_W = 1123;
 const PAGE_H = 1586;
 const printCard = {
-  marginTop: 20,
-  padding: 22,
+  marginTop: 12,
+  padding: 20,
   backgroundColor: "#fffdf6",
   border: "3px solid #14110f",
   borderRadius: 16,
@@ -52,9 +52,9 @@ const printCard = {
 const printHeading = {
   display: "flex",
   alignItems: "center",
-  gap: 12,
+  gap: 10,
   margin: 0,
-  fontSize: 22,
+  fontSize: 20,
   fontWeight: 700,
   fontFamily: "var(--font-marhey)",
 } as const;
@@ -231,6 +231,13 @@ export default function YoutubeSummary() {
       const nodeTop = node.getBoundingClientRect().top;
       const boxes = (Array.from(node.children) as HTMLElement[])
         .filter((el) => el.getAttribute("data-pdf") !== "footer")
+        .filter((el) => {
+          // مافيش بلوك فاضي يتحوّل لكارت فاضي في الـ PDF
+          const rect = el.getBoundingClientRect();
+          if (rect.height < 8) return false;
+          const text = (el.textContent || "").trim();
+          return text.length > 0;
+        })
         .map((el) => {
           const rect = el.getBoundingClientRect();
           return {
@@ -624,7 +631,7 @@ export default function YoutubeSummary() {
                 dir="rtl"
                 style={{
                   width: SHEET_W,
-                  padding: "48px 72px 44px",
+                  padding: "44px 72px 40px",
                   backgroundColor: "#fff8e7",
                   backgroundImage: paperTexture(),
                   color: "#14110f",
@@ -678,9 +685,9 @@ export default function YoutubeSummary() {
                 <h1
                   style={{
                     display: "inline-block",
-                    margin: "22px 0 0",
-                    padding: "6px 16px 10px",
-                    fontSize: 30,
+                    margin: "12px 0 0",
+                    padding: "4px 16px 8px",
+                    fontSize: 28,
                     lineHeight: 1.5,
                     fontWeight: 700,
                     fontFamily: "var(--font-marhey)",
@@ -693,38 +700,34 @@ export default function YoutubeSummary() {
                   {result.title || "فيديو يوتيوب"}
                 </h1>
 
-                {result.channel && (
-                  <p
+                {(result.channel || result.videoId) && (
+                  <div
                     style={{
-                      margin: "14px 0 0",
+                      display: "flex",
+                      alignItems: "baseline",
+                      justifyContent: "space-between",
+                      gap: 16,
+                      marginTop: 10,
                       fontSize: 13,
                       color: "#5e564b",
                     }}
                   >
-                    {result.channel}
-                  </p>
-                )}
-                {result.videoId && (
-                  <p
-                    style={{
-                      margin: "4px 0 0",
-                      fontSize: 13,
-                      color: "#5e564b",
-                      direction: "ltr",
-                      textAlign: "right",
-                    }}
-                  >
-                    {`https://www.youtube.com/watch?v=${result.videoId}`}
-                  </p>
+                    <span>{result.channel || ""}</span>
+                    {result.videoId && (
+                      <span style={{ direction: "ltr" }}>
+                        {`https://www.youtube.com/watch?v=${result.videoId}`}
+                      </span>
+                    )}
+                  </div>
                 )}
 
                 {result.study.overview && (
                   <div
                     style={{
-                      marginTop: 20,
-                      padding: 18,
-                      fontSize: 17,
-                      lineHeight: 2,
+                      marginTop: 14,
+                      padding: 16,
+                      fontSize: 16,
+                      lineHeight: 1.9,
                       backgroundColor: "#fffdf6",
                       border: "3px solid #14110f",
                       borderRadius: 16,
@@ -757,9 +760,9 @@ export default function YoutubeSummary() {
                         <li
                           key={point}
                           style={{
-                            fontSize: 17,
-                            lineHeight: 2,
-                            marginBottom: 6,
+                            fontSize: 16,
+                            lineHeight: 1.85,
+                            marginBottom: 4,
                           }}
                         >
                           {point}
@@ -781,8 +784,8 @@ export default function YoutubeSummary() {
                       style={{
                         display: "grid",
                         gridTemplateColumns: "1fr 1fr",
-                        gap: 12,
-                        marginTop: 12,
+                        gap: 8,
+                        marginTop: 8,
                       }}
                     >
                     {result.study.definitions.map((item) => (
@@ -790,7 +793,7 @@ export default function YoutubeSummary() {
                         key={item.term}
                         style={{
                           marginTop: 0,
-                          padding: 14,
+                          padding: 11,
                           backgroundColor: "#fff8e7",
                           border: "2.5px solid #14110f",
                           borderRadius: 12,
@@ -799,7 +802,7 @@ export default function YoutubeSummary() {
                         <p
                           style={{
                             margin: 0,
-                            fontSize: 17,
+                            fontSize: 16,
                             fontWeight: 700,
                           }}
                         >
@@ -807,9 +810,9 @@ export default function YoutubeSummary() {
                         </p>
                         <p
                           style={{
-                            margin: "6px 0 0",
-                            fontSize: 16,
-                            lineHeight: 1.95,
+                            margin: "4px 0 0",
+                            fontSize: 15,
+                            lineHeight: 1.8,
                             color: "#5e564b",
                           }}
                         >
@@ -822,21 +825,21 @@ export default function YoutubeSummary() {
                 )}
 
                 {result.study.examples.length > 0 && (
-                  <div style={printCard}>
+                  <div style={{ ...printCard, padding: 16 }}>
                     <p style={printHeading}>
                       <span
                         style={{ ...printDot, backgroundColor: "#7cc6fe" }}
                       />
                       أمثلة
                     </p>
-                    <ul style={{ margin: "12px 0 0", padding: "0 20px 0 0" }}>
+                    <ul style={{ margin: "8px 0 0", padding: "0 20px 0 0" }}>
                       {result.study.examples.map((example) => (
                         <li
                           key={example}
                           style={{
-                            fontSize: 17,
-                            lineHeight: 2,
-                            marginBottom: 6,
+                            fontSize: 16,
+                            lineHeight: 1.85,
+                            marginBottom: 2,
                           }}
                         >
                           {example}
@@ -858,8 +861,8 @@ export default function YoutubeSummary() {
                       style={{
                         display: "grid",
                         gridTemplateColumns: "1fr 1fr",
-                        gap: 12,
-                        marginTop: 12,
+                        gap: 10,
+                        marginTop: 10,
                       }}
                     >
                     {result.study.questions.map((item, index) => (
@@ -867,7 +870,7 @@ export default function YoutubeSummary() {
                         key={item.q}
                         style={{
                           marginTop: 0,
-                          padding: 14,
+                          padding: 11,
                           backgroundColor: "#fff8e7",
                           border: "2.5px solid #14110f",
                           borderRadius: 12,
@@ -876,18 +879,18 @@ export default function YoutubeSummary() {
                         <p
                           style={{
                             margin: 0,
-                            fontSize: 17,
+                            fontSize: 16,
                             fontWeight: 700,
-                            lineHeight: 1.9,
+                            lineHeight: 1.8,
                           }}
                         >
                           {`${arabicNumber(index + 1)}. ${item.q}`}
                         </p>
                         <p
                           style={{
-                            margin: "6px 0 0",
-                            fontSize: 16,
-                            lineHeight: 1.95,
+                            margin: "4px 0 0",
+                            fontSize: 15,
+                            lineHeight: 1.8,
                             color: "#5e564b",
                           }}
                         >
