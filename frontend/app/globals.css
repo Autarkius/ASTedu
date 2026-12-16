@@ -286,6 +286,10 @@ textarea::placeholder {
   background: var(--parchment);
 }
 
+.st-chip-coral {
+  background: var(--coral);
+}
+
 .st-tag {
   display: inline-flex;
   align-items: center;

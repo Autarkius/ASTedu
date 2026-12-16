@@ -30,9 +30,9 @@ const LEVEL_KEY = "fawzy-xo-level";
 const num = (value: number) => value.toLocaleString("ar-EG");
 
 const LEVELS: Array<{ id: Level; label: string; chip: string }> = [
-  { id: "easy", label: "سهل", chip: "bg-mint" },
-  { id: "hard", label: "صعب", chip: "bg-sun" },
-  { id: "impossible", label: "مستحيل", chip: "bg-coral" },
+  { id: "easy", label: "سهل", chip: "st-chip-mint" },
+  { id: "hard", label: "صعب", chip: "st-chip-sun" },
+  { id: "impossible", label: "مستحيل", chip: "st-chip-coral" },
 ];
 
 const isLevel = (value: string | null): value is Level =>
@@ -40,7 +40,8 @@ const isLevel = (value: string | null): value is Level =>
 
 // Centre of a square in the 0-100 space the winning line is drawn in.
 function linePoint(index: number): [number, number] {
-  const column = index % 3;
+  // The board is laid out right to left, so the first column sits on the right.
+  const column = 2 - (index % 3);
   const row = Math.floor(index / 3);
   return [((column * 2 + 1) / 6) * 100, ((row * 2 + 1) / 6) * 100];
 }
@@ -464,7 +465,7 @@ export default function CatGame() {
                           className={`st-chip flex-1 justify-center px-1 py-1.5 text-[12px] leading-none transition-transform duration-150 ${
                             on
                               ? `${option.chip} shadow-[3px_3px_0_var(--ink)]`
-                              : "bg-parchment text-ink-soft hover:-translate-y-0.5"
+                              : "st-chip-paper text-ink-soft opacity-70 hover:-translate-y-0.5"
                           }`}
                         >
                           {option.label}
