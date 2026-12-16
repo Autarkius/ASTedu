@@ -271,7 +271,9 @@ export default function YoutubeSummary() {
         const start = Math.max(0, boxes[index].top - PAD_TOP);
         const limit = start + A4_H - FOOTER - 12;
 
-        if (boxes[index].bottom > limit) {
+        const pageRoom = A4_H - FOOTER - PAD_TOP - 12;
+
+        if (boxes[index].bottom - boxes[index].top > pageRoom) {
           // كارت أطول من صفحة: بنقطعه على أول سطر فاضي.
           let cursor = start;
           while (cursor < boxes[index].bottom - 4) {
