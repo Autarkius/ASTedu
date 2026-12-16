@@ -11,8 +11,9 @@ import { createPortal } from "react-dom";
  * turn is yours again.
  */
 
-// فوزي's face. Swap this one path to change how he looks in the game.
-const CAT_FACE = "/fawzy-game.png";
+// فوزي himself, cut out of his photo on transparency. Swap this one path to
+// change how he looks in the game.
+const CAT_ART = "/fawzy-cat.webp";
 const MEOW = "/meow.mp3";
 
 // The site counts in Arabic-Indic digits; the score does the same.
@@ -123,6 +124,7 @@ export default function CatGame() {
   const [turn, setTurn] = useState<"player" | "cat">("player");
   const [scoreBoard, setScoreBoard] = useState({ you: 0, cat: 0 });
   const [rounds, setRounds] = useState(0);
+  const [greeting, setGreeting] = useState(false);
 
   const audio = useRef<HTMLAudioElement | null>(null);
   const dialog = useRef<HTMLDivElement | null>(null);
@@ -161,6 +163,7 @@ export default function CatGame() {
     setBoard(Array(9).fill(null));
     setTurn("player");
     setOpen(true);
+    setGreeting(true);
     // No meow here: the site already meows for the press on this button.
   }
 
@@ -168,6 +171,13 @@ export default function CatGame() {
     setOpen(false);
     if (audio.current) audio.current.pause();
   }
+
+  // He shows himself when the game opens, then drops behind the panel.
+  useEffect(() => {
+    if (!open || !greeting) return;
+    const timer = window.setTimeout(() => setGreeting(false), 1200);
+    return () => window.clearTimeout(timer);
+  }, [open, greeting]);
 
   useEffect(() => {
     if (!open) return;
@@ -232,7 +242,8 @@ export default function CatGame() {
 
   // He rises for his own turn and stays up when he wins; when the round is
   // yours he drops back behind the panel.
-  const catUp = open && (result ? result === "cat" : turn === "cat");
+  const catUp =
+    open && (greeting || (result ? result === "cat" : turn === "cat"));
   const status = result
     ? result === "you"
       ? "كسبت فوزي! 🎉"
@@ -258,12 +269,15 @@ export default function CatGame() {
         createPortal(
           <div
             data-cat-pop-off
-            className="fixed inset-0 z-[1300] flex items-center justify-center bg-ink/65 p-4 pt-24"
+            className="fixed inset-0 z-[1300] overflow-y-auto bg-ink/65"
             role="presentation"
-            onMouseDown={(event) => {
-              if (event.target === event.currentTarget) closeGame();
-            }}
           >
+            <div
+              className="flex min-h-full items-center justify-center p-4"
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget) closeGame();
+              }}
+            >
             <div
               ref={dialog}
               role="dialog"
@@ -274,18 +288,16 @@ export default function CatGame() {
               className="relative w-full max-w-[380px]"
               style={{ outline: "none" }}
             >
-              {/* فوزي waits behind the top edge of the panel and rises for
-                  his turn. */}
-              <div className="pointer-events-none absolute inset-x-0 -top-[104px] flex h-[104px] items-end justify-center overflow-hidden">
+              {/* فوزي stands behind the panel: he slides up for his turn and
+                  drops out of sight, body and all, when it is yours. */}
+              <div className="pointer-events-none flex h-[clamp(170px,26vh,270px)] items-end justify-center overflow-hidden">
                 <img
-                  src={CAT_FACE}
+                  src={CAT_ART}
                   alt=""
                   aria-hidden="true"
                   draggable={false}
-                  className={`h-[104px] w-auto select-none transition-transform duration-500 ease-out motion-reduce:transition-none ${
-                    catUp
-                      ? "translate-y-0 scale-[1.04]"
-                      : "translate-y-[38%] scale-100"
+                  className={`h-[clamp(170px,26vh,270px)] w-auto select-none transition-transform duration-500 ease-out motion-reduce:transition-none ${
+                    catUp ? "translate-y-0" : "translate-y-full"
                   }`}
                 />
               </div>
@@ -352,6 +364,7 @@ export default function CatGame() {
                   </div>
                 </div>
               </div>
+            </div>
             </div>
           </div>,
           document.body,
