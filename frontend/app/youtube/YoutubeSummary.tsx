@@ -92,38 +92,6 @@ function pdfFileName(title: string) {
   return `ملخص-${base || "فيديو"}.pdf`;
 }
 
-/** بيدور على سطر فاضي قبل نهاية الصفحة، عشان ما نقصّش سطر نص. */
-function safeBreak(
-  context: CanvasRenderingContext2D,
-  width: number,
-  from: number,
-  to: number,
-) {
-  const limit = Math.max(from + 40, to - 240);
-
-  for (let y = to - 1; y > limit; y -= 1) {
-    const row = context.getImageData(0, y, width, 1).data;
-    let blank = true;
-
-    for (let x = 0; x < width; x += 4) {
-      const i = x * 4;
-      const r = row[i];
-      const g = row[i + 1];
-      const b = row[i + 2];
-
-      // ورق أو كارت فاتح من غير أي حبر: سطر فاضي ينفع نقطع عنده.
-      if (r < 235 || g < 232 || b < 222 || Math.max(r, g, b) - Math.min(r, g, b) > 26) {
-        blank = false;
-        break;
-      }
-    }
-
-    if (blank) return y;
-  }
-
-  return to;
-}
-
 function sectionTitle(text: string, tone: string) {
   return (
     <h2 className="flex items-center gap-3 font-display text-xl">
@@ -250,47 +218,45 @@ export default function YoutubeSummary() {
       const context = canvas.getContext("2d");
       if (!context) throw new Error("no canvas context");
 
-      // بنقسّم على حدود الكروت: كل صفحة بتاخد كروت كاملة، والفاصل بين
-      // الكروت هو مكان القطع، فمافيش سطر بيتقصّ نصّين.
+      // بنقسّم على حدود الكروت: كل صفحة بتاخد كروت كاملة، والقطع بيبقى في
+      // الفاصل بين الكروت، فمافيش سطر بيتقصّ نصّين. ولو كارت أطول من صفحة
+      // بنصغّره شوية بدل ما نقطعه.
       const SCALE = 2; // نفس الـ scale اللي html2canvas بيرسم بيه
-      const FOOTER = 46; // مساحة تحت محجوزة لرقم الصفحة
-      const PAD_TOP = 28;
+      const FOOTER = 56; // مساحة تحت محجوزة لرقم الصفحة وسطر التوقيع
+      const PAD_TOP = 24;
+      const PAGE_ROOM = A4_H - FOOTER - PAD_TOP - 12;
 
       const nodeTop = node.getBoundingClientRect().top;
-      const boxes = (Array.from(node.children) as HTMLElement[]).map((el) => {
-        const rect = el.getBoundingClientRect();
-        return {
-          top: (rect.top - nodeTop) * SCALE,
-          bottom: (rect.bottom - nodeTop) * SCALE,
-        };
-      });
+      const boxes = (Array.from(node.children) as HTMLElement[])
+        .filter((el) => el.getAttribute("data-pdf") !== "footer")
+        .map((el) => {
+          const rect = el.getBoundingClientRect();
+          return {
+            top: (rect.top - nodeTop) * SCALE,
+            bottom: (rect.bottom - nodeTop) * SCALE,
+          };
+        });
 
-      const pages: Array<[number, number]> = [];
+      const pages: Array<{ start: number; end: number; scale: number }> = [];
       let index = 0;
       while (index < boxes.length) {
         const start = Math.max(0, boxes[index].top - PAD_TOP);
+        const span = boxes[index].bottom - start;
         const limit = start + A4_H - FOOTER - 12;
 
-        const pageRoom = A4_H - FOOTER - PAD_TOP - 12;
-
-        if (boxes[index].bottom - boxes[index].top > pageRoom) {
-          // كارت أطول من صفحة: بنقطعه على أول سطر فاضي.
-          let cursor = start;
-          while (cursor < boxes[index].bottom - 4) {
-            let end = Math.min(cursor + A4_H - FOOTER, canvas.height);
-            if (end < boxes[index].bottom) {
-              end = safeBreak(context, canvas.width, cursor, end);
-            }
-            pages.push([cursor, end]);
-            cursor = end;
-          }
+        if (span > PAGE_ROOM) {
+          pages.push({ start, end: boxes[index].bottom, scale: PAGE_ROOM / span });
           index += 1;
           continue;
         }
 
         let last = index;
         while (last + 1 < boxes.length && boxes[last + 1].bottom <= limit) last += 1;
-        pages.push([start, Math.min(boxes[last].bottom + 16, canvas.height)]);
+        pages.push({
+          start,
+          end: Math.min(boxes[last].bottom + 16, canvas.height),
+          scale: 1,
+        });
         index = last + 1;
       }
 
@@ -298,13 +264,17 @@ export default function YoutubeSummary() {
       const family =
         getComputedStyle(node).fontFamily || "sans-serif";
 
-      pages.forEach(([start, end], index) => {
+      pages.forEach(({ start, end, scale }, index) => {
         const pageCanvas = document.createElement("canvas");
         pageCanvas.width = canvas.width;
         pageCanvas.height = A4_H;
 
         const pageContext = pageCanvas.getContext("2d");
         if (!pageContext) return;
+
+        const sliceHeight = end - start;
+        const drawWidth = canvas.width * scale;
+        const drawHeight = sliceHeight * scale;
 
         pageContext.fillStyle = "#fff8e7";
         pageContext.fillRect(0, 0, pageCanvas.width, A4_H);
@@ -313,12 +283,23 @@ export default function YoutubeSummary() {
           0,
           start,
           canvas.width,
-          end - start,
+          sliceHeight,
+          (pageCanvas.width - drawWidth) / 2,
           0,
-          0,
-          canvas.width,
-          end - start,
+          drawWidth,
+          drawHeight,
         );
+
+        if (index === pages.length - 1) {
+          pageContext.font = `400 17px ${family}`;
+          pageContext.fillStyle = "rgba(94, 86, 75, 0.85)";
+          pageContext.textAlign = "center";
+          pageContext.fillText(
+            "اتعمل بموقع عم فوزي القط",
+            pageCanvas.width / 2,
+            A4_H - 52,
+          );
+        }
 
         pageContext.font = `700 20px ${family}`;
         pageContext.fillStyle = "rgba(94, 86, 75, 0.9)";
@@ -885,6 +866,7 @@ export default function YoutubeSummary() {
                 )}
 
                 <p
+                  data-pdf="footer"
                   style={{
                     margin: "22px 0 0",
                     fontSize: 11,
