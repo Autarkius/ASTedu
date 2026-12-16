@@ -208,66 +208,146 @@ export default function YoutubeSummary() {
       const node = printRef.current;
       if (!node) throw new Error("no print node");
 
-      const canvas = await html2canvas(node, {
-        scale: 2,
-        backgroundColor: "#fff8e7",
-        logging: false,
-        useCORS: true,
-        windowWidth: SHEET_W,
-        width: SHEET_W,
-      });
+      // بنقسّم المحتوى على صفحات بنفسنا: البلوكات (الهيدر، الملخص، الكروت) بتتاخد
+      // بالترتيب، ولو كارت مش داخل في الباقي من الصفحة بنقسّمه من عند آخر صف
+      // كامل، وباقي البنود بتكمّل في الصفحة الجديدة بعنوان «(تابع)». كده الصفحات
+      // بتتملي، ومفيش كارت بيتقطع في نصّ بند، ومفيش كارت فاضي.
+      const SCALE = 2;
+      const PAGE_CSS = PAGE_H / SCALE;
+      const FOOTER_CSS = 28;
+      const CAP = PAGE_CSS - FOOTER_CSS - 12;
+      const PAGE_PAD = "12px 72px 0px";
 
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("no canvas context");
-
-      // بنقسّم على حدود الكروت: كل صفحة بتاخد كروت كاملة، والقطع بيبقى في
-      // الفاصل بين الكروت، فمافيش سطر بيتقصّ نصّين. ولو كارت أطول من صفحة
-      // بنصغّره شوية بدل ما نقطعه.
-      const SCALE = 2; // نفس الـ scale اللي html2canvas بيرسم بيه
-      const FOOTER = 56; // مساحة تحت محجوزة لرقم الصفحة وسطر التوقيع
-      const PAD_TOP = 24;
-      const PAGE_ROOM = PAGE_H - FOOTER - PAD_TOP - 12;
+      type Item = { el: HTMLElement; h: number };
+      type Block = {
+        el: HTMLElement;
+        h: number;
+        gap: number;
+        headH: number;
+        items: Item[] | null;
+      };
+      type Placed = { block: Block; from: number; to: number; cont: boolean };
 
       const nodeTop = node.getBoundingClientRect().top;
-      const boxes = (Array.from(node.children) as HTMLElement[])
+      void nodeTop;
+
+      const blocks: Block[] = (Array.from(node.children) as HTMLElement[])
         .filter((el) => el.getAttribute("data-pdf") !== "footer")
         .filter((el) => {
-          // مافيش بلوك فاضي يتحوّل لكارت فاضي في الـ PDF
           const rect = el.getBoundingClientRect();
-          if (rect.height < 8) return false;
-          const text = (el.textContent || "").trim();
-          return text.length > 0;
+          return rect.height >= 8 && (el.textContent || "").trim().length > 0;
         })
         .map((el) => {
           const rect = el.getBoundingClientRect();
+          const gap = parseFloat(getComputedStyle(el).marginTop) || 0;
+          const itemHolder =
+            el.children.length > 1 ? (el.children[1] as HTMLElement) : null;
+          const itemEls =
+            itemHolder && itemHolder.children.length > 1
+              ? (Array.from(itemHolder.children) as HTMLElement[])
+              : null;
           return {
-            top: (rect.top - nodeTop) * SCALE,
-            bottom: (rect.bottom - nodeTop) * SCALE,
+            el,
+            h: rect.height,
+            gap,
+            headH: itemEls
+              ? itemEls[0].getBoundingClientRect().top - rect.top
+              : 0,
+            items: itemEls
+              ? itemEls.map((it) => ({
+                  el: it,
+                  h: it.getBoundingClientRect().height,
+                }))
+              : null,
           };
         });
 
-      const pages: Array<{ start: number; end: number; scale: number }> = [];
-      let index = 0;
-      while (index < boxes.length) {
-        const start = Math.max(0, boxes[index].top - PAD_TOP);
-        const span = boxes[index].bottom - start;
-        const limit = start + PAGE_H - FOOTER - 12;
-
-        if (span > PAGE_ROOM) {
-          pages.push({ start, end: boxes[index].bottom, scale: PAGE_ROOM / span });
-          index += 1;
-          continue;
+      // صفوف الكارت: بنقطع بين صفوف بس، مش بين بندين في نفس الصف.
+      const rowsOf = (items: Item[], from: number) => {
+        const groups: Array<{ from: number; to: number; h: number }> = [];
+        let top = items[from].el.getBoundingClientRect().top;
+        let bottom = items[from].el.getBoundingClientRect().bottom;
+        let begin = from;
+        for (let i = from + 1; i < items.length; i += 1) {
+          const rect = items[i].el.getBoundingClientRect();
+          if (rect.top >= bottom - 1) {
+            groups.push({ from: begin, to: i, h: bottom - top });
+            top = rect.top;
+            bottom = rect.bottom;
+            begin = i;
+          } else {
+            bottom = Math.max(bottom, rect.bottom);
+          }
         }
+        groups.push({ from: begin, to: items.length, h: bottom - top });
+        return groups;
+      };
 
-        let last = index;
-        while (last + 1 < boxes.length && boxes[last + 1].bottom <= limit) last += 1;
-        pages.push({
-          start,
-          end: Math.min(boxes[last].bottom + 16, canvas.height),
-          scale: 1,
+      const pages: Placed[][] = [];
+      let current: Placed[] = [];
+      let used = 0;
+      const flush = () => {
+        if (current.length) pages.push(current);
+        current = [];
+        used = 0;
+      };
+
+      blocks.forEach((block) => {
+        const gap = current.length ? block.gap : 0;
+        if (used + gap + block.h <= CAP) {
+          current.push({
+            block,
+            from: 0,
+            to: block.items ? block.items.length : 0,
+            cont: false,
+          });
+          used += gap + block.h;
+          return;
+        }
+        if (block.items && block.items.length > 1) {
+          const groups = rowsOf(block.items, 0);
+          const rowsH = groups.reduce((sum, group) => sum + group.h, 0);
+          const tail = Math.max(0, block.h - block.headH - rowsH);
+          const room = CAP - used - gap - block.headH - tail;
+          let acc = 0;
+          let take = 0;
+          let takenRows = 0;
+          for (const group of groups) {
+            if (acc + group.h > room) break;
+            acc += group.h;
+            take = group.to;
+            takenRows += 1;
+          }
+          // بنقسّم بس لو الصفحة التانية هتفضل مليانة برضه (صفّين على الأقل
+          // في كل ناحية)، عشان مايطلعش كارت ببند واحد لوحده في صفحة.
+          if (
+            take > 0 &&
+            take < block.items.length &&
+            takenRows >= 2 &&
+            groups.length - takenRows >= 2
+          ) {
+            current.push({ block, from: 0, to: take, cont: false });
+            flush();
+            current.push({
+              block,
+              from: take,
+              to: block.items.length,
+              cont: true,
+            });
+            used = block.h;
+            return;
+          }
+        }
+        flush();
+        current.push({
+          block,
+          from: 0,
+          to: block.items ? block.items.length : 0,
+          cont: false,
         });
-        index = last + 1;
-      }
+        used = block.h;
+      });
+      flush();
 
       const pdf = new jsPDF({
         orientation: "landscape",
@@ -275,34 +355,63 @@ export default function YoutubeSummary() {
         format: "a4",
         compress: true,
       });
-      const family =
-        getComputedStyle(node).fontFamily || "sans-serif";
+      const family = getComputedStyle(node).fontFamily || "sans-serif";
+      const texture = paperTexture();
 
-      pages.forEach(({ start, end, scale }, index) => {
+      for (let index = 0; index < pages.length; index += 1) {
+        const sheet = document.createElement("div");
+        sheet.setAttribute("dir", "rtl");
+        sheet.style.cssText = [
+          "position:fixed",
+          "left:-10000px",
+          "top:0",
+          `width:${SHEET_W}px`,
+          "box-sizing:border-box",
+          `padding:${PAGE_PAD}`,
+          "background-color:#fff8e7",
+          "color:#14110f",
+        ].join(";");
+        sheet.style.backgroundImage = texture;
+
+        pages[index].forEach((placed) => {
+          const clone = placed.block.el.cloneNode(true) as HTMLElement;
+          if (placed.block.items) {
+            const itemHolder = clone.children[1] as HTMLElement;
+            Array.from(itemHolder.children).forEach((child, itemIndex) => {
+              if (itemIndex < placed.from || itemIndex >= placed.to) {
+                child.remove();
+              }
+            });
+            if (placed.cont) {
+              const heading = clone.children[0] as HTMLElement;
+              const tail = document.createElement("span");
+              tail.textContent = " (تابع)";
+              heading.appendChild(tail);
+            }
+          }
+          sheet.appendChild(clone);
+        });
+
+        document.body.appendChild(sheet);
+        const canvas = await html2canvas(sheet, {
+          scale: SCALE,
+          backgroundColor: "#fff8e7",
+          logging: false,
+          useCORS: true,
+          windowWidth: SHEET_W,
+          width: SHEET_W,
+        });
+        sheet.remove();
+
         const pageCanvas = document.createElement("canvas");
         pageCanvas.width = canvas.width;
         pageCanvas.height = PAGE_H;
-
         const pageContext = pageCanvas.getContext("2d");
-        if (!pageContext) return;
-
-        const sliceHeight = end - start;
-        const drawWidth = canvas.width * scale;
-        const drawHeight = sliceHeight * scale;
+        if (!pageContext) continue;
 
         pageContext.fillStyle = "#fff8e7";
         pageContext.fillRect(0, 0, pageCanvas.width, PAGE_H);
-        pageContext.drawImage(
-          canvas,
-          0,
-          start,
-          canvas.width,
-          sliceHeight,
-          (pageCanvas.width - drawWidth) / 2,
-          0,
-          drawWidth,
-          drawHeight,
-        );
+        pageContext.drawImage(canvas, 0, 0);
 
         if (index === pages.length - 1) {
           pageContext.font = `400 22px ${family}`;
@@ -335,7 +444,7 @@ export default function YoutubeSummary() {
           undefined,
           "FAST",
         );
-      });
+      }
 
       pdf.save(pdfFileName(result.title));
     } catch (err) {
