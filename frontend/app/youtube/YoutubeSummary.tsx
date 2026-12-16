@@ -330,7 +330,13 @@ export default function YoutubeSummary() {
           }
 
           const room = CAP - used - block.headH - tail;
-          const { take, takenRows } = pick(room);
+          let { take, takenRows } = pick(room);
+          // لو هيفضل صف واحد لوحده في صفحة جديدة، بنسيب صف كمان معاه
+          // عشان مايبقاش في صفحة شبه فاضية في الآخر.
+          if (takenRows >= 2 && groups.length - takenRows === 1) {
+            takenRows -= 1;
+            take = groups[takenRows - 1].to;
+          }
           // بنقسّم لو فيه صف واحد على الأقل داخل في الباقي، وباقي صفّين
           // على الأقل للصفحة اللي بعدها (أو لو الصفحة جديدة وفاضية كلها).
           const fresh = current.length === 0;
