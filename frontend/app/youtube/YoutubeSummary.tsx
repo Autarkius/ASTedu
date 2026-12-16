@@ -308,33 +308,57 @@ export default function YoutubeSummary() {
           const groups = rowsOf(block.items, 0);
           const rowsH = groups.reduce((sum, group) => sum + group.h, 0);
           const tail = Math.max(0, block.h - block.headH - rowsH);
-          const room = CAP - used - gap - block.headH - tail;
-          let acc = 0;
-          let take = 0;
-          let takenRows = 0;
-          for (const group of groups) {
-            if (acc + group.h > room) break;
-            acc += group.h;
-            take = group.to;
-            takenRows += 1;
+
+          const pick = (room: number) => {
+            let acc = 0;
+            let take = 0;
+            let takenRows = 0;
+            for (const group of groups) {
+              if (acc + group.h > room) break;
+              acc += group.h;
+              take = group.to;
+              takenRows += 1;
+            }
+            return { take, takenRows };
+          };
+
+          // لو مفيش ولا صف داخل في الباقي من الصفحة، بنبدأ صفحة جديدة
+          // الأول وبعدها نشوف الكارت هيتقسّم إزاي عليها.
+          if (current.length > 0) {
+            const first = pick(CAP - used - gap - block.headH - tail);
+            if (first.take === 0) flush();
           }
-          // بنقسّم بس لو الصفحة التانية هتفضل مليانة برضه (صفّين على الأقل
-          // في كل ناحية)، عشان مايطلعش كارت ببند واحد لوحده في صفحة.
+
+          const room = CAP - used - block.headH - tail;
+          const { take, takenRows } = pick(room);
+          // بنقسّم لو فيه صف واحد على الأقل داخل في الباقي، وباقي صفّين
+          // على الأقل للصفحة اللي بعدها (أو لو الصفحة جديدة وفاضية كلها).
+          const fresh = current.length === 0;
           if (
             take > 0 &&
             take < block.items.length &&
-            takenRows >= 2 &&
-            groups.length - takenRows >= 2
+            takenRows >= 1 &&
+            (fresh || groups.length - takenRows >= 2)
           ) {
             current.push({ block, from: 0, to: take, cont: false });
             flush();
-            current.push({
-              block,
-              from: take,
-              to: block.items.length,
-              cont: true,
-            });
-            used = block.h;
+            let from = take;
+            while (from < block.items.length) {
+              const restGroups = rowsOf(block.items, from);
+              const roomRest = CAP - block.headH - tail;
+              let accRest = 0;
+              let to = from;
+              for (const group of restGroups) {
+                if (accRest + group.h > roomRest) break;
+                accRest += group.h;
+                to = group.to;
+              }
+              if (to === from) to = block.items.length;
+              current.push({ block, from, to, cont: true });
+              used = block.headH + accRest + tail;
+              from = to;
+              if (from < block.items.length) flush();
+            }
             return;
           }
         }
