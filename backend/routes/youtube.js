@@ -640,7 +640,7 @@ function writeCache(key, value) {
 // ---------------------------------------------------------------------------
 
 const QUOTA_WINDOW_MS = 60 * 60 * 1000;
-const QUOTA_PER_HOUR = 8;
+const QUOTA_PER_HOUR = 12;
 const QUOTA_PER_DAY = 250;
 
 const quotaByIp = new Map();
@@ -690,14 +690,15 @@ router.post("/", async (req, res) => {
     });
   }
 
-  const limit = takeQuota(req);
-  if (limit) {
-    return res.status(429).json({ error: limit });
-  }
-
   const cached = readCache(videoId);
   if (cached) {
     return res.json({ ...cached, cached: true });
+  }
+
+  // الحد بيتحسب على الفيديوهات الجديدة بس، عشان إعادة فتح نفس الفيديو مجانية.
+  const limit = takeQuota(req);
+  if (limit) {
+    return res.status(429).json({ error: limit });
   }
 
   const { meta, segments, via, reason, errors } =
