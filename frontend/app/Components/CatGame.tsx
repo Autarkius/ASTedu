@@ -2,6 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import {
+  catAction,
+  emptyCells,
+  winnerOf,
+  winningLine,
+  type Cell,
+  type Level,
+  type Mark,
+} from "./catGameLogic";
 
 /**
  * «العب مع فوزي»: tic-tac-toe against the cat.
@@ -15,77 +24,25 @@ import { createPortal } from "react-dom";
 // change how he looks in the game.
 const CAT_ART = "/fawzy-cat.webp";
 const MEOW = "/meow.mp3";
+const LEVEL_KEY = "fawzy-xo-level";
 
 // The site counts in Arabic-Indic digits; the score does the same.
 const num = (value: number) => value.toLocaleString("ar-EG");
 
-type Mark = "X" | "O";
-type Cell = Mark | null;
-
-const LINES = [
-  [0, 1, 2],
-  [3, 4, 5],
-  [6, 7, 8],
-  [0, 3, 6],
-  [1, 4, 7],
-  [2, 5, 8],
-  [0, 4, 8],
-  [2, 4, 6],
+const LEVELS: Array<{ id: Level; label: string; chip: string }> = [
+  { id: "easy", label: "سهل", chip: "bg-mint" },
+  { id: "hard", label: "صعب", chip: "bg-sun" },
+  { id: "impossible", label: "مستحيل", chip: "bg-coral" },
 ];
 
-function winnerOf(board: Cell[]): Mark | null {
-  for (const [a, b, c] of LINES) {
-    if (board[a] && board[a] === board[b] && board[a] === board[c]) {
-      return board[a];
-    }
-  }
-  return null;
-}
+const isLevel = (value: string | null): value is Level =>
+  value === "easy" || value === "hard" || value === "impossible";
 
-function emptyCells(board: Cell[]) {
-  return board.reduce<number[]>((list, cell, index) => {
-    if (!cell) list.push(index);
-    return list;
-  }, []);
-}
-
-// Score from فوزي's side: +10 win, 0 draw, -10 loss, sooner is better.
-function score(board: Cell[], turn: Mark, depth: number): number {
-  const won = winnerOf(board);
-  if (won === "O") return 10 - depth;
-  if (won === "X") return depth - 10;
-  if (emptyCells(board).length === 0) return 0;
-
-  const options = emptyCells(board).map((index) => {
-    board[index] = turn;
-    const value = score(board, turn === "O" ? "X" : "O", depth + 1);
-    board[index] = null;
-    return value;
-  });
-
-  return turn === "O" ? Math.max(...options) : Math.min(...options);
-}
-
-// He plays well but not perfectly, so a good player can still beat him.
-function catMove(board: Cell[]): number {
-  const options = emptyCells(board);
-  if (options.length === 0) return -1;
-  if (Math.random() < 0.18) {
-    return options[Math.floor(Math.random() * options.length)];
-  }
-
-  let best = options[0];
-  let bestScore = -Infinity;
-  for (const index of options) {
-    board[index] = "O";
-    const value = score(board, "X", 0);
-    board[index] = null;
-    if (value > bestScore) {
-      bestScore = value;
-      best = index;
-    }
-  }
-  return best;
+// Centre of a square in the 0-100 space the winning line is drawn in.
+function linePoint(index: number): [number, number] {
+  const column = index % 3;
+  const row = Math.floor(index / 3);
+  return [((column * 2 + 1) / 6) * 100, ((row * 2 + 1) / 6) * 100];
 }
 
 function Mark({ mark }: { mark: Mark }) {
@@ -125,12 +82,41 @@ export default function CatGame() {
   const [scoreBoard, setScoreBoard] = useState({ you: 0, cat: 0 });
   const [rounds, setRounds] = useState(0);
   const [greeting, setGreeting] = useState(false);
+  const [level, setLevel] = useState<Level>("hard");
+  // The مستحيل cheat, staged: he swoops in, wipes a mark, claims the square.
+  const [cheat, setCheat] = useState<{
+    cell: number;
+    x: number;
+    y: number;
+    size: number;
+    stage: "in" | "erase" | "out";
+  } | null>(null);
+  const [wipedCell, setWipedCell] = useState<number | null>(null);
+  const [cheatLine, setCheatLine] = useState<[number, number, number] | null>(
+    null,
+  );
+  const [lineDrawn, setLineDrawn] = useState(false);
+  const [cheated, setCheated] = useState(false);
+  const [cheatNote, setCheatNote] = useState(false);
 
   const audio = useRef<HTMLAudioElement | null>(null);
   const dialog = useRef<HTMLDivElement | null>(null);
   const counted = useRef<number>(-1);
+  const grid = useRef<HTMLDivElement | null>(null);
+  const busy = useRef(false);
+  const cheatToken = useRef(0);
+  const cheatRuns = useRef(0);
 
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+    // The chosen level is remembered for next time.
+    try {
+      const stored = window.localStorage.getItem(LEVEL_KEY);
+      if (isLevel(stored)) setLevel(stored);
+    } catch {
+      /* Storage blocked; صعب stays the default. */
+    }
+  }, []);
 
   const result = useMemo(() => {
     const won = winnerOf(board);
@@ -162,6 +148,9 @@ export default function CatGame() {
     }
     setBoard(Array(9).fill(null));
     setTurn("player");
+    setCheated(false);
+    setCheatLine(null);
+    cheatRuns.current = 0;
     setOpen(true);
     setGreeting(true);
     // No meow here: the site already meows for the press on this button.
@@ -196,19 +185,120 @@ export default function CatGame() {
     };
   }, [open]);
 
-  // فوزي's move.
+  // فوزي's move. On مستحيل he may cheat instead of playing.
   useEffect(() => {
-    if (!open || turn !== "cat" || result) return;
+    if (!open || turn !== "cat" || result || busy.current) return;
     const timer = window.setTimeout(() => {
-      const next = [...board];
-      const index = catMove(next);
-      if (index >= 0) next[index] = "O";
-      setBoard(next);
-      setTurn("player");
-      meow();
+      const action = catAction(board, level);
+      if (action.type === "play") {
+        const next = [...board];
+        if (action.index >= 0) next[action.index] = "O";
+        setBoard(next);
+        setTurn("player");
+        meow();
+        return;
+      }
+      void runCheat(action.cell);
     }, 760);
     return () => window.clearTimeout(timer);
-  }, [open, turn, board, result]);
+  }, [open, turn, board, result, level]);
+
+  // He only cheats when the player is about to win: swoop, wipe, claim.
+  async function runCheat(cell: number) {
+    const token = ++cheatToken.current;
+    busy.current = true;
+    cheatRuns.current += 1;
+    // Repeated cheats play faster so the gag never becomes a wait.
+    const motion =
+      typeof window.matchMedia === "function" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const speed = motion ? (cheatRuns.current > 1 ? 0.45 : 1) : 0;
+    const wait = (ms: number) =>
+      new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+    // He is smaller on a phone so he does not cover the whole panel.
+    const size = window.innerWidth < 420 ? 78 : 100;
+    let x = 0;
+    let y = 0;
+    const cellEl = grid.current?.children[cell] as HTMLElement | undefined;
+    const box = dialog.current;
+    if (cellEl && box) {
+      const c = cellEl.getBoundingClientRect();
+      const d = box.getBoundingClientRect();
+      // He leans in from above the square, not on top of it, so the mark he
+      // wipes stays in view.
+      x = c.left - d.left + c.width / 2 - size / 2 + 22;
+      y = c.top - d.top - size * 0.74;
+    }
+
+    setCheat({ cell, x, y, size, stage: "in" });
+    meow();
+    await wait(260 * speed);
+    if (token !== cheatToken.current) return;
+
+    setCheat((value) => (value ? { ...value, stage: "erase" } : value));
+    setWipedCell(cell);
+    await wait(360 * speed);
+    if (token !== cheatToken.current) return;
+
+    const next = [...board];
+    next[cell] = "O";
+    setBoard(next);
+    setWipedCell(null);
+    if (winnerOf(next) === "O") setCheatLine(winningLine(next));
+    await wait(200 * speed);
+    if (token !== cheatToken.current) return;
+
+    setCheat((value) => (value ? { ...value, stage: "out" } : value));
+    setCheated(true);
+    meow();
+    await wait(400 * speed);
+    if (token !== cheatToken.current) return;
+
+    setCheat(null);
+    setCheatNote(true);
+    setTurn("player");
+    busy.current = false;
+  }
+
+  useEffect(() => {
+    if (!cheatNote) return;
+    const timer = window.setTimeout(() => setCheatNote(false), 2200);
+    return () => window.clearTimeout(timer);
+  }, [cheatNote]);
+
+  // The winning line draws itself once it is on the board.
+  useEffect(() => {
+    if (!cheatLine) {
+      setLineDrawn(false);
+      return;
+    }
+    const motion =
+      typeof window.matchMedia === "function" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!motion) {
+      setLineDrawn(true);
+      return;
+    }
+    const frame = window.requestAnimationFrame(() => setLineDrawn(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, [cheatLine]);
+
+  // Tapping while he cheats jumps straight to the end.
+  function skipCheat() {
+    if (!cheat) return;
+    cheatToken.current += 1;
+    const next = [...board];
+    next[cheat.cell] = "O";
+    setBoard(next);
+    setWipedCell(null);
+    setCheat(null);
+    setCheatLine(null);
+    setCheated(true);
+    setCheatNote(true);
+    setTurn("player");
+    busy.current = false;
+  }
 
   // Count each finished round once, and let فوزي react to it.
   useEffect(() => {
@@ -233,9 +323,30 @@ export default function CatGame() {
     meow();
   }
 
+  // Switching the level starts a clean round, so the board always belongs to
+  // the level on screen. The score is kept.
+  function chooseLevel(next: Level) {
+    if (next === level) return;
+    setLevel(next);
+    try {
+      window.localStorage.setItem(LEVEL_KEY, next);
+    } catch {
+      /* Storage blocked; the choice still holds for this visit. */
+    }
+    setBoard(Array(9).fill(null));
+    setTurn("player");
+    setGreeting(false);
+    setCheated(false);
+    setCheatLine(null);
+    cheatRuns.current = 0;
+    meow();
+  }
+
   function newRound() {
     setBoard(Array(9).fill(null));
     setTurn("player");
+    setCheated(false);
+    setCheatLine(null);
     setRounds((value) => value + 1);
     meow();
   }
@@ -243,16 +354,26 @@ export default function CatGame() {
   // He rises for his own turn and stays up when he wins; when the round is
   // yours he drops back behind the panel.
   const catUp =
-    open && (greeting || (result ? result === "cat" : turn === "cat"));
-  const status = result
-    ? result === "you"
+    open &&
+    !cheat &&
+    (greeting || (result ? result === "cat" : turn === "cat"));
+  const status = cheat
+    ? cheat.stage === "erase"
+      ? "فوزي بيمسح علامتك… 😾"
+      : "فوزي جاي يغش…"
+    : result === "you"
       ? "كسبت فوزي! 🎉"
       : result === "cat"
-        ? "فوزي كسب… جرّب تاني"
-        : "تعادل"
-    : turn === "cat"
-      ? "فوزي بيفكّر…"
-      : "دورك";
+        ? cheated
+          ? "فوزي غشّ وكسب 😼"
+          : "فوزي كسب… جرّب تاني"
+        : result === "draw"
+          ? "تعادل"
+          : cheatNote
+            ? "فوزي غشّ 😼"
+            : turn === "cat"
+              ? "فوزي بيفكّر…"
+              : "دورك";
 
   return (
     <>
@@ -327,7 +448,35 @@ export default function CatGame() {
                     </p>
                   </div>
 
-                  <div className="mt-3 grid grid-cols-3 gap-2">
+                  <div
+                    className="mt-3 flex items-center gap-1.5"
+                    role="group"
+                    aria-label="مستوى فوزي"
+                  >
+                    {LEVELS.map((option) => {
+                      const on = option.id === level;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          onClick={() => chooseLevel(option.id)}
+                          aria-pressed={on}
+                          className={`st-chip flex-1 justify-center px-1 py-1.5 text-[12px] leading-none transition-transform duration-150 ${
+                            on
+                              ? `${option.chip} shadow-[3px_3px_0_var(--ink)]`
+                              : "bg-parchment text-ink-soft hover:-translate-y-0.5"
+                          }`}
+                        >
+                          {option.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div
+                    ref={grid}
+                    className="relative mt-3 grid grid-cols-3 gap-2"
+                  >
                     {board.map((cell, index) => (
                       <button
                         key={index}
@@ -339,7 +488,7 @@ export default function CatGame() {
                             ? `مربع ${index + 1}: ${cell === "X" ? "إنت" : "فوزي"}`
                             : `مربع ${index + 1}`
                         }
-                        className={`flex aspect-square items-center justify-center rounded-xl border-[3px] border-ink leading-none transition-transform duration-150 ${
+                        className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-xl border-[3px] border-ink leading-none transition-transform duration-150 ${
                           cell
                             ? cell === "X"
                               ? "bg-sun text-ink"
@@ -347,9 +496,53 @@ export default function CatGame() {
                             : "bg-paper text-ink shadow-[3px_3px_0_var(--ink)] hover:-translate-y-0.5"
                         } ${!cell && turn === "player" && !result ? "cursor-pointer" : ""}`}
                       >
-                        {cell ? <Mark mark={cell} /> : null}
+                        {cell ? (
+                          <span
+                            className="flex h-full w-full items-center justify-center transition-all duration-300 ease-in"
+                            style={
+                              wipedCell === index
+                                ? {
+                                    transform: "scale(0.2) rotate(22deg)",
+                                    opacity: 0.1,
+                                  }
+                                : undefined
+                            }
+                          >
+                            <Mark mark={cell} />
+                          </span>
+                        ) : null}
+                        {wipedCell === index ? (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,92,77,0.85),rgba(255,92,77,0)_70%)] transition-opacity duration-300"
+                          />
+                        ) : null}
                       </button>
                     ))}
+                    {cheatLine ? (
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                        className="pointer-events-none absolute inset-0 h-full w-full"
+                      >
+                        <line
+                          x1={linePoint(cheatLine[0])[0]}
+                          y1={linePoint(cheatLine[0])[1]}
+                          x2={linePoint(cheatLine[2])[0]}
+                          y2={linePoint(cheatLine[2])[1]}
+                          stroke="var(--coral)"
+                          strokeWidth={6}
+                          strokeLinecap="round"
+                          vectorEffect="non-scaling-stroke"
+                          style={{
+                            strokeDasharray: 260,
+                            strokeDashoffset: lineDrawn ? 0 : 260,
+                            transition: "stroke-dashoffset 420ms ease-out",
+                          }}
+                        />
+                      </svg>
+                    ) : null}
                   </div>
 
                   <div className="mt-4 flex items-center justify-between gap-3">
@@ -364,6 +557,49 @@ export default function CatGame() {
                   </div>
                 </div>
               </div>
+
+              {/* He comes out from behind the panel, lands on the square he
+                  wants, and slides back. */}
+              {cheat ? (
+                <>
+                  <style>{`
+                    @keyframes xoCatIn {
+                      from { transform: translateY(-170px) scale(0.7) rotate(-12deg); }
+                      to { transform: translateY(0) scale(1) rotate(0deg); }
+                    }
+                    @keyframes xoCatOut {
+                      from { transform: translateY(0) scale(1) rotate(0deg); }
+                      to { transform: translateY(-170px) scale(0.7) rotate(10deg); }
+                    }
+                  `}</style>
+                  <button
+                    type="button"
+                    aria-label="تخطي"
+                    onClick={skipCheat}
+                    className="absolute inset-0 z-10 cursor-default bg-transparent"
+                    style={{ outline: "none" }}
+                  />
+                  <img
+                    src={CAT_ART}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    className="pointer-events-none absolute z-20 w-auto select-none"
+                    style={{
+                      left: cheat.x,
+                      top: cheat.y,
+                      height: cheat.size,
+                      animation:
+                        cheat.stage === "in"
+                          ? "xoCatIn 260ms ease-out both"
+                          : cheat.stage === "out"
+                            ? "xoCatOut 400ms ease-in both"
+                            : "none",
+                      transform: cheat.stage === "out" ? undefined : "none",
+                    }}
+                  />
+                </>
+              ) : null}
             </div>
             </div>
           </div>,
