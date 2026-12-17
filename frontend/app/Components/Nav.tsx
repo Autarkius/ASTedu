@@ -21,7 +21,7 @@ export default function Navbar() {
           />
         </Link>
 
-        <nav className="flex items-center gap-2 sm:gap-4">
+        <nav className="flex items-center gap-1.5 sm:gap-4">
           <Link
             href="/"
             className="hidden text-[15px] font-semibold text-ink transition-colors duration-200 hover:text-coral sm:inline"
@@ -49,7 +49,8 @@ export default function Navbar() {
             href="/add"
             className="st-btn st-btn-coral h-9 whitespace-nowrap px-2 text-[11px] sm:px-5 sm:text-[14px]"
           >
-            أضف ملخّصاً
+            <span className="sm:hidden">أضف</span>
+            <span className="hidden sm:inline">أضف ملخّصاً</span>
           </Link>
         </nav>
       </div>

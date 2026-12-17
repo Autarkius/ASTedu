@@ -3,6 +3,8 @@
 // إضافة جلسة جديدة = سطر واحد هنا في أول المصفوفة. الصفحة بتحسب الإجماليات
 // من المصفوفة نفسها، فمفيش حاجة تانية تتعدّل.
 
+import { arabicNumber } from "./format";
+
 export type StudySession = {
   /** اليوم بصيغة YYYY-MM-DD. */
   date: string;
@@ -123,7 +125,11 @@ export function sessionWindow(session: StudySession) {
   const start = label(session.startHour);
   const end = label(session.endHour);
 
+  const twelve = (hour: number) => arabicNumber(hour);
+
   return start.suffix === end.suffix
-    ? `${start.twelve} لـ ${end.twelve} ${end.suffix}`
-    : `${start.twelve} ${start.suffix} لـ ${end.twelve} ${end.suffix}`;
+    ? `${twelve(start.twelve)} لـ ${twelve(end.twelve)} ${end.suffix}`
+    : `${twelve(start.twelve)} ${start.suffix} لـ ${twelve(
+        end.twelve,
+      )} ${end.suffix}`;
 }
