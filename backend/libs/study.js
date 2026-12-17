@@ -2,6 +2,7 @@
 // مخطط الرد، ونفس تنظيف الخرج، عشان الميزتين يفضلوا متطابقين.
 
 const { GoogleGenAI } = require("@google/genai");
+const openrouter = require("./openrouter");
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -110,21 +111,9 @@ const QUIZ_BRIEF = `- quiz: ١٠ أسئلة اختبار على المحتوى �
   · ٣ أسئلة مقالية قصيرة، وإجابة كل واحد نموذجية من ٢ إلى ٤ جمل.
   · الأسئلة تغطي المحتوى كله من أوله لآخره، ومتكررش نفس الفكرة في سؤالين.`;
 
-async function generateJson(parts) {
-  const response = await ai.models.generateContent({
-    model: MODEL,
-    contents: [{ role: "user", parts }],
-    config: {
-      systemInstruction: SYSTEM_PROMPT,
-      responseMimeType: "application/json",
-      responseSchema: OUTPUT_SCHEMA,
-      maxOutputTokens: 16384,
-      temperature: 0.25,
-    },
-  });
-
-  const text = String(response.text || "").trim();
-  const cleaned = text
+function parseJson(text) {
+  const cleaned = String(text || "")
+    .trim()
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/```\s*$/, "")
     .trim();
@@ -141,14 +130,78 @@ async function generateJson(parts) {
   }
 }
 
-async function generateText(prompt) {
+/** بيرجع نص الطلب لو كل أجزائه نص، وإلا null (ملف أو فيديو مش هينفع للبديل). */
+function partsToText(parts) {
+  if (!Array.isArray(parts) || parts.length === 0) return null;
+
+  const chunks = [];
+  for (const part of parts) {
+    if (part && typeof part.text === "string") chunks.push(part.text);
+    else return null;
+  }
+
+  const text = chunks.join("\n\n").trim();
+  return text || null;
+}
+
+const SCHEMA_HINT = `الشكل المطلوب بالظبط:
+{"title":"","overview":"","keyPoints":[""],"definitions":[{"term":"","meaning":""}],"examples":[""],"quiz":[{"type":"mcq","q":"","options":["","","",""],"answer":""}]}`;
+
+async function geminiJson(parts) {
   const response = await ai.models.generateContent({
     model: MODEL,
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: { systemInstruction: SYSTEM_PROMPT, temperature: 0.3 },
+    contents: [{ role: "user", parts }],
+    config: {
+      systemInstruction: SYSTEM_PROMPT,
+      responseMimeType: "application/json",
+      responseSchema: OUTPUT_SCHEMA,
+      maxOutputTokens: 16384,
+      temperature: 0.25,
+    },
   });
 
-  return String(response.text || "").trim();
+  return parseJson(response.text);
+}
+
+async function generateJson(parts) {
+  try {
+    return await geminiJson(parts);
+  } catch (error) {
+    const text = partsToText(parts);
+
+    // البديل بيشتغل على النص بس، ولما جيميناي يبقى مشغول أو واصل حده.
+    if (!openrouter.configured() || !openrouter.isBusy(error) || !text) {
+      throw error;
+    }
+
+    console.warn("gemini busy, falling back to openrouter:", error?.message);
+
+    const raw = await openrouter.complete({
+      system: SYSTEM_PROMPT,
+      prompt: `${text}\n\n${SCHEMA_HINT}`,
+      json: true,
+    });
+
+    return parseJson(raw);
+  }
+}
+
+async function generateText(prompt) {
+  try {
+    const response = await ai.models.generateContent({
+      model: MODEL,
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: { systemInstruction: SYSTEM_PROMPT, temperature: 0.3 },
+    });
+
+    return String(response.text || "").trim();
+  } catch (error) {
+    if (!openrouter.configured() || !openrouter.isBusy(error)) throw error;
+
+    console.warn("gemini busy, falling back to openrouter (text):", error?.message);
+
+    return openrouter.complete({ system: SYSTEM_PROMPT, prompt });
+  }
 }
 
 function normalizeStudy(study) {
@@ -201,6 +254,8 @@ function normalizeStudy(study) {
 
 module.exports = {
   MODEL,
+  partsToText,
+  parseJson,
   SYSTEM_PROMPT,
   OUTPUT_SCHEMA,
   NOTES_PROMPT,
