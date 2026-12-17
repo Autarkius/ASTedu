@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 /**
  * إعلان سيرفر المذاكرة على ديسكورد.
  *
- * بيظهر أول مرة حد يفتح الموقع، وبعد ما يتقفل مابيرجعش تاني (العلامة
- * محفوظة في المتصفح). الكارت نفسه بس اللي بيغطي حتة صغيرة من تحت،
- * والصفحة وراه شغالة عادي.
+ * بيظهر كل مرة حد يفتح الموقع. القفل بيقفله في الصفحة دي بس، وأول ما
+ * الصفحة تتحمل من جديد بيرجع. الكارت نفسه بس اللي بيغطي حتة صغيرة من
+ * تحت، والصفحة وراه شغالة عادي.
  */
 const ANNOUNCEMENT = {
   invite: "https://discord.gg/ptZVnTKPs",
@@ -22,20 +22,20 @@ const ROOMS = [
 
 const RULES = [
   "ممنوع الكلام في مواضيع جانبية غير المذاكرة.",
-  "ممنوع أنك تغش لحد برابفت",
+  "ممنوع إنك تدخل لأي أحد برايفت.",
 ];
 
 export default function DiscordAnnouncement() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    let seen = false;
     try {
-      seen = window.localStorage.getItem(ANNOUNCEMENT.key) === "seen";
+      /* Older versions remembered a dismissal here. Drop it so nobody who
+         closed the announcement before keeps missing it. */
+      window.localStorage.removeItem(ANNOUNCEMENT.key);
     } catch {
-      /* Storage blocked: the announcement still shows, it just cannot remember. */
+      /* Storage blocked: nothing to clear, and the announcement shows anyway. */
     }
-    if (seen) return;
 
     const timer = window.setTimeout(() => setOpen(true), 1200);
     return () => window.clearTimeout(timer);
@@ -51,12 +51,8 @@ export default function DiscordAnnouncement() {
   }, [open]);
 
   function dismiss() {
+    /* Closes it for this page view only. It comes back on the next load. */
     setOpen(false);
-    try {
-      window.localStorage.setItem(ANNOUNCEMENT.key, "seen");
-    } catch {
-      /* Storage blocked: it will show again next time, which is fine. */
-    }
   }
 
   if (!open) return null;
