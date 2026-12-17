@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CloseIcon, SearchIcon } from "./Components/Icons";
+import ExamCountdown from "./Components/ExamCountdown";
 import { hasQuiz } from "./lib/quizzes/catalog";
 import {
   normalizeArabic,
@@ -136,6 +137,10 @@ export default function Home() {
                 )}
               </label>
             </form>
+          </div>
+
+          <div className="mx-auto mt-2 w-full max-w-2xl">
+            <ExamCountdown />
           </div>
 
           {!loading && !error && subjects.length > 0 && (
