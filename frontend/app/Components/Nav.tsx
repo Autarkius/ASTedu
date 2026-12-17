@@ -38,6 +38,14 @@ export default function Navbar() {
             <span className="hidden sm:inline">لخّص لي</span>
           </Link>
           <Link
+            href="/sessions"
+            aria-label="جلسات المذاكرة على ديسكورد"
+            className="st-btn st-btn-ghost h-9 whitespace-nowrap px-2 text-[11px] sm:px-5 sm:text-[14px]"
+          >
+            <span className="sm:hidden">جلسات</span>
+            <span className="hidden sm:inline">الجلسات</span>
+          </Link>
+          <Link
             href="/add"
             className="st-btn st-btn-coral h-9 whitespace-nowrap px-2 text-[11px] sm:px-5 sm:text-[14px]"
           >
