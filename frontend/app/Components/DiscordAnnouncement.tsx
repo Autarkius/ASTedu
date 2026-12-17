@@ -22,7 +22,7 @@ const ROOMS = [
 
 const RULES = [
   "ممنوع الكلام في مواضيع جانبية غير المذاكرة.",
-  "ممنوع إنك تخش لحدث برايفت.",
+  "ممنوع أنك تغش لحد برابفت",
 ];
 
 export default function DiscordAnnouncement() {
