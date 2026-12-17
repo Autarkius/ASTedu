@@ -109,9 +109,9 @@ export function sessionDate(date: string) {
   const parsed = new Date(`${date}T12:00:00Z`);
   if (Number.isNaN(parsed.getTime())) return date;
 
-  return `${WEEKDAYS[parsed.getUTCDay()]} ${parsed.getUTCDate()} ${
-    MONTHS[parsed.getUTCMonth()]
-  } ${parsed.getUTCFullYear()}`;
+  return `${WEEKDAYS[parsed.getUTCDay()]} ${arabicNumber(
+    parsed.getUTCDate(),
+  )} ${MONTHS[parsed.getUTCMonth()]} ${arabicNumber(parsed.getUTCFullYear())}`;
 }
 
 /** «٦ لـ ٩ مساءً» من ساعات الجلسة. */
