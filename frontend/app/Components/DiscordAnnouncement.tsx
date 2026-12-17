@@ -91,6 +91,11 @@ export default function DiscordAnnouncement() {
           </button>
         </div>
 
+        {/* تنبيه لازم يتشاف قبل زرار الدخول. */}
+        <p className="shrink-0 border-b-[3px] border-ink bg-danger px-4 py-2 text-center text-[13px] font-bold leading-snug text-paper">
+          ⚠️ السيرفر للرجال فقط، مش للنساء
+        </p>
+
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5">
           <p className="text-[13px] leading-relaxed text-ink">
             سيرفر بنخش نذاكر فيه باختلاف التخصصات: سواء بتذاكر للكلية، بتذاكر
