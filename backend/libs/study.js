@@ -185,8 +185,9 @@ async function generateJson(parts, { engine } = {}) {
       prompt: `${text}\n\n${FALLBACK_NOTE}\n\n${SCHEMA_HINT}`,
       json: true,
       maxTokens: 7000,
-      // لازم يخلص قبل ما السيرفر يقطع الطلب.
-      timeoutMs: 50000,
+      // لازم يخلص قبل ما السيرفر يقطع الطلب (٦٠ ثانية)، ونسيب وقت
+      // لمحاولة جيميناي بعدها.
+      timeoutMs: 30000,
     });
 
     return parseJson(raw);
@@ -223,7 +224,7 @@ async function generateText(prompt) {
       system: SYSTEM_PROMPT,
       prompt: `${prompt}\n\n${FALLBACK_NOTE}`,
       maxTokens: 7000,
-      timeoutMs: 50000,
+      timeoutMs: 30000,
     });
 
   if (openrouter.configured()) {

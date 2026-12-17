@@ -91,6 +91,15 @@ async function healthDbHandler(req, res) {
 }
 
 app.get(["/api/health", "/health"], healthHandler);
+
+// أي مزوّد ذكاء اصطناعي متظبط على السيرفر: بوليانات بس، من غير أي مفاتيح.
+app.get(["/api/health/ai", "/health/ai"], (req, res) => {
+  res.status(200).json({
+    gemini: Boolean(process.env.GEMINI_API_KEY),
+    openrouter: Boolean(process.env.OPENROUTER_API_KEY),
+    openrouterModel: process.env.OPENROUTER_MODEL || "z-ai/glm-5.3:free",
+  });
+});
 app.get(["/api/health/db", "/health/db"], healthDbHandler);
 
 // ---------------------------------------------------------------------------
