@@ -170,14 +170,12 @@ async function geminiJson(parts) {
 }
 
 /**
- * الترتيب بقى: GLM (OpenRouter) الأول للنصوص، وجيميناي بعده.
- * جيميناي بيفضل الأساسي للفيديو وصفحات الـ PDF، لأن GLM مش بيشوفهم.
- * engine="gemini" بيقلب الترتيب، وengine="openrouter" بيجبر GLM لوحده للاختبار.
+ * جيميناي هو الأساسي (بيشوف الفيديو وصفحات الـ PDF، وأسرع)،
+ * و GLM (OpenRouter) بديل صامت بيتحرك بس لما جيميناي يرفض الطلب
+ * بسبب الحد أو الزحمة. engine="openrouter" بيجبر GLM لوحده للاختبار.
  */
 async function generateJson(parts, { engine } = {}) {
   const text = partsToText(parts);
-  const forcedGlm = engine === "openrouter";
-  const glmFirst = text && openrouter.configured() && engine !== "gemini";
 
   const viaGlm = async () => {
     const raw = await openrouter.complete({
@@ -185,27 +183,21 @@ async function generateJson(parts, { engine } = {}) {
       prompt: `${text}\n\n${FALLBACK_NOTE}\n\n${SCHEMA_HINT}`,
       json: true,
       maxTokens: 7000,
-      // لازم يخلص قبل ما السيرفر يقطع الطلب (٦٠ ثانية)، ونسيب وقت
-      // لمحاولة جيميناي بعدها.
+      // لازم يخلص قبل ما السيرفر يقطع الطلب (٦٠ ثانية).
       timeoutMs: 30000,
     });
 
     return parseJson(raw);
   };
 
-  if (glmFirst) {
-    try {
-      return await viaGlm();
-    } catch (glmError) {
-      if (forcedGlm) throw glmError;
-      console.warn("glm failed, trying gemini:", glmError?.message);
-    }
+  if (engine === "openrouter" && text && openrouter.configured()) {
+    return viaGlm();
   }
 
   try {
     return await geminiJson(parts);
   } catch (error) {
-    if (text && openrouter.configured() && !glmFirst && openrouter.isBusy(error)) {
+    if (text && openrouter.configured() && openrouter.isBusy(error)) {
       console.warn("gemini busy, falling back to glm:", error?.message);
       try {
         return await viaGlm();
@@ -226,14 +218,6 @@ async function generateText(prompt) {
       maxTokens: 7000,
       timeoutMs: 30000,
     });
-
-  if (openrouter.configured()) {
-    try {
-      return await viaGlm();
-    } catch (glmError) {
-      console.warn("glm failed (text), trying gemini:", glmError?.message);
-    }
-  }
 
   try {
     const response = await ai.models.generateContent({
