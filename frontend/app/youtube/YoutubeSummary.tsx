@@ -18,6 +18,7 @@ type QuizItem = {
 };
 
 type Study = {
+  title?: string;
   overview: string;
   keyPoints: string[];
   definitions: Definition[];
@@ -223,6 +224,13 @@ export default function YoutubeSummary() {
     }
 
     const extension = (picked.name.split(".").pop() || "").toLowerCase();
+
+    if (["doc", "ppt"].includes(extension)) {
+      setError(
+        `صيغة ${extension.toUpperCase()} القديمة مش مدعومة. افتح الملف واحفظه PDF أو ${extension}x وجرب تاني.`,
+      );
+      return;
+    }
 
     if (!FILE_KINDS.includes(extension)) {
       setError(
@@ -571,7 +579,7 @@ export default function YoutubeSummary() {
         );
       }
 
-      pdf.save(pdfFileName(result.title));
+      pdf.save(pdfFileName(result.study.title || result.title || result.fileName || "شرح دراسي"));
     } catch (err) {
       console.error(err);
       setError("معرفناش نعمل ملف الـ PDF، جرب تاني.");
@@ -582,7 +590,8 @@ export default function YoutubeSummary() {
 
   async function copyAll() {
     if (!result) return;
-    const { study, title } = result;
+    const { study } = result;
+    const title = study.title || result.title || result.fileName || "";
     const lines = [
       title ? `# ${title}` : "",
       study.overview ? `\n${study.overview}` : "",
@@ -815,7 +824,7 @@ export default function YoutubeSummary() {
                 <div className="min-w-0">
                   <p className="text-[11px] text-brass">الشرح الدراسي</p>
                   <h2 className="st-h2 mt-2 text-2xl leading-9">
-                    {result.title || result.fileName || "شرح دراسي"}
+                    {result.study.title || result.title || result.fileName || "شرح دراسي"}
                   </h2>
                   <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
                     {result.channel && <span>{result.channel}</span>}
@@ -1136,7 +1145,7 @@ export default function YoutubeSummary() {
                     boxShadow: "6px 6px 0 #14110f",
                   }}
                 >
-                  {result.title || result.fileName || "شرح دراسي"}
+                  {result.study.title || result.title || result.fileName || "شرح دراسي"}
                 </h1>
 
                 {(result.channel || result.fileName || result.videoId) && (
