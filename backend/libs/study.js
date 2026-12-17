@@ -163,11 +163,25 @@ async function geminiJson(parts) {
   return parseJson(response.text);
 }
 
-async function generateJson(parts) {
+async function generateJson(parts, { engine } = {}) {
+  const plain = partsToText(parts);
+
+  // مسار للاختبار: بيجبر البديل على طول، عشان نتأكد إنه شغال على السيرفر
+  // الحقيقي من غير ما نستنى جيميناي يبقى مشغول.
+  if (engine === "openrouter" && plain && openrouter.configured()) {
+    const forced = await openrouter.complete({
+      system: SYSTEM_PROMPT,
+      prompt: `${plain}\n\n${SCHEMA_HINT}`,
+      json: true,
+    });
+
+    return parseJson(forced);
+  }
+
   try {
     return await geminiJson(parts);
   } catch (error) {
-    const text = partsToText(parts);
+    const text = plain;
 
     // البديل بيشتغل على النص بس، ولما جيميناي يبقى مشغول أو واصل حده.
     if (!openrouter.configured() || !openrouter.isBusy(error) || !text) {

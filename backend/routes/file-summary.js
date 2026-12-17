@@ -119,7 +119,7 @@ function buildChunks(text) {
 }
 
 /** الشرح من نص مستخرج (docx/pptx/txt)، مع تقسيم الملفات الطويلة. */
-async function studyFromText(header, text) {
+async function studyFromText(header, text, engine) {
   let content = text.slice(0, MAX_TEXT_CHARS);
   let chunked = false;
 
@@ -137,16 +137,19 @@ async function studyFromText(header, text) {
     content = notes.join("\n\n");
   }
 
-  const study = await generateJson([
-    {
-      text: finalPrompt(header, {
-        label: chunked
-          ? "دي ملاحظات مفصلة مستخرجة من الملف، مرتبة على أجزائه من الأول للآخر"
-          : "ده محتوى الملف كامل من أوله لآخره",
-        content,
-      }),
-    },
-  ]);
+  const study = await generateJson(
+    [
+      {
+        text: finalPrompt(header, {
+          label: chunked
+            ? "دي ملاحظات مفصلة مستخرجة من الملف، مرتبة على أجزائه من الأول للآخر"
+            : "ده محتوى الملف كامل من أوله لآخره",
+          content,
+        }),
+      },
+    ],
+    { engine },
+  );
 
   return normalizeStudy(study);
 }
@@ -257,6 +260,7 @@ router.post("/", rawBody, async (req, res) => {
       study = await studyFromText(
         describeFile(fileName, format.label, slides ? `${slides} شريحة` : ""),
         text,
+        req.query.engine === "openrouter" ? "openrouter" : "",
       );
     }
 
