@@ -93,7 +93,7 @@ export default function DiscordAnnouncement() {
 
         {/* تنبيه لازم يتشاف قبل زرار الدخول. */}
         <p className="shrink-0 border-b-[3px] border-ink bg-danger px-4 py-2 text-center text-[13px] font-bold leading-snug text-paper">
-          ⚠️ السيرفر للرجال فقط، مش للنساء
+          ⚠️ السيرفر للرجال فقط
         </p>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5">
