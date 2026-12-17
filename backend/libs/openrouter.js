@@ -6,9 +6,9 @@ const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
 
 // الموديل المجاني اللي اتفقنا عليه. يمكن تغييره من غير نشر كود
 // بمتغير OPENROUTER_MODEL.
-const MODEL = process.env.OPENROUTER_MODEL || "z-ai/glm-5.3-flash:free";
+const MODEL = process.env.OPENROUTER_MODEL || "z-ai/glm-5.3:free";
 
-const TIMEOUT_MS = 120000;
+const TIMEOUT_MS = 240000;
 
 function configured() {
   return Boolean(process.env.OPENROUTER_API_KEY);
@@ -36,7 +36,7 @@ function fail(status, body) {
  * طلب واحد للموديل. بيرجع النص.
  * json=true معناها إننا عايزين JSON بس.
  */
-async function complete({ system, prompt, json = false }) {
+async function complete({ system, prompt, json = false, maxTokens = 12000, timeoutMs = TIMEOUT_MS }) {
   const key = process.env.OPENROUTER_API_KEY;
 
   if (!key) {
@@ -60,10 +60,12 @@ async function complete({ system, prompt, json = false }) {
         { role: "user", content: prompt },
       ],
       temperature: json ? 0.25 : 0.3,
-      max_tokens: 16000,
+      // الموديل المجاني بيفكر الأول (reasoning) وده بيتحسب من نفس الحد،
+      // فسايبين مساحة كفاية للتفكير وللرد مع بعض.
+      max_tokens: maxTokens,
       ...(json ? { response_format: { type: "json_object" } } : {}),
     }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 
   const raw = await response.text();

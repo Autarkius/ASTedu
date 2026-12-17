@@ -144,6 +144,12 @@ function partsToText(parts) {
   return text || null;
 }
 
+// البديل المجاني أبطأ من الأساسي، والسيرفر عنده حد زمن للطلب، فبنطلب منه
+// شرح مختصر شامل بدل الطويل جدًا. الأساسي بيفضل على الشرح الكامل.
+const FALLBACK_NOTE = `ملاحظة: انت البديل السريع، فخليك مختصر وشامل في نفس الوقت وبحدود الأطوال دي بالظبط:
+title قصير، overview من ٤ لـ ٦ جمل، keyPoints ٨ نقط، definitions ٥، examples ٣،
+وquiz ٦ أسئلة: ٣ اختيار من متعدد و٢ صح أو خطأ و١ مقالي قصير.`;
+
 const SCHEMA_HINT = `الشكل المطلوب بالظبط:
 {"title":"","overview":"","keyPoints":[""],"definitions":[{"term":"","meaning":""}],"examples":[""],"quiz":[{"type":"mcq","q":"","options":["","","",""],"answer":""}]}`;
 
@@ -171,8 +177,9 @@ async function generateJson(parts, { engine } = {}) {
   if (engine === "openrouter" && plain && openrouter.configured()) {
     const forced = await openrouter.complete({
       system: SYSTEM_PROMPT,
-      prompt: `${plain}\n\n${SCHEMA_HINT}`,
+      prompt: `${plain}\n\n${FALLBACK_NOTE}\n\n${SCHEMA_HINT}`,
       json: true,
+      maxTokens: 7000,
     });
 
     return parseJson(forced);
@@ -190,13 +197,22 @@ async function generateJson(parts, { engine } = {}) {
 
     console.warn("gemini busy, falling back to openrouter:", error?.message);
 
-    const raw = await openrouter.complete({
-      system: SYSTEM_PROMPT,
-      prompt: `${text}\n\n${SCHEMA_HINT}`,
-      json: true,
-    });
+    try {
+      const raw = await openrouter.complete({
+        system: SYSTEM_PROMPT,
+        prompt: `${text}\n\n${FALLBACK_NOTE}\n\n${SCHEMA_HINT}`,
+        json: true,
+        maxTokens: 7000,
+        // لازم يخلص قبل ما السيرفر يقطع الطلب، وإلا الطالب بيشوف خطأ عام
+        // بدل رسالة «مشغولة». لو عدّى الوقت بنرجع الخطأ الأصلي.
+        timeoutMs: 45000,
+      });
 
-    return parseJson(raw);
+      return parseJson(raw);
+    } catch (fallbackError) {
+      console.warn("openrouter fallback failed:", fallbackError?.message);
+      throw error;
+    }
   }
 }
 
@@ -214,7 +230,17 @@ async function generateText(prompt) {
 
     console.warn("gemini busy, falling back to openrouter (text):", error?.message);
 
-    return openrouter.complete({ system: SYSTEM_PROMPT, prompt });
+    try {
+      return await openrouter.complete({
+        system: SYSTEM_PROMPT,
+        prompt: `${prompt}\n\n${FALLBACK_NOTE}`,
+        maxTokens: 7000,
+        timeoutMs: 45000,
+      });
+    } catch (fallbackError) {
+      console.warn("openrouter fallback failed (text):", fallbackError?.message);
+      throw error;
+    }
   }
 }
 
