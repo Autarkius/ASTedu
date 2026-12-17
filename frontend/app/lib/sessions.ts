@@ -12,14 +12,12 @@ export type StudySession = {
   startHour: number;
   /** الساعة اللي خلصت فيها. */
   endHour: number;
-  /** عدد الساعات الفعلية. */
-  hours: number;
   /** عدد اللي حضروا. */
   members: number;
   /** اسم المادة أو الكتاب. */
   topic: string;
-  /** الفصول اللي اتذاكرت، لو فيه. */
-  chapters?: { from: number; to: number };
+  /** اللي اتذاكر في الجلسة، كل بند في سطر بيتحوّل لعلامة صح. */
+  covered: string[];
   /** سطر اختياري عن الجلسة. */
   note?: string;
 };
@@ -30,52 +28,56 @@ export const studySessions: StudySession[] = [
     date: "2026-12-17",
     startHour: 18,
     endHour: 21,
-    hours: 3,
     members: 3,
     topic: "Grammar in Context",
-    chapters: { from: 1, to: 5 },
+    covered: [
+      "The first chapter",
+      "The second chapter",
+      "The third chapter",
+      "The fourth chapter",
+      "The fifth chapter",
+    ],
   },
 ];
+
+/** مدة الجلسة بالساعات، محسوبة من البداية والنهاية مش مخزّنة. */
+export function sessionHours(session: StudySession) {
+  const span = session.endHour - session.startHour;
+  return span > 0 ? span : span + 24;
+}
 
 export type SessionTotals = {
   sessions: number;
   hours: number;
-  /** مجموع ساعات الحضور: كل عضو في كل ساعة. */
-  memberHours: number;
+  /** عدد البنود اللي اتذاكرت في كل الجلسات. */
+  coveredItems: number;
   /** متوسط عدد الحضور في الجلسة. */
   averageMembers: number;
   /** أكبر عدد حضروا في جلسة واحدة. */
   bestAttendance: number;
-  chapters: number;
 };
 
 export function sessionTotals(sessions: StudySession[]): SessionTotals {
   const totals = sessions.reduce(
     (accumulator, session) => {
-      const chapters = session.chapters
-        ? session.chapters.to - session.chapters.from + 1
-        : 0;
-
       return {
-        hours: accumulator.hours + session.hours,
-        memberHours: accumulator.memberHours + session.hours * session.members,
+        hours: accumulator.hours + sessionHours(session),
+        coveredItems: accumulator.coveredItems + session.covered.length,
         members: accumulator.members + session.members,
         bestAttendance: Math.max(accumulator.bestAttendance, session.members),
-        chapters: accumulator.chapters + chapters,
       };
     },
-    { hours: 0, memberHours: 0, members: 0, bestAttendance: 0, chapters: 0 },
+    { hours: 0, coveredItems: 0, members: 0, bestAttendance: 0 },
   );
 
   return {
     sessions: sessions.length,
     hours: totals.hours,
-    memberHours: totals.memberHours,
+    coveredItems: totals.coveredItems,
     averageMembers: sessions.length
       ? Math.round((totals.members / sessions.length) * 10) / 10
       : 0,
     bestAttendance: totals.bestAttendance,
-    chapters: totals.chapters,
   };
 }
 

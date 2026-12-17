@@ -3,6 +3,7 @@ import Link from "next/link";
 import { arabicNumber } from "../lib/format";
 import {
   sessionDate,
+  sessionHours,
   sessionTotals,
   sessionWindow,
   studySessions,
@@ -16,13 +17,8 @@ export const metadata: Metadata = {
 
 const DISCORD_INVITE = "https://discord.gg/ptZVnTKPs";
 
-function chaptersLabel(chapters: { from: number; to: number }) {
-  if (chapters.from === chapters.to) {
-    return `الفصل ${arabicNumber(chapters.from)}`;
-  }
-
-  return `الفصول ${arabicNumber(chapters.from)}–${arabicNumber(chapters.to)}`;
-}
+// لون علامة الصح: أخضر واضح على ورق الموقع.
+const TICK_GREEN = "#0f9d63";
 
 export default function SessionsPage() {
   const [latest, ...earlier] = studySessions;
@@ -32,8 +28,8 @@ export default function SessionsPage() {
     { label: "جلسة", value: arabicNumber(totals.sessions), tone: "bg-sun" },
     { label: "ساعة مذاكرة", value: arabicNumber(totals.hours), tone: "bg-mint" },
     {
-      label: "ساعة × عضو",
-      value: arabicNumber(totals.memberHours),
+      label: "بند اتذاكر",
+      value: arabicNumber(totals.coveredItems),
       tone: "bg-sky",
     },
     {
@@ -109,16 +105,14 @@ export default function SessionsPage() {
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <span className="rounded-full border-[2.5px] border-ink bg-sun px-3 py-1 text-[12px] font-semibold">
-                  {arabicNumber(latest.hours)} ساعات
+                  {arabicNumber(sessionHours(latest))} ساعات
                 </span>
                 <span className="rounded-full border-[2.5px] border-ink bg-mint px-3 py-1 text-[12px] font-semibold">
                   {arabicNumber(latest.members)} أعضاء
                 </span>
-                {latest.chapters && (
-                  <span className="rounded-full border-[2.5px] border-ink bg-sky px-3 py-1 text-[12px] font-semibold">
-                    {chaptersLabel(latest.chapters)}
-                  </span>
-                )}
+                <span className="rounded-full border-[2.5px] border-ink bg-sky px-3 py-1 text-[12px] font-semibold">
+                  {arabicNumber(latest.covered.length)} بنود
+                </span>
               </div>
 
               {latest.note && (
@@ -126,6 +120,32 @@ export default function SessionsPage() {
                   {latest.note}
                 </p>
               )}
+
+              <div className="mt-6">
+                <p className="text-[11px] text-ink-soft">اللي خلصناه</p>
+                <ul className="mt-3 space-y-2">
+                  {latest.covered.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-center gap-3 rounded-xl border-[2.5px] border-ink bg-parchment px-4 py-2.5"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-[2.5px] border-ink bg-paper"
+                      >
+                        <span
+                          className="text-[18px] font-extrabold leading-none"
+                          style={{ color: TICK_GREEN }}
+                        >
+                          ✓
+                        </span>
+                      </span>
+                      <span className="text-[14px] leading-7">{item}</span>
+                      <span className="sr-only">اتذاكر</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
               <dl className="mt-5 grid gap-3 sm:grid-cols-3">
                 {[
@@ -138,8 +158,8 @@ export default function SessionsPage() {
                     value: `${arabicNumber(latest.endHour % 12 || 12)} مساءً`,
                   },
                   {
-                    term: "ساعات الحضور",
-                    value: arabicNumber(latest.hours * latest.members),
+                    term: "المدة",
+                    value: `${arabicNumber(sessionHours(latest))} ساعات`,
                   },
                 ].map((item) => (
                   <div
@@ -185,10 +205,13 @@ export default function SessionsPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full border-[2.5px] border-ink bg-sun px-2.5 py-0.5 text-[11px] font-semibold">
-                      {arabicNumber(session.hours)} ساعات
+                      {arabicNumber(sessionHours(session))} ساعات
                     </span>
                     <span className="rounded-full border-[2.5px] border-ink bg-mint px-2.5 py-0.5 text-[11px] font-semibold">
                       {arabicNumber(session.members)} أعضاء
+                    </span>
+                    <span className="rounded-full border-[2.5px] border-ink bg-sky px-2.5 py-0.5 text-[11px] font-semibold">
+                      {arabicNumber(session.covered.length)} بنود
                     </span>
                   </div>
                 </li>
