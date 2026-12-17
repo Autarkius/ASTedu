@@ -113,7 +113,7 @@ export default function DiscordAnnouncement() {
           <p className="mt-3 rounded-xl border-[2.5px] border-ink bg-parchment px-3 py-2 text-[12.5px] leading-relaxed">
             المذاكرة بتكون كل يوم الساعة ٦ مساءً: بنفتح الكول، ومحدش بيشرح حاجة،
             لكن كل شخص بيذاكر لوحده على أساس البومودورو ٤٥ دقيقة مذاكرة و١٠
-            راحة، والكلام فقط وقت الضرورة. وفكرة السيرفر كلها{" "}
+            راحة، وواحد بيقرأ وبنذاكر سوا وبنسأل ونجاوب. وفكرة السيرفر كلها{" "}
             <span dir="ltr" className="whitespace-nowrap">
               study with me
             </span>

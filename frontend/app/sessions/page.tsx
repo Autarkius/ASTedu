@@ -224,7 +224,8 @@ export default function SessionsPage() {
           <h2 className="font-display text-xl">تعالى ذاكر معانا</h2>
           <p className="mt-3 text-[13px] leading-8 text-ink-soft">
             الجلسة كل يوم ٦ مساءً على سيرفر الديسكورد: بنفتح الكول، وكل واحد
-            بيذاكر لوحده على البومودورو، والكلام وقت الضرورة بس.
+            بيذاكر لوحده على البومودورو، وواحد بيقرأ وبنذاكر سوا وبنسأل
+            ونجاوب.
           </p>
           <a
             href={DISCORD_INVITE}
