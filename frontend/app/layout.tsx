@@ -4,6 +4,7 @@ import Navbar from "./Components/Nav";
 import Footer from "./Components/Footer";
 import ChatWidget from "./Components/Chatwid";
 import CatPop from "./Components/CatPop";
+import DiscordAnnouncement from "./Components/DiscordAnnouncement";
 import "./globals.css";
 
 const sans = Noto_Sans_Arabic({
@@ -72,6 +73,7 @@ export default function RootLayout({
         <Footer />
         <ChatWidget />
         <CatPop />
+        <DiscordAnnouncement />
       </body>
     </html>
   );
