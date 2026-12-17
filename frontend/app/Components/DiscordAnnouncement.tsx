@@ -110,9 +110,9 @@ export default function DiscordAnnouncement() {
           </ol>
 
           <p className="mt-3 rounded-xl border-[2.5px] border-ink bg-parchment px-3 py-2 text-[12.5px] leading-relaxed">
-            المذاكرة بتكون كل يوم الساعة ٦ مساءً: بنفتح الكول ومحدش بيتكلم إلا
-            وقت الضرورة، وبنشغل pomodoro timer لمدة ٤٥ دقيقة مذاكرة و١٠ دقايق
-            راحة.
+            المذاكرة بتكون كل يوم الساعة ٦ مساءً: بنفتح الكول، ومحدش بيشرح حاجة،
+            لكن كل شخص بيذاكر لوحده على أساس البومودورو ٤٥ دقيقة مذاكرة و١٠
+            راحة، والكلام فقط وقت الضرورة.
           </p>
 
           <p className="mt-2.5 text-[12.5px] leading-relaxed text-ink-soft">
