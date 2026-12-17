@@ -288,7 +288,13 @@ router.post("/", rawBody, async (req, res) => {
     res.json(payload);
   } catch (error) {
     console.error("file summary failed:", error?.message);
-    const busy = error?.status === 429;
+    const code = error?.status ?? error?.code ?? error?.error?.code;
+    const busy =
+      code === 429 ||
+      code === 503 ||
+      /429|503|RESOURCE_EXHAUSTED|UNAVAILABLE|overloaded/i.test(
+        String(error?.message || ""),
+      );
     const message = String(error?.message || "");
 
     if (/مقروء|Word|PowerPoint/.test(message)) {

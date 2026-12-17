@@ -636,7 +636,13 @@ router.post("/", async (req, res) => {
     res.json(payload);
   } catch (error) {
     console.error("youtube summary failed:", error?.message, errors || "");
-    const busy = error?.status === 429;
+    const code = error?.status ?? error?.code ?? error?.error?.code;
+    const busy =
+      code === 429 ||
+      code === 503 ||
+      /429|503|RESOURCE_EXHAUSTED|UNAVAILABLE|overloaded/i.test(
+        String(error?.message || ""),
+      );
     res.status(busy ? 429 : 500).json({
       error: busy
         ? "الخدمة مشغولة دلوقتي، جرب تاني بعد شوية."
