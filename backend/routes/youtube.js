@@ -444,7 +444,9 @@ async function studyFromTranscript(meta, segments) {
     text = text.slice(0, MAX_TRANSCRIPT_CHARS);
   }
 
-  if (text.length > CHUNK_CHARS * 1.6) {
+  // GLM بيشيل الترانسكريبت كله مرة واحدة، والتقسيم بيضاعف الوقت
+  // (كل جزء طلب لوحده) وده بيعدي حد السيرفر. فبنقسّم الطويل جدًا بس.
+  if (text.length > 90000) {
     chunked = true;
     const chunks = buildChunks(segments);
     const notes = await Promise.all(
@@ -601,9 +603,12 @@ router.post("/", async (req, res) => {
         source = "video";
       } catch (error) {
         console.warn("youtube video fallback failed:", error?.message);
+        const noCaptions = reason === "no-captions";
+
         return res.status(422).json({
-          error:
-            "مقدرناش نقرا محتوى الفيديو ده، فمش هينفع نلخصه من غير ما نألف كلام. جرب فيديو تاني، أو تأكد إنه عام ومتاح.",
+          error: noCaptions
+            ? "الفيديو ده مفيهوش ترجمة مكتوبة، والملخص بيعتمد على الترجمة دلوقتي. جرب فيديو فيه ترجمة، أو فيديو تاني."
+            : "مقدرناش نوصل لترجمة الفيديو من السيرفر دلوقتي. جرب تاني بعد شوية، أو جرب فيديو تاني.",
           reason: reason || "unavailable",
         });
       }

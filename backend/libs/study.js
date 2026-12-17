@@ -169,54 +169,71 @@ async function geminiJson(parts) {
   return parseJson(response.text);
 }
 
+/**
+ * الترتيب بقى: GLM (OpenRouter) الأول للنصوص، وجيميناي بعده.
+ * جيميناي بيفضل الأساسي للفيديو وصفحات الـ PDF، لأن GLM مش بيشوفهم.
+ * engine="gemini" بيقلب الترتيب، وengine="openrouter" بيجبر GLM لوحده للاختبار.
+ */
 async function generateJson(parts, { engine } = {}) {
-  const plain = partsToText(parts);
+  const text = partsToText(parts);
+  const forcedGlm = engine === "openrouter";
+  const glmFirst = text && openrouter.configured() && engine !== "gemini";
 
-  // مسار للاختبار: بيجبر البديل على طول، عشان نتأكد إنه شغال على السيرفر
-  // الحقيقي من غير ما نستنى جيميناي يبقى مشغول.
-  if (engine === "openrouter" && plain && openrouter.configured()) {
-    const forced = await openrouter.complete({
+  const viaGlm = async () => {
+    const raw = await openrouter.complete({
       system: SYSTEM_PROMPT,
-      prompt: `${plain}\n\n${FALLBACK_NOTE}\n\n${SCHEMA_HINT}`,
+      prompt: `${text}\n\n${FALLBACK_NOTE}\n\n${SCHEMA_HINT}`,
       json: true,
       maxTokens: 7000,
+      // لازم يخلص قبل ما السيرفر يقطع الطلب.
+      timeoutMs: 50000,
     });
 
-    return parseJson(forced);
+    return parseJson(raw);
+  };
+
+  if (glmFirst) {
+    try {
+      return await viaGlm();
+    } catch (glmError) {
+      if (forcedGlm) throw glmError;
+      console.warn("glm failed, trying gemini:", glmError?.message);
+    }
   }
 
   try {
     return await geminiJson(parts);
   } catch (error) {
-    const text = plain;
-
-    // البديل بيشتغل على النص بس، ولما جيميناي يبقى مشغول أو واصل حده.
-    if (!openrouter.configured() || !openrouter.isBusy(error) || !text) {
-      throw error;
+    if (text && openrouter.configured() && !glmFirst && openrouter.isBusy(error)) {
+      console.warn("gemini busy, falling back to glm:", error?.message);
+      try {
+        return await viaGlm();
+      } catch (glmError) {
+        console.warn("glm fallback failed:", glmError?.message);
+      }
     }
 
-    console.warn("gemini busy, falling back to openrouter:", error?.message);
-
-    try {
-      const raw = await openrouter.complete({
-        system: SYSTEM_PROMPT,
-        prompt: `${text}\n\n${FALLBACK_NOTE}\n\n${SCHEMA_HINT}`,
-        json: true,
-        maxTokens: 7000,
-        // لازم يخلص قبل ما السيرفر يقطع الطلب، وإلا الطالب بيشوف خطأ عام
-        // بدل رسالة «مشغولة». لو عدّى الوقت بنرجع الخطأ الأصلي.
-        timeoutMs: 45000,
-      });
-
-      return parseJson(raw);
-    } catch (fallbackError) {
-      console.warn("openrouter fallback failed:", fallbackError?.message);
-      throw error;
-    }
+    throw error;
   }
 }
 
 async function generateText(prompt) {
+  const viaGlm = () =>
+    openrouter.complete({
+      system: SYSTEM_PROMPT,
+      prompt: `${prompt}\n\n${FALLBACK_NOTE}`,
+      maxTokens: 7000,
+      timeoutMs: 50000,
+    });
+
+  if (openrouter.configured()) {
+    try {
+      return await viaGlm();
+    } catch (glmError) {
+      console.warn("glm failed (text), trying gemini:", glmError?.message);
+    }
+  }
+
   try {
     const response = await ai.models.generateContent({
       model: MODEL,
@@ -226,21 +243,16 @@ async function generateText(prompt) {
 
     return String(response.text || "").trim();
   } catch (error) {
-    if (!openrouter.configured() || !openrouter.isBusy(error)) throw error;
-
-    console.warn("gemini busy, falling back to openrouter (text):", error?.message);
-
-    try {
-      return await openrouter.complete({
-        system: SYSTEM_PROMPT,
-        prompt: `${prompt}\n\n${FALLBACK_NOTE}`,
-        maxTokens: 7000,
-        timeoutMs: 45000,
-      });
-    } catch (fallbackError) {
-      console.warn("openrouter fallback failed (text):", fallbackError?.message);
-      throw error;
+    if (openrouter.configured() && openrouter.isBusy(error)) {
+      console.warn("gemini busy, falling back to glm (text):", error?.message);
+      try {
+        return await viaGlm();
+      } catch (glmError) {
+        console.warn("glm fallback failed (text):", glmError?.message);
+      }
     }
+
+    throw error;
   }
 }
 

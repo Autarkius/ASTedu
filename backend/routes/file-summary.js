@@ -123,7 +123,8 @@ async function studyFromText(header, text, engine) {
   let content = text.slice(0, MAX_TEXT_CHARS);
   let chunked = false;
 
-  if (content.length > CHUNK_CHARS * 1.6) {
+  // التقسيم بيضاعف الوقت، فبنقسّم الملفات الطويلة جدًا بس.
+  if (content.length > 90000) {
     chunked = true;
     const chunks = buildChunks(content);
     const notes = await Promise.all(
