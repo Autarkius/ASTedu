@@ -1,20 +1,21 @@
 const express = require("express");
-const { GoogleGenAI } = require("@google/genai");
-
-const router = express.Router();
-
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-
-// نفس الموديل اللي بيستخدمه «اسألني عن المادة».
-const MODEL = "gemini-3.5-flash-lite";
+const {
+  SYSTEM_PROMPT,
+  NOTES_PROMPT,
+  QUIZ_BRIEF,
+  MAX_TEXT_CHARS,
+  CHUNK_CHARS,
+  MAX_CHUNKS,
+  generateJson,
+  generateText,
+  normalizeStudy,
+} = require("../libs/study");
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 // حد أقصى للترانسكريبت اللي بنبعته للموديل، عشان الوقت والتكلفة.
-const MAX_TRANSCRIPT_CHARS = 120000;
-const CHUNK_CHARS = 22000;
-const MAX_CHUNKS = 6;
+const MAX_TRANSCRIPT_CHARS = MAX_TEXT_CHARS;
 
 // ---------------------------------------------------------------------------
 // استخراج رقم الفيديو من اللينك
@@ -379,77 +380,6 @@ async function loadTranscript(videoId) {
 // التلخيص
 // ---------------------------------------------------------------------------
 
-const SYSTEM_PROMPT = `أنت مساعد دراسي في موقع «عم فوزي القط»، بتحوّل محتوى فيديو تعليمي لشرح دراسي بالعربي الطالب يقدر يعتمد عليه في المذاكرة لوحده.
-
-قواعد صارمة:
-- اعتمد على محتوى الفيديو بس. ممنوع تأليف معلومة أو مثال أو رقم مش موجود فيه.
-- لو حاجة مش واضحة أو الفيديو سطّحها، قولها بصراحة في مكانها، ومتكملهاش من عندك.
-- غطّي الفيديو من أوله لآخره، مش أوله بس: كل جزء منه لازم يظهر في الشرح.
-- العمق قبل الطول: كل نقطة تشرح الفكرة وسببها أو دليلها، مش جملة عنوان.
-- الشرح لطالب مش متخصص: عرّف المصطلح أول ما ييجي، وبعده استخدمه.
-- عربي فصيح مبسّط وواضح، من غير حشو ولا مقدمات ولا خاتمة.
-- المصطلح الأجنبي سايبه زي ما هو بين قوسين لو محتاجه.
-- بيرد بـ JSON بس، على حسب المخطط المطلوب.`;
-
-const OUTPUT_SCHEMA = {
-  type: "OBJECT",
-  properties: {
-    overview: {
-      type: "STRING",
-      description:
-        "مقدمة دراسية من ٦ إلى ١٠ جمل: الفيديو بيعالج إيه، وبيوصل لإيه، وإزاي بيتطور من أوله لآخره، ومع تنبيه صريح لو فيه جزء سطّحه.",
-    },
-    keyPoints: {
-      type: "ARRAY",
-      items: { type: "STRING" },
-      description:
-        "من ١٠ إلى ١٦ نقطة بالترتيب اللي جت في الفيديو، تغطي الفيديو كله. كل نقطة من ٢ إلى ٤ جمل: الفكرة، وسببها أو دليلها من الفيديو، وربطها باللي قبلها.",
-    },
-    definitions: {
-      type: "ARRAY",
-      items: {
-        type: "OBJECT",
-        properties: {
-          term: { type: "STRING" },
-          meaning: { type: "STRING" },
-        },
-        required: ["term", "meaning"],
-      },
-      description:
-        "كل مصطلح أو مفهوم بيستخدمه الفيديو، ومعناه في ٢ إلى ٣ جمل: تعريفه ووظيفته في الفيديو.",
-    },
-    examples: {
-      type: "ARRAY",
-      items: { type: "STRING" },
-      description:
-        "كل مثال أو حالة أو تطبيق عددي بيذكره الفيديو، من غير ما تسيب ولا واحد، وبأرقامه وتفاصيله زي ما اتقالت بالظبط. فاضية لو مفيش أمثلة صريحة.",
-    },
-    questions: {
-      type: "ARRAY",
-      items: {
-        type: "OBJECT",
-        properties: {
-          q: { type: "STRING" },
-          a: { type: "STRING" },
-        },
-        required: ["q", "a"],
-      },
-      description:
-        "من ٦ إلى ١٠ أسئلة مراجعة تغطي الفيديو من أوله لآخره، وكل إجابة من ٢ إلى ٤ جمل كاملة مش سطر واحد.",
-    },
-  },
-  required: ["overview", "keyPoints", "definitions", "examples", "questions"],
-};
-
-const NOTES_PROMPT = `دي جزء من ترانسكريبت فيديو تعليمي. استخرج منه ملاحظات مفصلة بالعربي، مرتبة زي ما جت في الجزء ده:
-- كل فكرة أو مفهوم بيتقال، وشرحه وسببه
-- التعريفات والمصطلحات زي ما عرّفها الفيديو
-- كل مثال أو حالة أو تطبيق عددي بيذكره، بالتفاصيل والأرقام زي ما اتقالت بالظبط
-- كل رقم أو نسبة أو قانون بيذكره، ومعناه، من غير تقريب ولا تحويل
-- أي مقارنة أو خطأ شائع أو تنبيه
-- أي حاجة الفيديو عدّاها بسرعة أو سطّحها
-اكتب ملاحظات كاملة تفهم منها الجزء من غير ما ترجع للترانسكريبت، من غير مقدمة ولا خاتمة ولا تلخيص مخل.`;
-
 function describeVideo(meta) {
   const bits = [];
   if (meta.title) bits.push(`العنوان: ${meta.title}`);
@@ -477,7 +407,7 @@ ${content}
 - keyPoints: من ١٠ لـ ١٦ نقطة بالترتيب اللي جت في الفيديو، وكل نقطة ٢-٤ جمل فيها الفكرة وسببها أو دليلها. لازم تغطي الفيديو كله، مش أوله بس.
 - definitions: كل مصطلح أو مفهوم بيستخدمه الفيديو، ومعناه ٢-٣ جمل: تعريفه ووظيفته في الفيديو.
 - examples: اجمع كل مثال أو حالة أو تطبيق عددي من كل أجزاء الفيديو، ومتسيبش ولا واحد، واكتب الأرقام زي ما اتقالت بالظبط (لو رقم مش واضح في المحتوى اكتب «مش واضح في الفيديو» بدل ما تخمّنه). فاضية بس لو مفيش أمثلة خالص.
-- questions: من ٦ لـ ١٠ أسئلة مراجعة تغطي الفيديو كله، وكل إجابة ٢-٤ جمل كاملة مش سطر واحد.
+${QUIZ_BRIEF}
 - ممنوع حشو أو كلام عام أو معلومة مش في المحتوى.
 - أي مصطلح ذكره الفيديو لازم ييجي في التعريفات، حتى لو اتقال مرة واحدة.
 - قبل ما ترد، راجع إن كل جزء من المحتوى ظاهر في الشرح، وإن مفيش نقطة مكررة.`;
@@ -501,70 +431,6 @@ function buildChunks(segments) {
   if (current.length > 0) chunks.push(current.join(" "));
 
   return chunks.slice(0, MAX_CHUNKS);
-}
-
-async function generateJson(parts) {
-  const response = await ai.models.generateContent({
-    model: MODEL,
-    contents: [{ role: "user", parts }],
-    config: {
-      systemInstruction: SYSTEM_PROMPT,
-      responseMimeType: "application/json",
-      responseSchema: OUTPUT_SCHEMA,
-      maxOutputTokens: 16384,
-      temperature: 0.25,
-    },
-  });
-
-  const text = String(response.text || "").trim();
-  const cleaned = text
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/```\s*$/, "")
-    .trim();
-
-  try {
-    return JSON.parse(cleaned);
-  } catch {
-    const start = cleaned.indexOf("{");
-    const end = cleaned.lastIndexOf("}");
-    if (start >= 0 && end > start) {
-      return JSON.parse(cleaned.slice(start, end + 1));
-    }
-    throw new Error("model did not return JSON");
-  }
-}
-
-async function generateText(prompt) {
-  const response = await ai.models.generateContent({
-    model: MODEL,
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: { systemInstruction: SYSTEM_PROMPT, temperature: 0.3 },
-  });
-
-  return String(response.text || "").trim();
-}
-
-function normalizeStudy(study) {
-  const list = (value) =>
-    Array.isArray(value)
-      ? value.map((item) => String(item || "").trim()).filter(Boolean)
-      : [];
-
-  const pairs = (value, first, second) =>
-    (Array.isArray(value) ? value : [])
-      .map((item) => ({
-        [first]: String(item?.[first] || "").trim(),
-        [second]: String(item?.[second] || "").trim(),
-      }))
-      .filter((item) => item[first] && item[second]);
-
-  return {
-    overview: String(study?.overview || "").trim(),
-    keyPoints: list(study?.keyPoints).slice(0, 18),
-    definitions: pairs(study?.definitions, "term", "meaning").slice(0, 16),
-    examples: list(study?.examples).slice(0, 12),
-    questions: pairs(study?.questions, "q", "a").slice(0, 12),
-  };
 }
 
 /** شرح من الترانسكريبت، مع تقسيم الفيديوهات الطويلة. */
@@ -602,11 +468,12 @@ async function studyFromVideo(videoId, meta) {
   const prompt = `${describeVideo(meta)}
 
 اتفرج على الفيديو ده كله من أوله لآخره واكتب منه شرح دراسي بالعربي الطالب يقدر يذاكر منه لوحده، حسب المخطط:
-- overview: من ٦ لـ ١٠ جمل: الفيديو بيعالج إيه، وبيوصل لإيه، وإزاي بيتطور من أوله لآخره.
-- keyPoints: من ١٠ لـ ١٦ نقطة بالترتيب، وكل نقطة ٢-٤ جمل فيها الفكرة وسببها أو دليلها، وتغطي الفيديو كله.
-- definitions: كل مصطلح أو مفهوم بيستخدمه الفيديو، ومعناه ٢-٣ جمل.
+- title: عنوان قصير من ٣ لـ ٨ كلمات بيقول موضوع الفيديو، مش اسم الفيديو.
+- overview: من ٨ لـ ١٢ جمل: الفيديو بيعالج إيه، وبيوصل لإيه، وإزاي بيتطور من أوله لآخره.
+- keyPoints: من ١٤ لـ ٢٠ نقطة بالترتيب، وكل نقطة ٢-٤ جمل فيها الفكرة وسببها أو دليلها، وتغطي الفيديو كله.
+- definitions: كل مصطلح أو مفهوم بيستخدمه الفيديو، ومعناه ٢-٤ جمل.
 - examples: كل مثال أو تطبيق عددي بيذكره الفيديو، بأرقامه زي ما اتقالت.
-- questions: من ٦ لـ ١٠ أسئلة مراجعة، وكل إجابة ٢-٤ جمل كاملة.
+${QUIZ_BRIEF}
 - أي مصطلح ذكره الفيديو لازم ييجي في التعريفات، حتى لو اتقال مرة واحدة.
 
 لو الفيديو مش متاح أو مقدرتش تشوفه، متألفش أي محتوى.`;

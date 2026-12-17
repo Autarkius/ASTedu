@@ -7,25 +7,41 @@ import { arabicNumber } from "../lib/format";
 const API_URL = "https://as-tedu.vercel.app";
 
 type Definition = { term: string; meaning: string };
-type Question = { q: string; a: string };
+
+// سؤال من أسئلة الاختبار اللي تحت الشرح. الأنواع بنفس أشكال الامتحانات
+// اللي الموقع بينشرها: اختيار من متعدد، صح أو خطأ، ومقالي قصير.
+type QuizItem = {
+  type: "mcq" | "tf" | "short";
+  q: string;
+  options: string[];
+  answer: string;
+};
 
 type Study = {
   overview: string;
   keyPoints: string[];
   definitions: Definition[];
   examples: string[];
-  questions: Question[];
+  quiz?: QuizItem[];
 };
 
 type Summary = {
-  videoId: string;
+  videoId?: string;
+  fileName?: string;
+  label?: string;
   title: string;
-  channel: string;
+  channel?: string;
   study: Study;
 };
 
 const YOUTUBE_LINK =
   /^(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com)\//i;
+
+// الملفات: نفس الحد اللي السيرفر بيقبله، عشان الطالب يعرف قبل ما يرفع.
+const MAX_FILE_MB = 4;
+const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
+const FILE_ACCEPT = ".pdf,.docx,.pptx,.txt,.md";
+const FILE_KINDS = ["pdf", "docx", "pptx", "txt", "md"];
 
 const STEPS = [
   "بنجيب الفيديو…",
@@ -107,7 +123,11 @@ function sectionTitle(text: string, tone: string) {
 }
 
 export default function YoutubeSummary() {
+  const [mode, setMode] = useState<"link" | "file">("link");
   const [link, setLink] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [revealed, setRevealed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
@@ -115,6 +135,7 @@ export default function YoutubeSummary() {
   const [copied, setCopied] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -128,6 +149,8 @@ export default function YoutubeSummary() {
   }, [loading]);
 
   useEffect(() => {
+    setAnswers({});
+    setRevealed(false);
     if (!result) return;
     resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [result]);
@@ -135,6 +158,11 @@ export default function YoutubeSummary() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading) return;
+
+    if (mode === "file") {
+      await submitFile();
+      return;
+    }
 
     const value = link.trim();
     setCopied(false);
@@ -182,12 +210,79 @@ export default function YoutubeSummary() {
     }
   }
 
+  async function submitFile() {
+    if (loading) return;
+
+    setCopied(false);
+
+    const picked = file;
+
+    if (!picked) {
+      setError("اختار ملف الأول.");
+      return;
+    }
+
+    const extension = (picked.name.split(".").pop() || "").toLowerCase();
+
+    if (!FILE_KINDS.includes(extension)) {
+      setError(
+        "الصيغة دي مش مدعومة. المدعوم: PDF، Word (docx)، PowerPoint (pptx)، وملفات نصية (txt, md).",
+      );
+      return;
+    }
+
+    if (picked.size > MAX_FILE_BYTES) {
+      setError(
+        `الملف أكبر من ${arabicNumber(MAX_FILE_MB)} ميجا. صغّره وجرب تاني.`,
+      );
+      return;
+    }
+
+    setError("");
+    setResult(null);
+    setLoading(true);
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/file-summary?name=${encodeURIComponent(picked.name)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/octet-stream" },
+          body: picked,
+        },
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "حصلت مشكلة وإحنا بنلخص الملف، جرب تاني.",
+        );
+      }
+
+      setResult(data as Summary);
+    } catch (err) {
+      setError(
+        err instanceof TypeError
+          ? "مفيش اتصال بالسيرفر، جرب تاني."
+          : (err as Error).message,
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   function reset() {
     setResult(null);
     setError("");
     setLink("");
+    setFile(null);
     setCopied(false);
-    inputRef.current?.focus();
+    setAnswers({});
+    setRevealed(false);
+    if (fileRef.current) fileRef.current.value = "";
+    if (mode === "file") fileRef.current?.focus();
+    else inputRef.current?.focus();
   }
 
 
@@ -497,8 +592,10 @@ export default function YoutubeSummary() {
       ...study.definitions.map((item) => `- ${item.term}: ${item.meaning}`),
       study.examples.length ? "\n## أمثلة" : "",
       ...study.examples.map((example) => `- ${example}`),
-      study.questions.length ? "\n## أسئلة مراجعة" : "",
-      ...study.questions.map((item) => `- ${item.q}\n  ${item.a}`),
+      (study.quiz || []).length ? "\n## اختبر نفسك" : "",
+      ...(study.quiz || []).map(
+        (item) => `- ${item.q}\n  الإجابة: ${item.answer}`,
+      ),
     ];
 
     try {
@@ -509,6 +606,14 @@ export default function YoutubeSummary() {
       setCopied(false);
     }
   }
+
+  const quiz = result?.study.quiz || [];
+  const quizGraded = quiz.filter((item) => item.type !== "short").length;
+  const quizScore = quiz.reduce(
+    (score, item, index) =>
+      item.type !== "short" && answers[index] === item.answer ? score + 1 : score,
+    0,
+  );
 
   return (
     <main className="flex-1 pb-24">
@@ -526,62 +631,140 @@ export default function YoutubeSummary() {
           <span className="text-brass" aria-hidden="true">
             ·
           </span>
-          <span className="text-ink">لخّص فيديو</span>
+          <span className="text-ink">لخّص لي</span>
         </nav>
 
         <div className="mt-8">
           <p className="text-[11px] text-brass">ميزة جديدة</p>
           <h1 className="st-h2 mt-4 text-4xl sm:text-5xl">
-            <span className="st-hl st-hl-mint">لخّص فيديو</span>
+            <span className="st-hl st-hl-mint">لخّص لي</span>
           </h1>
           <p className="mt-4 max-w-xl text-sm leading-8 text-ink-soft">
-            حط لينك فيديو من يوتيوب، ونرجّعلك منه شرح دراسي بالعربي: نقط
-            أساسية، تعريفات، أمثلة، وأسئلة مراجعة في الآخر.
+            حط لينك فيديو من يوتيوب، أو ارفع ملف محاضرة، ونرجّعلك منه شرح
+            دراسي شامل بالعربي: نقط أساسية، تعريفات، أمثلة، وتحتهم أسئلة
+            تختبر بيها نفسك.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="st-card mt-8 p-6 sm:p-8">
-          <label htmlFor="yt-link" className="mb-2 block text-xs font-medium text-ink-soft">
-            لينك الفيديو
-          </label>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <input
-              id="yt-link"
-              ref={inputRef}
-              type="url"
-              dir="ltr"
-              inputMode="url"
-              autoComplete="off"
-              spellCheck={false}
-              value={link}
-              onChange={(event) => {
-                setLink(event.target.value);
-                if (error) setError("");
-              }}
-              placeholder="https://www.youtube.com/watch?v=..."
-              className="st-input h-12 w-full flex-1 px-4 text-left text-[14px]"
-              disabled={loading}
-            />
+          <div className="mb-5 flex flex-wrap gap-2">
             <button
-              type="submit"
-              disabled={loading}
-              className="st-btn st-btn-mint h-12 shrink-0 px-6 text-[15px] disabled:cursor-not-allowed disabled:opacity-60"
+              type="button"
+              onClick={() => {
+                setMode("link");
+                setError("");
+              }}
+              aria-pressed={mode === "link"}
+              className={`st-btn h-9 px-4 text-[13px] ${
+                mode === "link" ? "st-btn-mint" : "st-btn-ghost"
+              }`}
             >
-              {loading ? "بيتلخّص…" : "لخّص الفيديو"}
+              لينك فيديو
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("file");
+                setError("");
+              }}
+              aria-pressed={mode === "file"}
+              className={`st-btn h-9 px-4 text-[13px] ${
+                mode === "file" ? "st-btn-mint" : "st-btn-ghost"
+              }`}
+            >
+              ملف من جهازك
             </button>
           </div>
-          <p className="mt-3 text-[11px] leading-6 text-ink-soft">
-            بنقرا محتوى الفيديو نفسه، فلو مقدرناش نوصله بنقولك على طول بدل ما
-            نألف كلام.
-          </p>
+
+          {mode === "link" ? (
+            <>
+              <label
+                htmlFor="yt-link"
+                className="mb-2 block text-xs font-medium text-ink-soft"
+              >
+                لينك الفيديو
+              </label>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <input
+                  id="yt-link"
+                  ref={inputRef}
+                  type="url"
+                  dir="ltr"
+                  inputMode="url"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={link}
+                  onChange={(event) => {
+                    setLink(event.target.value);
+                    if (error) setError("");
+                  }}
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  className="st-input h-12 w-full flex-1 px-4 text-left text-[14px]"
+                  disabled={loading}
+                />
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="st-btn st-btn-mint h-12 shrink-0 px-6 text-[15px] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {loading ? "بيتلخّص…" : "لخّص الفيديو"}
+                </button>
+              </div>
+              <p className="mt-3 text-[11px] leading-6 text-ink-soft">
+                بنقرا محتوى الفيديو نفسه، فلو مقدرناش نوصله بنقولك على طول بدل
+                ما نألف كلام.
+              </p>
+            </>
+          ) : (
+            <>
+              <label
+                htmlFor="lecture-file"
+                className="mb-2 block text-xs font-medium text-ink-soft"
+              >
+                ملف المحاضرة
+              </label>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <input
+                  id="lecture-file"
+                  ref={fileRef}
+                  type="file"
+                  accept={FILE_ACCEPT}
+                  onChange={(event) => {
+                    setFile(event.target.files?.[0] || null);
+                    if (error) setError("");
+                  }}
+                  disabled={loading}
+                  className="st-input h-12 w-full flex-1 cursor-pointer px-3 py-2 text-[12px] file:me-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-parchment file:px-3 file:py-1.5 file:text-[12px] file:font-semibold"
+                />
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="st-btn st-btn-mint h-12 shrink-0 px-6 text-[15px] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {loading ? "بيتلخّص…" : "لخّص الملف"}
+                </button>
+              </div>
+              <p className="mt-3 text-[11px] leading-6 text-ink-soft">
+                PDF، أو Word (docx)، أو PowerPoint (pptx)، أو ملف نصي. أقصى
+                حجم {arabicNumber(MAX_FILE_MB)} ميجا. صيغ Word و PowerPoint
+                القديمة (doc و ppt) مش مدعومة، احفظها PDF الأول.
+              </p>
+              {file && (
+                <p className="mt-2 text-[11px] text-ink-soft">
+                  {file.name} ·{" "}
+                  {arabicNumber(Math.max(1, Math.round(file.size / 1024)))} كيلوبايت
+                </p>
+              )}
+            </>
+          )}
         </form>
 
         {!result && !loading && (
           <ol className="mt-6 grid gap-3 sm:grid-cols-3">
             {[
-              "حط لينك الفيديو",
-              "بنقرا محتواه ونرتّبه",
-              "تاخد الشرح وأسئلة المراجعة",
+              "حط لينك فيديو أو ارفع ملف",
+              "بنقرا المحتوى ونرتّبه",
+              "تاخد الشرح وأسئلة الاختبار",
             ].map((text, index) => (
               <li
                 key={text}
@@ -607,7 +790,9 @@ export default function YoutubeSummary() {
               <div>
                 <p className="font-display text-base">{STEPS[step]}</p>
                 <p className="mt-1 text-[11px] text-ink-soft">
-                  الفيديو الواحد بياخد من ١٠ لـ ٤٠ ثانية على حسب طوله.
+                  {mode === "file"
+                    ? "الملف الواحد بياخد من ١٠ لـ ٤٠ ثانية على حسب حجمه."
+                    : "الفيديو الواحد بياخد من ١٠ لـ ٤٠ ثانية على حسب طوله."}
                 </p>
               </div>
             </div>
@@ -630,10 +815,16 @@ export default function YoutubeSummary() {
                 <div className="min-w-0">
                   <p className="text-[11px] text-brass">الشرح الدراسي</p>
                   <h2 className="st-h2 mt-2 text-2xl leading-9">
-                    {result.title || "فيديو يوتيوب"}
+                    {result.title || result.fileName || "شرح دراسي"}
                   </h2>
                   <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
                     {result.channel && <span>{result.channel}</span>}
+                    {!result.channel && result.fileName && (
+                      <span>
+                        {result.fileName}
+                        {result.label ? ` · ${result.label}` : ""}
+                      </span>
+                    )}
                     {result.videoId && (
                       <a
                         href={`https://www.youtube.com/watch?v=${result.videoId}`}
@@ -667,7 +858,7 @@ export default function YoutubeSummary() {
                     onClick={reset}
                     className="st-btn h-9 px-4 text-[13px]"
                   >
-                    فيديو تاني
+                    {mode === "file" ? "ملف تاني" : "فيديو تاني"}
                   </button>
                 </div>
               </div>
@@ -734,29 +925,138 @@ export default function YoutubeSummary() {
               </section>
             )}
 
-            {result.study.questions.length > 0 && (
+            {result.study.quiz && result.study.quiz.length > 0 && (
               <section className="st-card mt-6 p-6 sm:p-8">
-                {sectionTitle("أسئلة مراجعة", "bg-mint")}
-                <div className="mt-5 space-y-3">
-                  {result.study.questions.map((item, index) => (
-                    <details
-                      key={item.q}
-                      className="group rounded-xl border-[2.5px] border-ink bg-paper px-4 py-3"
-                    >
-                      <summary className="flex cursor-pointer items-start gap-3 text-[14px] font-semibold leading-8 marker:content-none [&::-webkit-details-marker]:hidden">
-                        <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-[2.5px] border-ink bg-sun text-[11px] font-bold">
-                          {arabicNumber(index + 1)}
-                        </span>
-                        <span className="flex-1">{item.q}</span>
-                        <span className="mt-1 shrink-0 text-[11px] text-ink-soft group-open:hidden">
-                          اعرض الإجابة
-                        </span>
-                      </summary>
-                      <p className="mt-3 border-t-2 border-dashed border-line/30 pt-3 text-[14px] leading-8 text-ink-soft">
-                        {item.a}
+                {sectionTitle("اختبر نفسك", "bg-mint")}
+                <p className="mt-3 text-[12px] leading-7 text-ink-soft">
+                  جاوب الأول من غير ما تشوف الإجابات، وبعد ما تخلص اضغط «صحّح
+                  لي» تشوف نتيجتك والإجابات الصح.
+                </p>
+                <ol className="mt-5 space-y-3">
+                  {result.study.quiz.map((item, index) => {
+                    const chosen = answers[index] || "";
+                    const isRight = revealed && chosen === item.answer;
+                    const isWrong = revealed && !!chosen && chosen !== item.answer;
+
+                    return (
+                      <li
+                        key={`${item.q}-${index}`}
+                        className="rounded-xl border-[2.5px] border-ink bg-paper p-4"
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-[2.5px] border-ink bg-sun text-[11px] font-bold">
+                            {arabicNumber(index + 1)}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[14px] font-semibold leading-8">
+                              {item.q}
+                            </p>
+
+                            {item.type === "short" ? (
+                              <textarea
+                                value={chosen}
+                                onChange={(event) =>
+                                  setAnswers((prev) => ({
+                                    ...prev,
+                                    [index]: event.target.value,
+                                  }))
+                                }
+                                disabled={revealed}
+                                rows={3}
+                                placeholder="اكتب إجابتك هنا…"
+                                className="st-input mt-3 w-full px-3 py-2 text-[13px] leading-7 disabled:opacity-70"
+                              />
+                            ) : (
+                              <div className="mt-3 flex flex-col gap-2">
+                                {item.options.map((option) => {
+                                  const picked = chosen === option;
+                                  const right = revealed && option === item.answer;
+                                  const wrong =
+                                    revealed && picked && option !== item.answer;
+
+                                  return (
+                                    <button
+                                      key={option}
+                                      type="button"
+                                      disabled={revealed}
+                                      onClick={() =>
+                                        setAnswers((prev) => ({
+                                          ...prev,
+                                          [index]: option,
+                                        }))
+                                      }
+                                      className={`flex items-center gap-3 rounded-xl border-[2.5px] border-ink px-3 py-2 text-right text-[13px] leading-7 transition-colors duration-150 disabled:cursor-default ${
+                                        right
+                                          ? "bg-mint"
+                                          : wrong
+                                            ? "bg-danger-bg"
+                                            : picked
+                                              ? "bg-sun"
+                                              : "bg-parchment"
+                                      }`}
+                                    >
+                                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[2px] border-ink text-[10px]">
+                                        {picked ? "●" : ""}
+                                      </span>
+                                      <span className="flex-1">{option}</span>
+                                      {right && <span aria-hidden="true">✓</span>}
+                                      {wrong && <span aria-hidden="true">✕</span>}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+
+                            {revealed && item.type === "short" && (
+                              <p className="mt-3 border-t-2 border-dashed border-line/30 pt-3 text-[13px] leading-8 text-ink-soft">
+                                <span className="font-display text-ink">
+                                  الإجابة النموذجية:{" "}
+                                </span>
+                                {item.answer}
+                              </p>
+                            )}
+
+                            {revealed && item.type !== "short" && !isRight && (
+                              <p className="mt-2 text-[12px] leading-7 text-ink-soft">
+                                الإجابة الصح:{" "}
+                                <span className="font-semibold text-ink">
+                                  {item.answer}
+                                </span>
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  {revealed ? (
+                    <>
+                      <p className="text-[13px] font-semibold">
+                        نتيجتك: {arabicNumber(quizScore)} من{" "}
+                        {arabicNumber(quizGraded)}
                       </p>
-                    </details>
-                  ))}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAnswers({});
+                          setRevealed(false);
+                        }}
+                        className="st-btn st-btn-ghost h-9 px-4 text-[13px]"
+                      >
+                        جرّب تاني
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setRevealed(true)}
+                      className="st-btn st-btn-mint h-10 px-5 text-[14px]"
+                    >
+                      صحّح لي
+                    </button>
+                  )}
                 </div>
               </section>
             )}
@@ -836,10 +1136,10 @@ export default function YoutubeSummary() {
                     boxShadow: "6px 6px 0 #14110f",
                   }}
                 >
-                  {result.title || "فيديو يوتيوب"}
+                  {result.title || result.fileName || "شرح دراسي"}
                 </h1>
 
-                {(result.channel || result.videoId) && (
+                {(result.channel || result.fileName || result.videoId) && (
                   <div
                     style={{
                       display: "flex",
@@ -851,7 +1151,7 @@ export default function YoutubeSummary() {
                       color: "#5e564b",
                     }}
                   >
-                    <span>{result.channel || ""}</span>
+                    <span>{result.channel || result.fileName || ""}</span>
                     {result.videoId && (
                       <span style={{ direction: "ltr" }}>
                         {`https://www.youtube.com/watch?v=${result.videoId}`}
@@ -988,13 +1288,13 @@ export default function YoutubeSummary() {
                   </div>
                 )}
 
-                {result.study.questions.length > 0 && (
+                {result.study.quiz && result.study.quiz.length > 0 && (
                   <div style={printCard}>
                     <p style={printHeading}>
                       <span
                         style={{ ...printDot, backgroundColor: "#45d6a8" }}
                       />
-                      أسئلة مراجعة
+                      اختبر نفسك
                     </p>
                     <div
                       style={{
@@ -1004,39 +1304,51 @@ export default function YoutubeSummary() {
                         marginTop: 10,
                       }}
                     >
-                    {result.study.questions.map((item, index) => (
-                      <div
-                        key={item.q}
-                        style={{
-                          marginTop: 0,
-                          padding: 11,
-                          backgroundColor: "#fff8e7",
-                          border: "2.5px solid #14110f",
-                          borderRadius: 12,
-                        }}
-                      >
-                        <p
+                      {result.study.quiz.map((item, index) => (
+                        <div
+                          key={`${item.q}-${index}`}
                           style={{
-                            margin: 0,
-                            fontSize: 16,
-                            fontWeight: 700,
-                            lineHeight: 1.8,
+                            marginTop: 0,
+                            padding: 11,
+                            backgroundColor: "#fff8e7",
+                            border: "2.5px solid #14110f",
+                            borderRadius: 12,
                           }}
                         >
-                          {`${arabicNumber(index + 1)}. ${item.q}`}
-                        </p>
-                        <p
-                          style={{
-                            margin: "4px 0 0",
-                            fontSize: 15,
-                            lineHeight: 1.8,
-                            color: "#5e564b",
-                          }}
-                        >
-                          {`الإجابة: ${item.a}`}
-                        </p>
-                      </div>
-                    ))}
+                          <p
+                            style={{
+                              margin: 0,
+                              fontSize: 16,
+                              fontWeight: 700,
+                              lineHeight: 1.8,
+                            }}
+                          >
+                            {`${arabicNumber(index + 1)}. ${item.q}`}
+                          </p>
+                          {item.type !== "short" && item.options.length > 0 && (
+                            <p
+                              style={{
+                                margin: "4px 0 0",
+                                fontSize: 14,
+                                lineHeight: 1.8,
+                                color: "#5e564b",
+                              }}
+                            >
+                              {item.options.join(" · ")}
+                            </p>
+                          )}
+                          <p
+                            style={{
+                              margin: "4px 0 0",
+                              fontSize: 14,
+                              lineHeight: 1.8,
+                              color: "#5e564b",
+                            }}
+                          >
+                            {`الإجابة: ${item.answer}`}
+                          </p>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}

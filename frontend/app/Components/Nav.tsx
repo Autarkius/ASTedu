@@ -31,11 +31,11 @@ export default function Navbar() {
           <CatGame />
           <Link
             href="/youtube"
-            aria-label="لخّص فيديو من يوتيوب"
+            aria-label="لخّص لي: فيديو أو ملف"
             className="st-btn st-btn-ghost h-9 whitespace-nowrap px-2 text-[11px] sm:px-5 sm:text-[14px]"
           >
             <span className="sm:hidden">لخّص</span>
-            <span className="hidden sm:inline">لخّص فيديو</span>
+            <span className="hidden sm:inline">لخّص لي</span>
           </Link>
           <Link
             href="/add"

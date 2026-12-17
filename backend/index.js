@@ -9,6 +9,7 @@ const subjects = require("./routes/subjects");
 const chat = require("./routes/chat");
 const grade = require("./routes/grade");
 const youtube = require("./routes/youtube");
+const fileSummary = require("./routes/file-summary");
 const prisma = require("./libs/prisma");
 
 const app = express();
@@ -101,6 +102,7 @@ app.use("/api/subjects", subjects);
 app.use("/api/chat", chat);
 app.use(["/api/grade", "/grade"], grade);
 app.use("/api/youtube", youtube);
+app.use("/api/file-summary", fileSummary);
 // 404 (JSON, not HTML) for unknown routes.
 app.use((req, res) => {
   res.status(404).json({ error: "Not found" });
@@ -112,6 +114,14 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   console.error("Unhandled error:", err);
   if (res.headersSent) return;
+
+  // ملف أكبر من الحد: بنرد برسالة عربية واضحة بدل 413 الإنجليزي.
+  if (err?.type === "entity.too.large" || err?.status === 413) {
+    return res.status(413).json({
+      error: "الملف أكبر من ٤ ميجا. صغّره وجرب تاني.",
+    });
+  }
+
   res.status(500).json({ error: "Internal server error" });
 });
 
