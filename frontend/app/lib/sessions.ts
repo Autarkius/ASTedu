@@ -11,6 +11,11 @@ import { arabicNumber } from "./format";
 export type StudySession = {
   /** اليوم بصيغة YYYY-MM-DD. */
   date: string;
+  /**
+   * "done" جلسة خلصت، فبنودها بتتعلم عليها صح. "upcoming" جلسة لسه،
+   * فبنودها خطة والمربعات فاضية لحد ما تخلص.
+   */
+  status: "done" | "upcoming";
   /** الساعة اللي بدأت فيها (٢٤ ساعة). */
   startHour: number;
   /** الساعة اللي خلصت فيها. سيبه فاضي لو لسه مش معروف. */
@@ -29,6 +34,7 @@ export type StudySession = {
 export const studySessions: StudySession[] = [
   {
     date: "2026-12-18",
+    status: "upcoming",
     startHour: 18,
     // TODO: وقت النهاية وعدد الأعضاء لسه مش معروفين — املا الدول لما تعرفهم.
     endHour: undefined,
@@ -43,6 +49,7 @@ export const studySessions: StudySession[] = [
   },
   {
     date: "2026-12-17",
+    status: "done",
     startHour: 18,
     endHour: 21,
     members: 3,
@@ -66,7 +73,10 @@ export function sessionHours(session: StudySession): number | null {
 }
 
 export type SessionTotals = {
+  /** عدد الجلسات اللي خلصت. */
   sessions: number;
+  /** عدد الجلسات الجاية. */
+  upcoming: number;
   /** مجموع ساعات الجلسات اللي نهايتها معروفة. */
   hours: number;
   /** عدد الجلسات اللي نهايتها معروفة. */
@@ -86,8 +96,17 @@ export function sessionTotals(sessions: StudySession[]): SessionTotals {
   let members = 0;
   let countedMembers = 0;
   let bestAttendance: number | null = null;
+  let done = 0;
+  let upcoming = 0;
 
   for (const session of sessions) {
+    if (session.status === "upcoming") {
+      upcoming += 1;
+      continue;
+    }
+
+    done += 1;
+
     const duration = sessionHours(session);
     if (duration !== null) {
       hours += duration;
@@ -107,7 +126,8 @@ export function sessionTotals(sessions: StudySession[]): SessionTotals {
   }
 
   return {
-    sessions: sessions.length,
+    sessions: done,
+    upcoming,
     hours,
     timedSessions,
     coveredItems,

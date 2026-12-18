@@ -28,9 +28,12 @@ const chip = "rounded-full border-[2.5px] border-ink px-3 py-1 text-[12px] font-
 const chipMuted = `${chip} bg-parchment text-ink-soft`;
 
 export default function SessionsPage() {
-  const [latest, ...earlier] = studySessions;
+  const [latest, ...rest] = studySessions;
+  // اللي فات = الجلسات اللي خلصت بس. الجلسة الجاية بتتعرض فوق لوحدها.
+  const earlier = rest.filter((session) => session.status === "done");
   const totals = sessionTotals(studySessions);
   const latestHours = latest ? sessionHours(latest) : null;
+  const latestUpcoming = latest?.status === "upcoming";
 
   const stats = [
     { label: "جلسة", value: arabicNumber(totals.sessions), tone: "bg-sun" },
@@ -106,10 +109,18 @@ export default function SessionsPage() {
           <section className="st-card mt-8 overflow-hidden p-0">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-ink bg-lilac px-5 py-3">
               <p className="font-display text-[15px]">
-                آخر جلسة · {sessionDate(latest.date)}
+                {latestUpcoming ? "جلسة النهاردة" : "آخر جلسة"} ·{" "}
+                {sessionDate(latest.date)}
               </p>
-              <span className="rounded-full border-[2.5px] border-ink bg-paper px-3 py-1 text-[11px] font-semibold">
-                {sessionWindow(latest)}
+              <span className="flex items-center gap-2">
+                {latestUpcoming && (
+                  <span className="rounded-full border-[2.5px] border-ink bg-sun px-3 py-1 text-[11px] font-semibold">
+                    لسه ما بدأتش
+                  </span>
+                )}
+                <span className="rounded-full border-[2.5px] border-ink bg-paper px-3 py-1 text-[11px] font-semibold">
+                  {sessionWindow(latest)}
+                </span>
               </span>
             </div>
 
@@ -145,7 +156,11 @@ export default function SessionsPage() {
               )}
 
               <div className="mt-6">
-                <p className="text-[11px] text-ink-soft">اللي خلصناه</p>
+                <p className="text-[11px] text-ink-soft">
+                  {latestUpcoming
+                    ? "البنود اللي هنذاكرها، وبتتعلم عليها صح بعد الجلسة"
+                    : "اللي خلصناه"}
+                </p>
                 <ul className="mt-3 space-y-2">
                   {latest.covered.map((item) => (
                     <li
@@ -156,15 +171,19 @@ export default function SessionsPage() {
                         aria-hidden="true"
                         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-[2.5px] border-ink bg-paper"
                       >
-                        <span
-                          className="text-[18px] font-extrabold leading-none"
-                          style={{ color: TICK_GREEN }}
-                        >
-                          ✓
-                        </span>
+                        {latest.status === "done" && (
+                          <span
+                            className="text-[18px] font-extrabold leading-none"
+                            style={{ color: TICK_GREEN }}
+                          >
+                            ✓
+                          </span>
+                        )}
                       </span>
                       <span className="text-[14px] leading-7">{item}</span>
-                      <span className="sr-only">اتذاكر</span>
+                      <span className="sr-only">
+                        {latest.status === "done" ? "اتذاكر" : "لسه"}
+                      </span>
                     </li>
                   ))}
                 </ul>
