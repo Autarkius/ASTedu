@@ -13,7 +13,7 @@ import {
 export const metadata: Metadata = {
   title: "جلسات المذاكرة",
   description:
-    "سجل جلسات سيرفر المذاكرة على ديسكورد: كل جلسة بتاريخها ومدتها وعدد اللي حضروا، والفصول اللي اتذاكرت، والإجمالي.",
+    "سجل جلسات سيرفر المذاكرة على ديسكورد: كل جلسة بتاريخها ومدتها وعدد اللي حضروا، والبنود اللي اتذاكرت، والإجمالي.",
 };
 
 const DISCORD_INVITE = "https://discord.gg/ptZVnTKPs";
@@ -24,19 +24,14 @@ const TICK_GREEN = "#0f9d63";
 // الحاجة اللي لسه مش معروفة بتتعرض «—» مش رقم متخمّن.
 const UNKNOWN = "—";
 
-const chip = "rounded-full border-[2.5px] border-ink px-3 py-1 text-[12px] font-semibold";
-const chipMuted = `${chip} bg-parchment text-ink-soft`;
+const chip =
+  "rounded-full border-[2.5px] border-ink px-2.5 py-0.5 text-[11px] font-semibold";
 
 export default function SessionsPage() {
-  const [latest, ...rest] = studySessions;
-  // اللي فات = الجلسات اللي خلصت بس. الجلسة الجاية بتتعرض فوق لوحدها.
-  const earlier = rest.filter((session) => session.status === "done");
   const totals = sessionTotals(studySessions);
-  const latestHours = latest ? sessionHours(latest) : null;
-  const latestUpcoming = latest?.status === "upcoming";
 
   const stats = [
-    { label: "جلسة", value: arabicNumber(totals.sessions), tone: "bg-sun" },
+    { label: "جلسة خلصت", value: arabicNumber(totals.sessions), tone: "bg-sun" },
     {
       label: "ساعة مذاكرة",
       value: totals.timedSessions ? arabicNumber(totals.hours) : UNKNOWN,
@@ -83,7 +78,7 @@ export default function SessionsPage() {
           </h1>
           <p className="mt-4 max-w-xl text-sm leading-8 text-ink-soft">
             كل جلسة بنذاكرها في السيرفر بتتسجل هنا: اليوم، والساعات، واللي
-            حضروا، والفصول اللي خلصناها. الجلسات بتبدأ كل يوم ٦ مساءً.
+            حضروا، والبنود اللي خلصناها. دوس على أي جلسة تفتح تفاصيلها.
           </p>
         </div>
 
@@ -105,172 +100,153 @@ export default function SessionsPage() {
           ))}
         </section>
 
-        {latest && (
-          <section className="st-card mt-8 overflow-hidden p-0">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-ink bg-lilac px-5 py-3">
-              <p className="font-display text-[15px]">
-                {latestUpcoming ? "جلسة النهاردة" : "آخر جلسة"} ·{" "}
-                {sessionDate(latest.date)}
-              </p>
-              <span className="flex items-center gap-2">
-                {latestUpcoming && (
-                  <span className="rounded-full border-[2.5px] border-ink bg-sun px-3 py-1 text-[11px] font-semibold">
-                    لسه ما بدأتش
-                  </span>
-                )}
-                <span className="rounded-full border-[2.5px] border-ink bg-paper px-3 py-1 text-[11px] font-semibold">
-                  {sessionWindow(latest)}
-                </span>
-              </span>
-            </div>
-
-            <div className="p-5 sm:p-6">
-              <h2 className="font-display text-2xl leading-9">
-                {latest.topic}
-              </h2>
-
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                {latestHours === null ? (
-                  <span className={chipMuted}>المدة {UNKNOWN}</span>
-                ) : (
-                  <span className={`${chip} bg-sun`}>
-                    {arabicNumber(latestHours)} ساعات
-                  </span>
-                )}
-                {typeof latest.members === "number" ? (
-                  <span className={`${chip} bg-mint`}>
-                    {arabicNumber(latest.members)} أعضاء
-                  </span>
-                ) : (
-                  <span className={chipMuted}>الأعضاء {UNKNOWN}</span>
-                )}
-                <span className={`${chip} bg-sky`}>
-                  {arabicNumber(latest.covered.length)} بنود
-                </span>
-              </div>
-
-              {latest.note && (
-                <p className="mt-4 text-[14px] leading-8 text-ink-soft">
-                  {latest.note}
-                </p>
-              )}
-
-              <div className="mt-6">
-                <p className="text-[11px] text-ink-soft">
-                  {latestUpcoming
-                    ? "البنود اللي هنذاكرها، وبتتعلم عليها صح بعد الجلسة"
-                    : "اللي خلصناه"}
-                </p>
-                <ul className="mt-3 space-y-2">
-                  {latest.covered.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-center gap-3 rounded-xl border-[2.5px] border-ink bg-parchment px-4 py-2.5"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-[2.5px] border-ink bg-paper"
-                      >
-                        {latest.status === "done" && (
-                          <span
-                            className="text-[18px] font-extrabold leading-none"
-                            style={{ color: TICK_GREEN }}
-                          >
-                            ✓
-                          </span>
-                        )}
-                      </span>
-                      <span className="text-[14px] leading-7">{item}</span>
-                      <span className="sr-only">
-                        {latest.status === "done" ? "اتذاكر" : "لسه"}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <dl className="mt-5 grid gap-3 sm:grid-cols-3">
-                {[
-                  { term: "بدأت", value: hourLabel(latest.startHour) },
-                  {
-                    term: "خلصت",
-                    value:
-                      typeof latest.endHour === "number"
-                        ? hourLabel(latest.endHour)
-                        : UNKNOWN,
-                  },
-                  {
-                    term: "المدة",
-                    value:
-                      latestHours === null
-                        ? UNKNOWN
-                        : `${arabicNumber(latestHours)} ساعات`,
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.term}
-                    className="rounded-xl border-[2.5px] border-ink bg-paper px-4 py-3"
-                  >
-                    <dt className="text-[11px] text-ink-soft">{item.term}</dt>
-                    <dd className="mt-1 font-display text-[15px]">
-                      {item.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </section>
-        )}
-
         <section className="mt-8">
           <h2 className="flex items-center gap-3 font-display text-xl">
             <span
               className="inline-block h-3 w-3 shrink-0 rounded-full border-[2.5px] border-ink bg-coral"
               aria-hidden="true"
             />
-            الجلسات اللي فاتت
+            الجلسات
           </h2>
 
-          {earlier.length === 0 ? (
-            <p className="st-card-sm mt-4 p-5 text-[13px] leading-7 text-ink-soft">
-              دي أول جلسة تتسجل. اللي جاي هيتضاف هنا تحت.
-            </p>
-          ) : (
-            <ol className="mt-4 space-y-3">
-              {earlier.map((session) => {
-                const duration = sessionHours(session);
+          <div className="mt-4 space-y-3">
+            {studySessions.map((session) => {
+              const duration = sessionHours(session);
+              const upcoming = session.status === "upcoming";
 
-                return (
-                <li
+              return (
+                <details
                   key={session.date}
-                  className="st-card-sm flex flex-wrap items-center justify-between gap-3 p-4"
+                  className="group st-card overflow-hidden p-0"
                 >
-                  <div>
-                    <p className="font-display text-[15px]">{session.topic}</p>
-                    <p className="mt-1 text-[11px] text-ink-soft">
-                      {sessionDate(session.date)} · {sessionWindow(session)}
+                  <summary
+                    className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-4 py-3 marker:content-none sm:px-5 [&::-webkit-details-marker]:hidden"
+                    aria-label={`تفاصيل جلسة ${session.topic}`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`rounded-full border-[2.5px] border-ink px-2.5 py-0.5 text-[10px] font-semibold ${
+                            upcoming ? "bg-sun" : "bg-mint"
+                          }`}
+                        >
+                          {upcoming ? "جاية" : "خلصت"}
+                        </span>
+                        <span className="text-[11px] text-ink-soft">
+                          {sessionDate(session.date)}
+                        </span>
+                      </div>
+                      <p className="mt-1 font-display text-[17px] leading-7">
+                        {session.topic}
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span className={`${chip} bg-parchment text-ink-soft`}>
+                          {sessionWindow(session)}
+                        </span>
+                        <span className={`${chip} bg-parchment text-ink-soft`}>
+                          {duration === null
+                            ? `المدة ${UNKNOWN}`
+                            : `${arabicNumber(duration)} ساعات`}
+                        </span>
+                        <span className={`${chip} bg-parchment text-ink-soft`}>
+                          {typeof session.members === "number"
+                            ? `${arabicNumber(session.members)} أعضاء`
+                            : `الأعضاء ${UNKNOWN}`}
+                        </span>
+                        <span className={`${chip} bg-parchment text-ink-soft`}>
+                          {arabicNumber(session.covered.length)} بنود
+                        </span>
+                      </div>
+                    </div>
+
+                    <span className="flex shrink-0 items-center gap-2 text-[11px] text-ink-soft">
+                      <span className="group-open:hidden">اعرض التفاصيل</span>
+                      <span className="hidden group-open:inline">اقفل</span>
+                      <span
+                        aria-hidden="true"
+                        className="flex h-7 w-7 items-center justify-center rounded-full border-[2.5px] border-ink bg-paper text-[12px] transition-transform duration-200 group-open:rotate-180"
+                      >
+                        ▾
+                      </span>
+                    </span>
+                  </summary>
+
+                  <div className="border-t-[3px] border-ink px-4 py-4 sm:px-5">
+                    <p className="text-[11px] text-ink-soft">
+                      {upcoming
+                        ? "البنود اللي هنذاكرها، وبتتعلم عليها صح بعد الجلسة"
+                        : "اللي خلصناه"}
                     </p>
+
+                    <ul className="mt-3 space-y-2">
+                      {session.covered.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-center gap-3 rounded-xl border-[2.5px] border-ink bg-parchment px-4 py-2.5"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-[2.5px] border-ink bg-paper"
+                          >
+                            {!upcoming && (
+                              <span
+                                className="text-[18px] font-extrabold leading-none"
+                                style={{ color: TICK_GREEN }}
+                              >
+                                ✓
+                              </span>
+                            )}
+                          </span>
+                          <span className="text-[14px] leading-7">{item}</span>
+                          <span className="sr-only">
+                            {upcoming ? "لسه" : "اتذاكر"}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+                      {[
+                        { term: "بدأت", value: hourLabel(session.startHour) },
+                        {
+                          term: "خلصت",
+                          value:
+                            typeof session.endHour === "number"
+                              ? hourLabel(session.endHour)
+                              : UNKNOWN,
+                        },
+                        {
+                          term: "المدة",
+                          value:
+                            duration === null
+                              ? UNKNOWN
+                              : `${arabicNumber(duration)} ساعات`,
+                        },
+                      ].map((item) => (
+                        <div
+                          key={item.term}
+                          className="rounded-xl border-[2.5px] border-ink bg-paper px-4 py-3"
+                        >
+                          <dt className="text-[11px] text-ink-soft">
+                            {item.term}
+                          </dt>
+                          <dd className="mt-1 font-display text-[15px]">
+                            {item.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+
+                    {session.note && (
+                      <p className="mt-4 text-[13px] leading-8 text-ink-soft">
+                        {session.note}
+                      </p>
+                    )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full border-[2.5px] border-ink bg-sun px-2.5 py-0.5 text-[11px] font-semibold">
-                      {duration === null
-                        ? `المدة ${UNKNOWN}`
-                        : `${arabicNumber(duration)} ساعات`}
-                    </span>
-                    <span className="rounded-full border-[2.5px] border-ink bg-mint px-2.5 py-0.5 text-[11px] font-semibold">
-                      {typeof session.members === "number"
-                        ? `${arabicNumber(session.members)} أعضاء`
-                        : `الأعضاء ${UNKNOWN}`}
-                    </span>
-                    <span className="rounded-full border-[2.5px] border-ink bg-sky px-2.5 py-0.5 text-[11px] font-semibold">
-                      {arabicNumber(session.covered.length)} بنود
-                    </span>
-                  </div>
-                </li>
-                );
-              })}
-            </ol>
-          )}
+                </details>
+              );
+            })}
+          </div>
         </section>
 
         <section className="st-card mt-8 p-6 sm:p-8">
