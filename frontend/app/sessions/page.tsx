@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { arabicNumber } from "../lib/format";
 import {
+  hourLabel,
   sessionDate,
   sessionHours,
   sessionTotals,
@@ -20,13 +21,24 @@ const DISCORD_INVITE = "https://discord.gg/ptZVnTKPs";
 // لون علامة الصح: أخضر واضح على ورق الموقع.
 const TICK_GREEN = "#0f9d63";
 
+// الحاجة اللي لسه مش معروفة بتتعرض «—» مش رقم متخمّن.
+const UNKNOWN = "—";
+
+const chip = "rounded-full border-[2.5px] border-ink px-3 py-1 text-[12px] font-semibold";
+const chipMuted = `${chip} bg-parchment text-ink-soft`;
+
 export default function SessionsPage() {
   const [latest, ...earlier] = studySessions;
   const totals = sessionTotals(studySessions);
+  const latestHours = latest ? sessionHours(latest) : null;
 
   const stats = [
     { label: "جلسة", value: arabicNumber(totals.sessions), tone: "bg-sun" },
-    { label: "ساعة مذاكرة", value: arabicNumber(totals.hours), tone: "bg-mint" },
+    {
+      label: "ساعة مذاكرة",
+      value: totals.timedSessions ? arabicNumber(totals.hours) : UNKNOWN,
+      tone: "bg-mint",
+    },
     {
       label: "بند اتذاكر",
       value: arabicNumber(totals.coveredItems),
@@ -34,7 +46,10 @@ export default function SessionsPage() {
     },
     {
       label: "متوسط الحضور",
-      value: arabicNumber(totals.averageMembers),
+      value:
+        totals.averageMembers === null
+          ? UNKNOWN
+          : arabicNumber(totals.averageMembers),
       tone: "bg-lilac",
     },
   ];
@@ -104,13 +119,21 @@ export default function SessionsPage() {
               </h2>
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="rounded-full border-[2.5px] border-ink bg-sun px-3 py-1 text-[12px] font-semibold">
-                  {arabicNumber(sessionHours(latest))} ساعات
-                </span>
-                <span className="rounded-full border-[2.5px] border-ink bg-mint px-3 py-1 text-[12px] font-semibold">
-                  {arabicNumber(latest.members)} أعضاء
-                </span>
-                <span className="rounded-full border-[2.5px] border-ink bg-sky px-3 py-1 text-[12px] font-semibold">
+                {latestHours === null ? (
+                  <span className={chipMuted}>المدة {UNKNOWN}</span>
+                ) : (
+                  <span className={`${chip} bg-sun`}>
+                    {arabicNumber(latestHours)} ساعات
+                  </span>
+                )}
+                {typeof latest.members === "number" ? (
+                  <span className={`${chip} bg-mint`}>
+                    {arabicNumber(latest.members)} أعضاء
+                  </span>
+                ) : (
+                  <span className={chipMuted}>الأعضاء {UNKNOWN}</span>
+                )}
+                <span className={`${chip} bg-sky`}>
                   {arabicNumber(latest.covered.length)} بنود
                 </span>
               </div>
@@ -149,17 +172,20 @@ export default function SessionsPage() {
 
               <dl className="mt-5 grid gap-3 sm:grid-cols-3">
                 {[
-                  {
-                    term: "بدأت",
-                    value: `${arabicNumber(latest.startHour % 12 || 12)} مساءً`,
-                  },
+                  { term: "بدأت", value: hourLabel(latest.startHour) },
                   {
                     term: "خلصت",
-                    value: `${arabicNumber(latest.endHour % 12 || 12)} مساءً`,
+                    value:
+                      typeof latest.endHour === "number"
+                        ? hourLabel(latest.endHour)
+                        : UNKNOWN,
                   },
                   {
                     term: "المدة",
-                    value: `${arabicNumber(sessionHours(latest))} ساعات`,
+                    value:
+                      latestHours === null
+                        ? UNKNOWN
+                        : `${arabicNumber(latestHours)} ساعات`,
                   },
                 ].map((item) => (
                   <div
@@ -192,7 +218,10 @@ export default function SessionsPage() {
             </p>
           ) : (
             <ol className="mt-4 space-y-3">
-              {earlier.map((session) => (
+              {earlier.map((session) => {
+                const duration = sessionHours(session);
+
+                return (
                 <li
                   key={session.date}
                   className="st-card-sm flex flex-wrap items-center justify-between gap-3 p-4"
@@ -205,17 +234,22 @@ export default function SessionsPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full border-[2.5px] border-ink bg-sun px-2.5 py-0.5 text-[11px] font-semibold">
-                      {arabicNumber(sessionHours(session))} ساعات
+                      {duration === null
+                        ? `المدة ${UNKNOWN}`
+                        : `${arabicNumber(duration)} ساعات`}
                     </span>
                     <span className="rounded-full border-[2.5px] border-ink bg-mint px-2.5 py-0.5 text-[11px] font-semibold">
-                      {arabicNumber(session.members)} أعضاء
+                      {typeof session.members === "number"
+                        ? `${arabicNumber(session.members)} أعضاء`
+                        : `الأعضاء ${UNKNOWN}`}
                     </span>
                     <span className="rounded-full border-[2.5px] border-ink bg-sky px-2.5 py-0.5 text-[11px] font-semibold">
                       {arabicNumber(session.covered.length)} بنود
                     </span>
                   </div>
                 </li>
-              ))}
+                );
+              })}
             </ol>
           )}
         </section>
@@ -223,9 +257,8 @@ export default function SessionsPage() {
         <section className="st-card mt-8 p-6 sm:p-8">
           <h2 className="font-display text-xl">تعالى ذاكر معانا</h2>
           <p className="mt-3 text-[13px] leading-8 text-ink-soft">
-            الجلسة كل يوم ٦ مساءً على سيرفر الديسكورد: بنفتح الكول، وكل واحد
-            بيذاكر لوحده على البومودورو، وواحد بيقرأ وبنذاكر سوا وبنسأل
-            ونجاوب.
+            الجلسة كل يوم ٦ مساءً على سيرفر الديسكورد: بنفتح الكول، وعلى أساس
+            البومودورو، وواحد بيقرأ وبنذاكر سوا وبنسأل ونجاوب.
           </p>
           <a
             href={DISCORD_INVITE}

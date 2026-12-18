@@ -1,7 +1,10 @@
 // جلسات مذاكرة سيرفر الديسكورد.
 //
-// إضافة جلسة جديدة = سطر واحد هنا في أول المصفوفة. الصفحة بتحسب الإجماليات
+// إضافة جلسة جديدة = عنصر واحد هنا في أول المصفوفة. الصفحة بتحسب الإجماليات
 // من المصفوفة نفسها، فمفيش حاجة تانية تتعدّل.
+//
+// لو لسه مش عارف وقت النهاية أو عدد الأعضاء، سيب الحقل مش موجود (أو حطه
+// undefined) والصفحة بتعرض «—» بدل ما تخمّن. املاها بعدين وهو شغال.
 
 import { arabicNumber } from "./format";
 
@@ -10,10 +13,10 @@ export type StudySession = {
   date: string;
   /** الساعة اللي بدأت فيها (٢٤ ساعة). */
   startHour: number;
-  /** الساعة اللي خلصت فيها. */
-  endHour: number;
-  /** عدد اللي حضروا. */
-  members: number;
+  /** الساعة اللي خلصت فيها. سيبه فاضي لو لسه مش معروف. */
+  endHour?: number;
+  /** عدد اللي حضروا. سيبه فاضي لو لسه مش معروف. */
+  members?: number;
   /** اسم المادة أو الكتاب. */
   topic: string;
   /** اللي اتذاكر في الجلسة، كل بند في سطر بيتحوّل لعلامة صح. */
@@ -24,6 +27,20 @@ export type StudySession = {
 
 // الأحدث فوق. الترتيب على الشاشة بيطلع من هنا زي ما هو.
 export const studySessions: StudySession[] = [
+  {
+    date: "2026-12-18",
+    startHour: 18,
+    // TODO: وقت النهاية وعدد الأعضاء لسه مش معروفين — املا الدول لما تعرفهم.
+    endHour: undefined,
+    members: undefined,
+    topic: "تحليل الأسلوب",
+    covered: [
+      "الفصل الأول",
+      "الفصل الثاني",
+      "الفصل الثالث",
+      "الفصل الرابع",
+    ],
+  },
   {
     date: "2026-12-17",
     startHour: 18,
@@ -40,44 +57,64 @@ export const studySessions: StudySession[] = [
   },
 ];
 
-/** مدة الجلسة بالساعات، محسوبة من البداية والنهاية مش مخزّنة. */
-export function sessionHours(session: StudySession) {
+/** مدة الجلسة بالساعات، محسوبة من البداية والنهاية. null لو النهاية مش معروفة. */
+export function sessionHours(session: StudySession): number | null {
+  if (typeof session.endHour !== "number") return null;
+
   const span = session.endHour - session.startHour;
   return span > 0 ? span : span + 24;
 }
 
 export type SessionTotals = {
   sessions: number;
+  /** مجموع ساعات الجلسات اللي نهايتها معروفة. */
   hours: number;
+  /** عدد الجلسات اللي نهايتها معروفة. */
+  timedSessions: number;
   /** عدد البنود اللي اتذاكرت في كل الجلسات. */
   coveredItems: number;
-  /** متوسط عدد الحضور في الجلسة. */
-  averageMembers: number;
+  /** متوسط الحضور في الجلسات اللي عددها معروف. */
+  averageMembers: number | null;
   /** أكبر عدد حضروا في جلسة واحدة. */
-  bestAttendance: number;
+  bestAttendance: number | null;
 };
 
 export function sessionTotals(sessions: StudySession[]): SessionTotals {
-  const totals = sessions.reduce(
-    (accumulator, session) => {
-      return {
-        hours: accumulator.hours + sessionHours(session),
-        coveredItems: accumulator.coveredItems + session.covered.length,
-        members: accumulator.members + session.members,
-        bestAttendance: Math.max(accumulator.bestAttendance, session.members),
-      };
-    },
-    { hours: 0, coveredItems: 0, members: 0, bestAttendance: 0 },
-  );
+  let hours = 0;
+  let timedSessions = 0;
+  let coveredItems = 0;
+  let members = 0;
+  let countedMembers = 0;
+  let bestAttendance: number | null = null;
+
+  for (const session of sessions) {
+    const duration = sessionHours(session);
+    if (duration !== null) {
+      hours += duration;
+      timedSessions += 1;
+    }
+
+    coveredItems += session.covered.length;
+
+    if (typeof session.members === "number") {
+      members += session.members;
+      countedMembers += 1;
+      bestAttendance =
+        bestAttendance === null
+          ? session.members
+          : Math.max(bestAttendance, session.members);
+    }
+  }
 
   return {
     sessions: sessions.length,
-    hours: totals.hours,
-    coveredItems: totals.coveredItems,
-    averageMembers: sessions.length
-      ? Math.round((totals.members / sessions.length) * 10) / 10
-      : 0,
-    bestAttendance: totals.bestAttendance,
+    hours,
+    timedSessions,
+    coveredItems,
+    averageMembers: countedMembers
+      ? Math.round((members / countedMembers) * 10) / 10
+      : null,
+    bestAttendance,
   };
 }
 
@@ -116,22 +153,25 @@ export function sessionDate(date: string) {
   )} ${MONTHS[parsed.getUTCMonth()]} ${arabicNumber(parsed.getUTCFullYear())}`;
 }
 
-/** «٦ لـ ٩ مساءً» من ساعات الجلسة. */
+/** الساعة بالعربي مع صباحًا/مساءً. */
+export function hourLabel(hour: number) {
+  const suffix = hour < 12 ? "صباحًا" : "مساءً";
+  const twelve = hour % 12 === 0 ? 12 : hour % 12;
+  return `${arabicNumber(twelve)} ${suffix}`;
+}
+
+/** «٦ لـ ٩ مساءً»، أو «من ٦ مساءً» لو النهاية لسه مش معروفة. */
 export function sessionWindow(session: StudySession) {
-  const label = (hour: number) => {
-    const suffix = hour < 12 ? "صباحًا" : "مساءً";
-    const twelve = hour % 12 === 0 ? 12 : hour % 12;
-    return { twelve, suffix };
-  };
+  if (typeof session.endHour !== "number") {
+    return `من ${hourLabel(session.startHour)}`;
+  }
 
-  const start = label(session.startHour);
-  const end = label(session.endHour);
+  const start = hourLabel(session.startHour);
+  const end = hourLabel(session.endHour);
+  const startSuffix = session.startHour < 12 ? "صباحًا" : "مساءً";
+  const endSuffix = session.endHour < 12 ? "صباحًا" : "مساءً";
 
-  const twelve = (hour: number) => arabicNumber(hour);
-
-  return start.suffix === end.suffix
-    ? `${twelve(start.twelve)} لـ ${twelve(end.twelve)} ${end.suffix}`
-    : `${twelve(start.twelve)} ${start.suffix} لـ ${twelve(
-        end.twelve,
-      )} ${end.suffix}`;
+  return startSuffix === endSuffix
+    ? `${arabicNumber(session.startHour % 12 || 12)} لـ ${end}`
+    : `${start} لـ ${end}`;
 }
