@@ -31,6 +31,8 @@ export default function DiscordAnnouncement() {
   useEffect(() => {
     // لوحة الجلسات أداة شغل، مش صفحة تسويق: الإعلان مش بيظهر فيها.
     if (window.location.pathname.startsWith("/admin")) return;
+    // صفحة اللعبة كمان: الإعلان بيغطي الحفر في نص الجولة.
+    if (window.location.pathname.startsWith("/holes")) return;
 
     try {
       /* Older versions remembered a dismissal here. Drop it so nobody who

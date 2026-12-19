@@ -143,6 +143,30 @@ export default function Home() {
             <ExamCountdown />
           </div>
 
+          <Link
+            href="/holes"
+            className="mx-auto mt-5 flex w-full max-w-2xl items-center gap-3 rounded-2xl border-[3px] border-ink bg-parchment px-4 py-3 text-right shadow-[5px_5px_0_var(--ink)] transition-transform duration-150 hover:-translate-y-0.5"
+          >
+            <img
+              src="/cat-head.png"
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className="h-12 w-12 shrink-0 -rotate-6 select-none"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-[15px] leading-tight text-ink">
+                لعبة جديدة: فوزي في الحفر
+              </span>
+              <span className="mt-1 block text-[11.5px] leading-5 text-ink-soft">
+                دوس على فوزي كل ما يطلّع من حفرة، قبل ما ينزل.
+              </span>
+            </span>
+            <span className="st-chip st-chip-sun shrink-0 px-3 py-1 text-[12px]">
+              العب
+            </span>
+          </Link>
+
           {!loading && !error && subjects.length > 0 && (
             <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-[12px]">
               <span className="st-chip st-chip-sun">

@@ -13,6 +13,12 @@ export default function ChatWidget() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef(null);
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    // صفحة اللعبة: الزرار العايم بيغطي حفرة من الحفر.
+    if (window.location.pathname.startsWith("/holes")) setHidden(true);
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -51,6 +57,8 @@ export default function ChatWidget() {
       setLoading(false);
     }
   }
+
+  if (hidden) return null;
 
   return (
     <div className="chat-root" dir="rtl">

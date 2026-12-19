@@ -29,6 +29,15 @@ export default function Navbar() {
             الرئيسية
           </Link>
           <CatGame />
+          <span className="hidden lg:inline-flex">
+            <Link
+              href="/holes"
+              aria-label="فوزي في الحفر: لعبة جديدة"
+              className="st-btn st-btn-lilac h-9 whitespace-nowrap px-5 text-[14px]"
+            >
+              فوزي في الحفر
+            </Link>
+          </span>
           <Link
             href="/youtube"
             aria-label="لخّص لي: فيديو أو ملف"
