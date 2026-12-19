@@ -33,8 +33,25 @@ export type StudySession = {
 // الأحدث فوق. الترتيب على الشاشة بيطلع من هنا زي ما هو.
 export const studySessions: StudySession[] = [
   {
-    date: "2026-12-18",
+    date: "2026-12-19",
     status: "upcoming",
+    startHour: 18,
+    // TODO: وقت النهاية وعدد الأعضاء لسه مش معروفين — املا الدول لما تعرفهم.
+    endHour: undefined,
+    members: undefined,
+    topic: "علم النحو والصرف",
+    covered: [
+      "Lecture 1, Dr. Noha",
+      "Lecture 2, Dr. Noha",
+      "Lecture 3, Dr. Noha",
+      "Lecture 4, Dr. Noha",
+      "Lecture 5 notes",
+      "Syntax & Hierarchical structure - Bonus Material",
+    ],
+  },
+  {
+    date: "2026-12-18",
+    status: "done",
     startHour: 18,
     // TODO: وقت النهاية وعدد الأعضاء لسه مش معروفين — املا الدول لما تعرفهم.
     endHour: undefined,

@@ -136,7 +136,10 @@ export default function SessionsPage() {
                           {sessionDate(session.date)}
                         </span>
                       </div>
-                      <p className="mt-1 font-display text-[17px] leading-7">
+                      <p
+                        dir="auto"
+                        className="mt-1 font-display text-[17px] leading-7"
+                      >
                         {session.topic}
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -197,7 +200,9 @@ export default function SessionsPage() {
                               </span>
                             )}
                           </span>
-                          <span className="text-[14px] leading-7">{item}</span>
+                          <span dir="auto" className="text-[14px] leading-7">
+                            {item}
+                          </span>
                           <span className="sr-only">
                             {upcoming ? "لسه" : "اتذاكر"}
                           </span>
