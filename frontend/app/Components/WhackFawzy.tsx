@@ -404,10 +404,6 @@ export default function WhackFawzy() {
             </div>
           ) : null}
         </div>
-
-        <p className="mt-3 text-center text-[12px] leading-6 text-ink-soft">
-          الدوس على الأرض الغلط مش بيخسّرك حاجة.
-        </p>
       </section>
     </main>
   );
