@@ -1,70 +1,79 @@
 // جلسات مذاكرة سيرفر الديسكورد.
 //
-// إضافة جلسة جديدة = عنصر واحد هنا في أول المصفوفة. الصفحة بتحسب الإجماليات
-// من المصفوفة نفسها، فمفيش حاجة تانية تتعدّل.
+// المصدر الحقيقي بقى قاعدة البيانات، وصفحة /sessions بتقرأ منها وقت الطلب.
+// المصفوفة اللي تحت (seedSessions) بقت النسخة الاحتياطية: الصفحة بتعرضها
+// لو الـ API وقع أو لسه محدش حفظ حاجة من لوحة الإدارة.
 //
-// لو لسه مش عارف وقت النهاية أو عدد الأعضاء، سيب الحقل مش موجود (أو حطه
-// undefined) والصفحة بتعرض «—» بدل ما تخمّن. املاها بعدين وهو شغال.
+// الإضافة والتعديل والحذف من /admin، مش من الكود.
 
 import { arabicNumber } from "./format";
 
+/** بند واحد في الجلسة، وله علامة صح لوحده. */
+export type CoveredItem = {
+  text: string;
+  done: boolean;
+};
+
 export type StudySession = {
+  /** معرّف ثابت، بيتولّد في لوحة الإدارة. */
+  id: string;
   /** اليوم بصيغة YYYY-MM-DD. */
   date: string;
   /**
-   * "done" جلسة خلصت، فبنودها بتتعلم عليها صح. "upcoming" جلسة لسه،
-   * فبنودها خطة والمربعات فاضية لحد ما تخلص.
+   * "done" جلسة خلصت، "upcoming" جلسة لسه. الحالة بتتحكم في الشارة
+   * وفي حساب الإجماليات، لكن علامة الصح لكل بند بقت لوحدها (done).
    */
   status: "done" | "upcoming";
   /** الساعة اللي بدأت فيها (٢٤ ساعة). */
   startHour: number;
-  /** الساعة اللي خلصت فيها. سيبه فاضي لو لسه مش معروف. */
-  endHour?: number;
-  /** عدد اللي حضروا. سيبه فاضي لو لسه مش معروف. */
-  members?: number;
+  /** الساعة اللي خلصت فيها. null لو لسه مش معروفة. */
+  endHour?: number | null;
+  /** عدد اللي حضروا. null لو لسه مش معروف. */
+  members?: number | null;
   /** اسم المادة أو الكتاب. */
   topic: string;
   /** اللي اتذاكر في الجلسة، كل بند في سطر بيتحوّل لعلامة صح. */
-  covered: string[];
+  covered: CoveredItem[];
   /** سطر اختياري عن الجلسة. */
-  note?: string;
+  note?: string | null;
 };
 
-// الأحدث فوق. الترتيب على الشاشة بيطلع من هنا زي ما هو.
-export const studySessions: StudySession[] = [
+/** الأحدث فوق. ده الترتيب اللي الصفحة بتعرضه. */
+export const seedSessions: StudySession[] = [
   {
+    id: "seed-2026-12-19",
     date: "2026-12-19",
     status: "upcoming",
     startHour: 18,
-    // TODO: وقت النهاية وعدد الأعضاء لسه مش معروفين — املا الدول لما تعرفهم.
-    endHour: undefined,
-    members: undefined,
+    endHour: null,
+    members: null,
     topic: "علم النحو والصرف",
     covered: [
-      "Lecture 1, Dr. Noha",
-      "Lecture 2, Dr. Noha",
-      "Lecture 3, Dr. Noha",
-      "Lecture 4, Dr. Noha",
-      "Lecture 5 notes",
-      "Syntax & Hierarchical structure - Bonus Material",
+      { text: "Lecture 1, Dr. Noha", done: false },
+      { text: "Lecture 2, Dr. Noha", done: false },
+      { text: "Lecture 3, Dr. Noha", done: false },
+      { text: "Lecture 4, Dr. Noha", done: false },
+      { text: "Lecture 5 notes", done: false },
+      { text: "Syntax & Hierarchical structure - Bonus Material", done: false },
     ],
   },
   {
+    id: "seed-2026-12-18",
     date: "2026-12-18",
     status: "done",
     startHour: 18,
-    // TODO: وقت النهاية وعدد الأعضاء لسه مش معروفين — املا الدول لما تعرفهم.
-    endHour: undefined,
-    members: undefined,
+    endHour: null,
+    members: null,
     topic: "تحليل الأسلوب",
     covered: [
-      "الفصل الأول",
-      "الفصل الثاني",
-      "الفصل الثالث",
-      "الفصل الرابع",
+      { text: "الفصل الأول", done: true },
+      { text: "الفصل الثاني", done: true },
+      { text: "الفصل الثالث", done: true },
+      { text: "الفصل الرابع", done: true },
     ],
   },
   {
+    id: "seed-2026-12-17",
     date: "2026-12-17",
     status: "done",
     startHour: 18,
@@ -72,11 +81,11 @@ export const studySessions: StudySession[] = [
     members: 3,
     topic: "Grammar in Context",
     covered: [
-      "The first chapter",
-      "The second chapter",
-      "The third chapter",
-      "The fourth chapter",
-      "The fifth chapter",
+      { text: "The first chapter", done: true },
+      { text: "The second chapter", done: true },
+      { text: "The third chapter", done: true },
+      { text: "The fourth chapter", done: true },
+      { text: "The fifth chapter", done: true },
     ],
   },
 ];
@@ -89,6 +98,11 @@ export function sessionHours(session: StudySession): number | null {
   return span > 0 ? span : span + 24;
 }
 
+/** عدد البنود اللي اتعلم عليها صح في الجلسة. */
+export function tickedCount(session: StudySession): number {
+  return session.covered.filter((item) => item.done).length;
+}
+
 export type SessionTotals = {
   /** عدد الجلسات اللي خلصت. */
   sessions: number;
@@ -98,7 +112,7 @@ export type SessionTotals = {
   hours: number;
   /** عدد الجلسات اللي نهايتها معروفة. */
   timedSessions: number;
-  /** عدد البنود اللي اتذاكرت في كل الجلسات. */
+  /** عدد البنود اللي اتعلم عليها صح. */
   coveredItems: number;
   /** متوسط الحضور في الجلسات اللي عددها معروف. */
   averageMembers: number | null;
@@ -117,6 +131,8 @@ export function sessionTotals(sessions: StudySession[]): SessionTotals {
   let upcoming = 0;
 
   for (const session of sessions) {
+    coveredItems += tickedCount(session);
+
     if (session.status === "upcoming") {
       upcoming += 1;
       continue;
@@ -129,8 +145,6 @@ export function sessionTotals(sessions: StudySession[]): SessionTotals {
       hours += duration;
       timedSessions += 1;
     }
-
-    coveredItems += session.covered.length;
 
     if (typeof session.members === "number") {
       members += session.members;

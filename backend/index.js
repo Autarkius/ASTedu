@@ -10,6 +10,7 @@ const chat = require("./routes/chat");
 const grade = require("./routes/grade");
 const youtube = require("./routes/youtube");
 const fileSummary = require("./routes/file-summary");
+const sessions = require("./routes/sessions");
 const prisma = require("./libs/prisma");
 
 const app = express();
@@ -58,7 +59,7 @@ app.use(
       return callback(null, false);
     },
     credentials: true,
-    methods: ["GET", "POST", "DELETE", "OPTIONS"],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     optionsSuccessStatus: 204,
   }),
@@ -112,6 +113,7 @@ app.use("/api/chat", chat);
 app.use(["/api/grade", "/grade"], grade);
 app.use("/api/youtube", youtube);
 app.use("/api/file-summary", fileSummary);
+app.use(["/api/sessions", "/sessions"], sessions);
 // 404 (JSON, not HTML) for unknown routes.
 app.use((req, res) => {
   res.status(404).json({ error: "Not found" });
