@@ -30,6 +30,8 @@ export default function AdminPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<StudySession | null>(null);
   const [formError, setFormError] = useState("");
+  // مين مستني تأكيد: معرّف جلسة، أو "restore" للاسترجاع.
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   function signOut() {
     window.localStorage.removeItem(PASSWORD_KEY);
@@ -204,10 +206,7 @@ export default function AdminPage() {
 
   async function remove(session: StudySession) {
     if (!sessions) return;
-    const yes = window.confirm(
-      `تحذف جلسة «${session.topic}»؟ الحذف بيتم على الموقع على طول.`,
-    );
-    if (!yes) return;
+    setConfirming(null);
 
     const next = sessions.filter((item) => item.id !== session.id);
     await save(next, "الجلسة اتحذفت.");
@@ -227,11 +226,7 @@ export default function AdminPage() {
 
   async function restore() {
     if (!password) return;
-    const yes = window.confirm(
-      "ترجع للنسخة اللي قبل آخر حفظ؟ المحفوظ دلوقتي بيبقى نسخة احتياطية.",
-    );
-    if (!yes) return;
-
+    setConfirming(null);
     setBusy(true);
     setNotice(null);
     try {
@@ -395,14 +390,35 @@ export default function AdminPage() {
           >
             + جلسة جديدة
           </button>
-          <button
-            type="button"
-            onClick={() => void restore()}
-            disabled={busy}
-            className="st-btn st-btn-ghost-soft h-10 px-4 text-[12px] disabled:opacity-60"
-          >
-            استرجاع آخر نسخة
-          </button>
+          {confirming === "restore" ? (
+            <span className="flex items-center gap-2 rounded-xl border-[2.5px] border-ink bg-danger-bg px-2 py-1">
+              <span className="text-[11px]">ترجع للنسخة اللي قبل آخر حفظ؟</span>
+              <button
+                type="button"
+                onClick={() => void restore()}
+                disabled={busy}
+                className="st-btn h-8 bg-danger px-3 text-[11px] text-paper disabled:opacity-60"
+              >
+                أيوه، استرجع
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirming(null)}
+                className="st-btn st-btn-ghost-soft h-8 px-3 text-[11px]"
+              >
+                إلغاء
+              </button>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirming("restore")}
+              disabled={busy}
+              className="st-btn st-btn-ghost-soft h-10 px-4 text-[12px] disabled:opacity-60"
+            >
+              استرجاع آخر نسخة
+            </button>
+          )}
           <Link
             href="/sessions"
             className="st-btn st-btn-ghost-soft h-10 px-4 text-[12px]"
@@ -530,14 +546,34 @@ export default function AdminPage() {
                     >
                       ↓
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => void remove(session)}
-                      disabled={busy}
-                      className="st-btn h-9 bg-danger-bg px-3 text-[12px] text-ink disabled:opacity-60"
-                    >
-                      حذف
-                    </button>
+                    {confirming === session.id ? (
+                      <span className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void remove(session)}
+                          disabled={busy}
+                          className="st-btn h-9 bg-danger px-3 text-[12px] text-paper disabled:opacity-60"
+                        >
+                          أيوه، احذف
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirming(null)}
+                          className="st-btn st-btn-ghost-soft h-9 px-3 text-[12px]"
+                        >
+                          إلغاء
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirming(session.id)}
+                        disabled={busy}
+                        className="st-btn h-9 bg-danger-bg px-3 text-[12px] text-ink disabled:opacity-60"
+                      >
+                        حذف
+                      </button>
+                    )}
                   </div>
 
                   {editing === session.id && draft && (
