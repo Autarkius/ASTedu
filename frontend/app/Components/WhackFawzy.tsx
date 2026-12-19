@@ -318,7 +318,7 @@ export default function WhackFawzy() {
                     alt=""
                     aria-hidden="true"
                     draggable={false}
-                    className={`pointer-events-none absolute bottom-[22%] left-1/2 h-[58%] w-auto max-w-none -translate-x-1/2 select-none transition-transform duration-150 ease-out ${
+                    className={`pointer-events-none absolute bottom-[28%] left-1/2 h-[60%] w-auto max-w-none -translate-x-1/2 select-none transition-transform duration-150 ease-out ${
                       head?.hit
                         ? "whack-squash"
                         : up
