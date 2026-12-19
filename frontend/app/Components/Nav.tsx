@@ -32,10 +32,11 @@ export default function Navbar() {
           <span className="hidden lg:inline-flex">
             <Link
               href="/holes"
-              aria-label="فوزي في الحفر: لعبة جديدة"
+              aria-label="ادي فوزي على دماغه: لعبة جديدة"
               className="st-btn st-btn-lilac h-9 whitespace-nowrap px-5 text-[14px]"
             >
-              فوزي في الحفر
+              <span className="xl:hidden">ادي فوزي</span>
+              <span className="hidden xl:inline">ادي فوزي على دماغه</span>
             </Link>
           </span>
           <Link

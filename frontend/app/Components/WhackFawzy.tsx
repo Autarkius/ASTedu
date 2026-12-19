@@ -13,7 +13,7 @@ import {
 import { createSfx, type Sfx } from "./whackSound";
 
 /**
- * «فوزي في الحفر»: فوزي بيطلّع راسه من حفرة في الأرض، وتدوس عليه قبل ما ينزل.
+ * «ادي فوزي على دماغه»: فوزي بيطلّع راسه من حفرة في الأرض، وتدوس عليه قبل ما ينزل.
  * كل نقطة بتخلّيه يطلع أسرع ويقعد وقت أقل، والجولة ٤٥ ثانية وبعدها نتيجة.
  *
  * كل الأصوات بتتقفل بزرار واحد، والنتيجة الأحسن بتتحفظ في المتصفح.
@@ -242,7 +242,7 @@ export default function WhackFawzy() {
         <div>
           <p className="st-tag">لعبة جديدة</p>
           <h1 className="st-h2 mt-2.5 text-[28px] leading-tight sm:text-[36px]">
-            <span className="st-hl st-hl-mint">فوزي في الحفر</span>
+            <span className="st-hl st-hl-mint">ادي فوزي على دماغه</span>
           </h1>
         </div>
 

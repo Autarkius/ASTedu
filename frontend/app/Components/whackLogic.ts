@@ -1,5 +1,5 @@
 /**
- * Timing and hole picking for «فوزي في الحفر», kept out of the panel so the
+ * Timing and hole picking for «ادي فوزي على دماغه», kept out of the panel so the
  * difficulty curve can be read on its own and checked without a browser.
  */
 

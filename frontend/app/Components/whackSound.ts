@@ -1,5 +1,5 @@
 /**
- * The sounds of «فوزي في الحفر»: a soft bonk and a meow when he is hit, a
+ * The sounds of «ادي فوزي على دماغه»: a soft bonk and a meow when he is hit, a
  * short pop when he shows up, a dull tap when the ground is hit instead.
  *
  * Everything is made here with the Web Audio API except the meow, which is the

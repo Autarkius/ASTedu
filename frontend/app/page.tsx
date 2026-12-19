@@ -156,7 +156,7 @@ export default function Home() {
             />
             <span className="min-w-0 flex-1">
               <span className="block font-display text-[15px] leading-tight text-ink">
-                لعبة جديدة: فوزي في الحفر
+                لعبة جديدة: ادي فوزي على دماغه
               </span>
               <span className="mt-1 block text-[11.5px] leading-5 text-ink-soft">
                 دوس على فوزي كل ما يطلّع من حفرة، قبل ما ينزل.
