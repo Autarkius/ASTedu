@@ -21,6 +21,9 @@ export default function CatPop() {
   const sound = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
+    // على لوحة الجلسات مفيش مواء مع كل ضغطة زرار.
+    if (window.location.pathname.startsWith("/admin")) return;
+
     const img = ref.current;
     const audio = sound.current;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
