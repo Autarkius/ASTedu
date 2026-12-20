@@ -3,6 +3,36 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckIcon, CopyIcon } from "./Icons";
 
+// Copies text with the clipboard API, and falls back to the old
+// selection trick when the browser refuses it (insecure context, no focus).
+async function writeToClipboard(value: string) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(value);
+      return true;
+    } catch {
+      // Fall through to the textarea copy below.
+    }
+  }
+
+  try {
+    const field = document.createElement("textarea");
+    field.value = value;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.top = "-1000px";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+    field.setSelectionRange(0, value.length);
+    const copied = document.execCommand("copy");
+    document.body.removeChild(field);
+    return copied;
+  } catch {
+    return false;
+  }
+}
+
 // Copies the summary's own address, built from wherever the site is being
 // served, so a link shared from the phone is the same link a friend opens.
 export default function CopyLinkButton({
@@ -31,26 +61,7 @@ export default function CopyLinkButton({
 
   async function copyLink() {
     const url = `${window.location.origin}${path}`;
-
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(url);
-      } else {
-        const field = document.createElement("textarea");
-        field.value = url;
-        field.setAttribute("readonly", "");
-        field.style.position = "fixed";
-        field.style.top = "-1000px";
-        field.style.opacity = "0";
-        document.body.appendChild(field);
-        field.select();
-        document.execCommand("copy");
-        document.body.removeChild(field);
-      }
-    } catch {
-      // Nothing copied: leave the button as it was so he can tap it again.
-      return;
-    }
+    if (!(await writeToClipboard(url))) return;
 
     setCopied(true);
     if (timer.current) clearTimeout(timer.current);
