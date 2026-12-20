@@ -29,6 +29,7 @@ const display = Marhey({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://unc-fawzy.vercel.app"),
   title: {
     default: "عم فوزي القط",
     template: "%s — عم فوزي القط",

@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckIcon, FileIcon } from "../Components/Icons";
+import CopyLinkButton from "../Components/CopyLinkButton";
 import { arabicNumber } from "../lib/format";
 
 const API_URL = "https://as-tedu.vercel.app";
@@ -61,6 +62,7 @@ function AddForm() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<Status>(null);
+  const [published, setPublished] = useState<{ id: number; title: string }[]>([]);
 
   useEffect(() => {
     if (presetSubject) setSubject(presetSubject);
@@ -162,14 +164,17 @@ function AddForm() {
 
       const urls = await Promise.all(files.map(uploadToCloudinary));
 
+      const saved: { id: number; title: string }[] = [];
+
       for (let i = 0; i < files.length; i++) {
+        const summaryTitle = files.length > 1 ? `${title} (${i + 1})` : title;
         const res = await fetch(
           `${API_URL}/subjects/${encodeURIComponent(subjectTitle)}/summaries`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              title: files.length > 1 ? `${title} (${i + 1})` : title,
+              title: summaryTitle,
               author,
               fileUrl: urls[i],
               fileType: files[i].type === "application/pdf" ? "pdf" : "image",
@@ -177,7 +182,14 @@ function AddForm() {
           },
         );
         if (!res.ok) throw new Error("Save failed");
+
+        const created = await res.json();
+        if (created && typeof created.id === "number") {
+          saved.push({ id: created.id, title: created.title ?? summaryTitle });
+        }
       }
+
+      setPublished(saved);
 
       form.reset();
       setSelectedFiles([]);
@@ -409,6 +421,35 @@ function AddForm() {
                 )}
                 <div className="leading-6">
                   <p>{status.message}</p>
+                  {status.tone === "success" && published.length > 0 && (
+                    <div className="mt-3 border-t border-ink/15 pt-3">
+                      <p className="text-[11.5px] text-ink-soft">
+                        لكل ملخّص رابط لوحده، انسخه وابعته للي تحب:
+                      </p>
+                      <ul className="mt-2 flex flex-col gap-2">
+                        {published.map((item) => (
+                          <li
+                            key={item.id}
+                            className="flex flex-wrap items-center justify-between gap-2"
+                          >
+                            <Link
+                              href={`/s/${item.id}`}
+                              className="min-w-0 flex-1 truncate text-ink underline-offset-4 hover:text-brand hover:underline"
+                            >
+                              {item.title}
+                            </Link>
+                            <CopyLinkButton
+                              path={`/s/${item.id}`}
+                              label="نسخ الرابط"
+                              ariaLabel={`انسخ رابط ملخّص ${item.title}`}
+                              className="st-btn-ghost-soft h-9 shrink-0 px-3 text-[12px]"
+                              iconClassName="h-3.5 w-3.5"
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   {status.tone === "success" && createdSubject && (
                     <Link
                       href={`/${encodeURIComponent(createdSubject)}`}

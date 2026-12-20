@@ -72,3 +72,24 @@ export function downloadUrl(fileUrl: string) {
     `${CLOUDINARY_IMAGE_PATH}fl_attachment/`,
   );
 }
+
+// The preview link chat apps fetch when someone pastes a summary link.
+// Bigger than the card thumbnail so WhatsApp and Telegram show it sharp.
+export function socialImageUrl(fileUrl: string, fileType: string) {
+  if (
+    !fileUrl.includes("res.cloudinary.com") ||
+    !fileUrl.includes(CLOUDINARY_IMAGE_PATH)
+  ) {
+    return fileUrl;
+  }
+
+  const [base, rest] = fileUrl.split(CLOUDINARY_IMAGE_PATH);
+  if (!rest) return fileUrl;
+
+  if (fileType === "pdf") {
+    const preview = rest.replace(/\.pdf(\?.*)?$/i, ".jpg$1");
+    return `${base}${CLOUDINARY_IMAGE_PATH}pg_1,w_1200,q_auto,f_jpg/${preview}`;
+  }
+
+  return `${base}${CLOUDINARY_IMAGE_PATH}w_1200,q_auto,f_jpg/${rest}`;
+}

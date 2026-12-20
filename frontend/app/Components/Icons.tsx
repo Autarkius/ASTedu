@@ -102,3 +102,22 @@ export function CheckIcon({ className = "h-4 w-4", strokeWidth = 1.6 }: IconProp
     </svg>
   );
 }
+
+export function CopyIcon({ className = "h-4 w-4", strokeWidth = 1.5 }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="9.2" y="9.2" width="10.6" height="10.6" rx="2.4" />
+      <path
+        d="M14.8 6.1A2.9 2.9 0 0 0 12 3.6H6.4a2.8 2.8 0 0 0-2.8 2.8v5.6a2.9 2.9 0 0 0 2.5 2.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

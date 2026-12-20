@@ -11,6 +11,7 @@ const grade = require("./routes/grade");
 const youtube = require("./routes/youtube");
 const fileSummary = require("./routes/file-summary");
 const sessions = require("./routes/sessions");
+const summaries = require("./routes/summaries");
 const prisma = require("./libs/prisma");
 
 const app = express();
@@ -114,6 +115,7 @@ app.use(["/api/grade", "/grade"], grade);
 app.use("/api/youtube", youtube);
 app.use("/api/file-summary", fileSummary);
 app.use(["/api/sessions", "/sessions"], sessions);
+app.use(["/api/summaries", "/summaries"], summaries);
 // 404 (JSON, not HTML) for unknown routes.
 app.use((req, res) => {
   res.status(404).json({ error: "Not found" });

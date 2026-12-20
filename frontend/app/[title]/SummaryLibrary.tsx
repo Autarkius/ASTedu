@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import CopyLinkButton from "../Components/CopyLinkButton";
 import {
   CloseIcon,
   FileIcon,
@@ -176,8 +177,15 @@ export default function SummaryLibrary({
           {filtered.map((summary) => (
             <li
               key={summary.id}
-              className="st-card st-lift group flex flex-col overflow-hidden"
+              className="st-card st-lift group relative flex flex-col overflow-hidden"
             >
+              <CopyLinkButton
+                path={`/s/${summary.id}`}
+                ariaLabel={`انسخ رابط ملخّص ${summary.title}`}
+                copiedLabel="اتنسخ"
+                className="st-icon-btn absolute start-3 top-3 z-10 h-9 w-9"
+                iconClassName="h-4 w-4"
+              />
               <button
                 type="button"
                 onClick={() => setActive(summary)}
@@ -294,14 +302,23 @@ export default function SummaryLibrary({
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 text-[11.5px] text-ink-soft sm:px-7">
               <span>المادة: {subjectTitle}</span>
-              <a
-                href={active.fileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-brass underline-offset-4 transition-colors hover:text-brand hover:underline"
-              >
-                فتح الملف في تبويب جديد
-              </a>
+              <div className="flex items-center gap-4">
+                <CopyLinkButton
+                  path={`/s/${active.id}`}
+                  label="نسخ الرابط"
+                  ariaLabel={`انسخ رابط ملخّص ${active.title}`}
+                  className="text-[11.5px] text-brass underline-offset-4 transition-colors hover:text-brand hover:underline"
+                  iconClassName="h-3.5 w-3.5"
+                />
+                <a
+                  href={active.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brass underline-offset-4 transition-colors hover:text-brand hover:underline"
+                >
+                  فتح الملف في تبويب جديد
+                </a>
+              </div>
             </div>
           </div>
         </div>
