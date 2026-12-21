@@ -6,6 +6,7 @@ import { getQuizForSubject } from "../lib/quizzes";
 import { getScopeForSubject } from "../lib/scope";
 import { normalizeArabic } from "../lib/format";
 import { latinQuestionsSubject } from "../lib/questions/latin";
+import { nahwExamSubject } from "../lib/exam/nahw";
 import SummaryLibrary, { type Summary } from "./SummaryLibrary";
 import SubjectSkeleton from "./SubjectSkeleton";
 
@@ -146,6 +147,28 @@ async function SubjectContent({
             </div>
             <span className="st-btn st-btn-sun relative h-11 shrink-0 px-6 text-sm">
               افتح الأسئلة
+            </span>
+          </Link>
+        </section>
+      )}
+
+      {normalizeArabic(subject.title) === normalizeArabic(nahwExamSubject) && (
+        <section className="mt-6">
+          <Link
+            href={`/${encoded}/exam`}
+            className="st-panel st-panel-hover group relative flex flex-col gap-5 overflow-hidden px-7 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-10"
+          >
+            <div className="relative">
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-brass-soft/60" aria-hidden="true" />
+                <p className="text-[11px] text-brass-soft">امتحان تجريبي</p>
+              </div>
+              <h2 className="st-h2 mt-2 text-2xl sm:text-[28px]">
+                امتحان مقالي على شكل الامتحان
+              </h2>
+            </div>
+            <span className="st-btn st-btn-sun relative h-11 shrink-0 px-6 text-sm">
+              ابدأ الامتحان
             </span>
           </Link>
         </section>
