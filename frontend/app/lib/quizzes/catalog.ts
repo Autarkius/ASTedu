@@ -4,7 +4,6 @@ import { normalizeArabic } from "../format";
 // the home page can mark a card without loading any question data into the
 // browser. Add a subject here when its quiz is added.
 export const quizSubjects = [
-  "علم النحو والصرف",
   "تحليل الأسلوب",
   "لغة لاتينية",
   "الكتابة الإبداعية",

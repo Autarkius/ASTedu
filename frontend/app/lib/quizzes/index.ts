@@ -2,7 +2,6 @@ import { normalizeArabic } from "../format";
 import { quizSubjects } from "./catalog";
 import { creativeWritingQuiz } from "./creativeWriting";
 import { latinQuiz } from "./latin";
-import { nahwQuiz } from "./nahw";
 import { stylisticsQuiz } from "./stylistics";
 import { worldLiteratureQuiz } from "./worldLiterature";
 import type { Quiz } from "./types";
@@ -10,7 +9,6 @@ import type { Quiz } from "./types";
 export type { Quiz } from "./types";
 
 export const quizzes: Quiz[] = [
-  nahwQuiz,
   stylisticsQuiz,
   latinQuiz,
   creativeWritingQuiz,
