@@ -12,3 +12,23 @@ export type ExamTree = {
   rules: string;
   svg: string;
 };
+
+// Last year's real paper: true/false statements with the answer and a short
+// reason, and essay questions that carry their own quoted material (a
+// sentence, lettered items, or a list of words) before the model answer.
+export type FinalTrueFalse = {
+  n: number;
+  statement: string;
+  answer: boolean;
+  why: string;
+};
+
+export type FinalEssay = {
+  n: number;
+  lead: string;
+  quote?: string;
+  items?: string[];
+  words?: string[];
+  keyPoints: string[];
+  model: string;
+};
