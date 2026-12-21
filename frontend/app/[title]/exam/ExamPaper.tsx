@@ -189,17 +189,14 @@ export default function ExamPaper() {
                     </div>
 
                     {isOpen && (
-                      <div className="mt-3 rounded-xl border-[2.5px] border-ink bg-[#fff6d6] p-3">
+                      <div className="mt-3 rounded-xl border-[2.5px] border-ink bg-[#fff6d6] px-2 py-3">
                         <p dir="ltr" className="text-start text-[11.5px] text-brass">
                           {item.rules}
                         </p>
-                        <pre
-                          dir="ltr"
-                          style={{ fontFamily: '"DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace' }}
-                          className="mt-2 overflow-x-auto text-start text-[12px] leading-5 text-ink"
-                        >
-{item.tree}
-                        </pre>
+                        <div
+                          className="mt-2 [&_svg]:h-auto [&_svg]:w-full"
+                          dangerouslySetInnerHTML={{ __html: item.svg }}
+                        />
                       </div>
                     )}
                   </div>
