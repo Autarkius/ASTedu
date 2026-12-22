@@ -49,11 +49,7 @@ export default async function NahwExamPage({
 
       <header className="st-panel relative mt-6 overflow-hidden px-7 py-9 sm:px-10 sm:py-11">
         <div className="relative">
-          <div className="flex items-center gap-3">
-            <span className="h-px w-8 bg-brass-soft/60" aria-hidden="true" />
-            <p className="text-[11px] text-brass-soft">سبعة أسئلة مقالية</p>
-          </div>
-          <h1 className="st-h2 mt-3 text-balance text-3xl text-paper sm:text-5xl">
+          <h1 className="st-h2 text-balance text-3xl text-paper sm:text-5xl">
             تمرين
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-paper/70">
