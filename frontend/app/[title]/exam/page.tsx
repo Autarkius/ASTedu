@@ -6,7 +6,7 @@ import { nahwExamSubject } from "../../lib/exam/nahw";
 import ExamPaper from "./ExamPaper";
 
 export const metadata: Metadata = {
-  title: "امتحان النحو والصرف المقالي",
+  title: "تمرين",
   description:
     "امتحان تجريبي على شكل الامتحان الحقيقي: سبعة أسئلة مقالية، وآخر سؤال رسم شجرة لثمان جمل، مع إجابة نموذجية لكل سؤال.",
 };
@@ -44,7 +44,7 @@ export default async function NahwExamPage({
         <span className="text-brass" aria-hidden="true">
           ·
         </span>
-        <span className="text-ink">امتحان مقالي</span>
+        <span className="text-ink">تمرين</span>
       </nav>
 
       <header className="st-panel relative mt-6 overflow-hidden px-7 py-9 sm:px-10 sm:py-11">
