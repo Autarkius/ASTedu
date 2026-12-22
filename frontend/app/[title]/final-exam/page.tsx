@@ -6,7 +6,7 @@ import { nahwFinalMeta, nahwFinalSubject } from "../../lib/exam/final";
 import FinalPaper from "./FinalPaper";
 
 export const metadata: Metadata = {
-  title: "امتحان النحو والصرف — السنة اللي فاتت",
+  title: "تمرين",
   description:
     "ورقة امتحان السنة اللي فاتت في علم الصرف والنحو، بنفس الترتيب والترقيم: ٣٥ جملة صح أو غلط و٣ أسئلة مقالية، بإجاباتها وأسبابها.",
 };
@@ -51,17 +51,13 @@ export default async function NahwFinalPage({
         <span className="text-brass" aria-hidden="true">
           ·
         </span>
-        <span className="text-ink">امتحان السنة اللي فاتت</span>
+        <span className="text-ink">تمرين</span>
       </nav>
 
       <header className="st-panel relative mt-6 overflow-hidden px-7 py-9 sm:px-10 sm:py-11">
         <div className="relative">
-          <div className="flex items-center gap-3">
-            <span className="h-px w-8 bg-brass-soft/60" aria-hidden="true" />
-            <p className="text-[11px] text-brass-soft">الورقة الأصلية</p>
-          </div>
-          <h1 className="st-h2 mt-3 text-balance text-3xl text-paper sm:text-5xl">
-            امتحان السنة اللي فاتت
+          <h1 className="st-h2 text-balance text-3xl text-paper sm:text-5xl">
+            تمرين
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-paper/70">
             ورقة علم الصرف والنحو زي ما جت بالحرف: ٣٥ جملة صح أو غلط، وبعدهم
@@ -89,7 +85,7 @@ export default async function NahwFinalPage({
           href={`/${encodeURIComponent(nahwFinalSubject)}/exam`}
           className="text-sm text-ink-soft transition-colors duration-200 hover:text-brand"
         >
-          الامتحان التجريبي
+          التمرين التاني
         </Link>
       </div>
     </main>
