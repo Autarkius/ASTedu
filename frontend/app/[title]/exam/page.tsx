@@ -54,7 +54,7 @@ export default async function NahwExamPage({
             <p className="text-[11px] text-brass-soft">سبعة أسئلة مقالية</p>
           </div>
           <h1 className="st-h2 mt-3 text-balance text-3xl text-paper sm:text-5xl">
-            امتحان النحو والصرف
+            تمرين
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-paper/70">
             على شكل الامتحان اللي وصفته الدكتورة: ست أسئلة كلام على المحاضرات الخمس،
