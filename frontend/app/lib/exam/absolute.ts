@@ -125,17 +125,17 @@ export const nahwAbsoluteSections: AbsoluteSection[] = [
       {
         n: 21,
         prompt: "What is morphophonology? Explain why the pronunciation of a morpheme may change according to its phonetic environment.",
-        model: "Morphophonology is the study of the phonological variations of morphemes. A morpheme is an abstract grammatical or meaningful unit, but its actual pronunciation may change depending on the surrounding sounds. These variations often make pronunciation easier or allow sounds to fit together naturally. For example, the English plural ending is pronounced [s] in cats, [z] in bags, and [■z] in buses. The choice of pronunciation depends on the final sound of the noun stem.",
+        model: "Morphophonology is the study of the phonological variations of morphemes. A morpheme is an abstract grammatical or meaningful unit, but its actual pronunciation may change depending on the surrounding sounds. These variations often make pronunciation easier or allow sounds to fit together naturally. For example, the English plural ending is pronounced [s] in cats, [z] in bags, and [ɪz] in buses. The choice of pronunciation depends on the final sound of the noun stem.",
       },
       {
         n: 22,
         prompt: "Differentiate between a morpheme and an allomorph, using the English plural morpheme as an example.",
-        model: "A morpheme is the abstract smallest unit of meaning or grammatical function, whereas an allomorph is one of the different forms in which a morpheme is pronounced or realized. The English plural is one morpheme because it expresses the grammatical meaning of plurality. However, it has different allomorphs: [s] in cats, [z] in bags, and [■z] in buses. These forms sound different but perform the same grammatical function.",
+        model: "A morpheme is the abstract smallest unit of meaning or grammatical function, whereas an allomorph is one of the different forms in which a morpheme is pronounced or realized. The English plural is one morpheme because it expresses the grammatical meaning of plurality. However, it has different allomorphs: [s] in cats, [z] in bags, and [ɪz] in buses. These forms sound different but perform the same grammatical function.",
       },
       {
         n: 23,
-        prompt: "Explain the three regular allomorphs of the English plural morpheme: [s], [z], and [■z].",
-        model: "The English regular plural morpheme has three main allomorphs: [s], [z], and [■z]. The [s] form occurs after voiceless consonants that are not sibilants, as in cats and books. The [z] form occurs after voiced consonants and vowels, as in bags and fans. The [■z] form occurs after sibilant sounds, as in buses and watches. The three forms express the same meaning of plurality, but their pronunciation is determined by the final sound of the noun stem.",
+        prompt: "Explain the three regular allomorphs of the English plural morpheme: [s], [z], and [ɪz].",
+        model: "The English regular plural morpheme has three main allomorphs: [s], [z], and [ɪz]. The [s] form occurs after voiceless consonants that are not sibilants, as in cats and books. The [z] form occurs after voiced consonants and vowels, as in bags and fans. The [ɪz] form occurs after sibilant sounds, as in buses and watches. The three forms express the same meaning of plurality, but their pronunciation is determined by the final sound of the noun stem.",
       },
       {
         n: 24,
@@ -144,8 +144,8 @@ export const nahwAbsoluteSections: AbsoluteSection[] = [
       },
       {
         n: 25,
-        prompt: "Explain why the allomorph [■z] occurs after sibilant sounds, and give examples.",
-        model: "The allomorph [■z] occurs after sibilant sounds such as /s/, /z/, /■/, /■/, /t■/, and /d■/. These sounds have a hissing or shushing quality. If the plural ending were added without a vowel, the result could contain two difficult consecutive sibilant sounds. The vowel [■] is inserted between them to make pronunciation easier. Examples include buses, watches, judges, and mazes.",
+        prompt: "Explain why the allomorph [ɪz] occurs after sibilant sounds, and give examples.",
+        model: "The allomorph [ɪz] occurs after sibilant sounds such as /s/, /z/, /ʃ/, /ʒ/, /tʃ/, and /dʒ/. These sounds have a hissing or shushing quality. If the plural ending were added without a vowel, the result could contain two difficult consecutive sibilant sounds. The vowel [ɪ] is inserted between them to make pronunciation easier. Examples include buses, watches, judges, and mazes.",
       },
       {
         n: 26,
@@ -164,18 +164,18 @@ export const nahwAbsoluteSections: AbsoluteSection[] = [
       },
       {
         n: 29,
-        prompt: "Describe the three allomorphs of the regular English past-tense morpheme: [t], [d], and [■d].",
-        model: "The regular English past-tense morpheme has three allomorphs: [t], [d], and [■d]. The [t] form occurs after voiceless consonants other than /t/, as in packed, kissed, and laughed. The [d] form occurs after voiced consonants other than /d/ and after vowels, as in robbed, cleaned, and freed. The [■d] form occurs after the alveolar stops /t/ and /d/, as in waited and padded. These pronunciations all express the same past-tense meaning.",
+        prompt: "Describe the three allomorphs of the regular English past-tense morpheme: [t], [d], and [ɪd].",
+        model: "The regular English past-tense morpheme has three allomorphs: [t], [d], and [ɪd]. The [t] form occurs after voiceless consonants other than /t/, as in packed, kissed, and laughed. The [d] form occurs after voiced consonants other than /d/ and after vowels, as in robbed, cleaned, and freed. The [ɪd] form occurs after the alveolar stops /t/ and /d/, as in waited and padded. These pronunciations all express the same past-tense meaning.",
       },
       {
         n: 30,
-        prompt: "Explain the phonological conditions for the use of [t], [d], and [■d] in regular past-tense forms.",
-        model: "The pronunciation of the regular past-tense ending depends on the final sound of the verb stem. The allomorph [t] follows a voiceless consonant, except /t/, as in packed. The allomorph [d] follows a voiced consonant, except /d/, or a vowel, as in cleaned and played. The allomorph [■d] follows /t/ or /d/, as in waited and padded. The vowel in [■d] separates similar stop sounds and makes the form easier to pronounce.",
+        prompt: "Explain the phonological conditions for the use of [t], [d], and [ɪd] in regular past-tense forms.",
+        model: "The pronunciation of the regular past-tense ending depends on the final sound of the verb stem. The allomorph [t] follows a voiceless consonant, except /t/, as in packed. The allomorph [d] follows a voiced consonant, except /d/, or a vowel, as in cleaned and played. The allomorph [ɪd] follows /t/ or /d/, as in waited and padded. The vowel in [ɪd] separates similar stop sounds and makes the form easier to pronounce.",
       },
       {
         n: 31,
         prompt: "Compare the allomorphy of the English plural morpheme with the allomorphy of the regular past-tense morpheme.",
-        model: "Both the English plural morpheme and the regular past-tense morpheme have more than one phonological realization. The plural morpheme has the allomorphs [s], [z], and [■z], while the past-tense morpheme has [t], [d], and [■d]. In both cases, the choice of allomorph depends on the final sound of the stem. The plural forms express number, whereas the past-tense forms express tense. The additional vowel in [■z] and [■d] helps separate sounds that would otherwise be difficult to pronounce together.",
+        model: "Both the English plural morpheme and the regular past-tense morpheme have more than one phonological realization. The plural morpheme has the allomorphs [s], [z], and [ɪz], while the past-tense morpheme has [t], [d], and [ɪd]. In both cases, the choice of allomorph depends on the final sound of the stem. The plural forms express number, whereas the past-tense forms express tense. The additional vowel in [ɪz] and [ɪd] helps separate sounds that would otherwise be difficult to pronounce together.",
       },
     ],
   },
