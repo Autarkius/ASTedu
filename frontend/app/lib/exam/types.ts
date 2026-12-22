@@ -32,16 +32,3 @@ export type FinalEssay = {
   keyPoints: string[];
   model: string;
 };
-
-// The 70-question essay bank: the PDF's own section headings, each question
-// with its prompt and the file's model answer.
-export type AbsoluteQuestion = {
-  n: number;
-  prompt: string;
-  model: string;
-};
-
-export type AbsoluteSection = {
-  title: string;
-  questions: AbsoluteQuestion[];
-};
