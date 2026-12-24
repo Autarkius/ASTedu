@@ -591,8 +591,8 @@ export const declensionTf: LatinTf[] = [
   },
   {
     prompt: "The dative singular and the ablative singular of a first declension noun are the same form.",
-    answer: true,
-    reason: "Both end in -ae: mensae can be dative singular or ablative singular.",
+    answer: false,
+    reason: "The dative singular ends in -ae (mensae) and the ablative singular ends in -ā (mensā). They match only in the second declension and in the plural.",
     topic: "decl1",
   },
   {

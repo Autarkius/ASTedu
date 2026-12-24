@@ -38,13 +38,13 @@ const patterns: Pattern[] = [
     ],
   },
   {
-    title: "الـ ablative شبه الـ dative",
-    rule: "في المفرد: -ae مع -ae في الأول، و-ō مع -ō في التاني. وفي الجمع: -īs مع -īs في الاتنين. يعني لو عرفت واحدة عرفت التانية.",
+    title: "الـ ablative شبه الـ dative، إلا في مفرد التصريف الأول",
+    rule: "في الجمع: الـ dative والـ ablative نفس الشكل -īs في التصريفين. وفي مفرد التصريف التاني: -ō في الاتنين. إنما مفرد التصريف الأول مختلف: الـ dative بـ -ae والـ ablative بـ -ā، ودي الحالة الوحيدة اللي الباترن ده بيتكسر فيها.",
     examples: [
-      { form: "mensae", note: "dative = ablative مفرد" },
-      { form: "dominō", note: "dative = ablative مفرد" },
-      { form: "puellīs", note: "dative = ablative جمع" },
-      { form: "servīs", note: "dative = ablative جمع" },
+      { form: "dominō", note: "dative = ablative مفرد · تاني" },
+      { form: "puellīs", note: "dative = ablative جمع · أول" },
+      { form: "servīs", note: "dative = ablative جمع · تاني" },
+      { form: "mensae / mensā", note: "dative / ablative مفرد · أول، مختلفين" },
     ],
   },
   {
