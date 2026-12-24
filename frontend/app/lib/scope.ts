@@ -47,13 +47,6 @@ export const subjectScopes: SubjectScope[] = [
     ],
   },
   {
-    subject: "الأدب العالمي",
-    rows: [
-      { label: "المقرر حتى الآن", value: "التحديد الذي أرسله الدكتور." },
-      { label: "الامتحان", value: "أسئلة مقالية." },
-    ],
-  },
-  {
     subject: "تحليل الأسلوب",
     rows: [
       { label: "المقرر حتى الآن", value: "حتى الفصل الرابع." },
