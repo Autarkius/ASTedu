@@ -23,7 +23,6 @@ import {
 // فوزي himself, cut out of his photo on transparency. Swap this one path to
 // change how he looks in the game.
 const CAT_ART = "/fawzy-cat.webp";
-const MEOW = "/meow.mp3";
 const LEVEL_KEY = "fawzy-xo-level";
 
 // The site counts in Arabic-Indic digits; the score does the same.
@@ -100,7 +99,6 @@ export default function CatGame() {
   const [cheated, setCheated] = useState(false);
   const [cheatNote, setCheatNote] = useState(false);
 
-  const audio = useRef<HTMLAudioElement | null>(null);
   const dialog = useRef<HTMLDivElement | null>(null);
   const counted = useRef<number>(-1);
   const grid = useRef<HTMLDivElement | null>(null);
@@ -127,26 +125,7 @@ export default function CatGame() {
     return null;
   }, [board]);
 
-  function meow() {
-    const sound = audio.current;
-    if (!sound) return;
-    try {
-      sound.currentTime = 0;
-      const played = sound.play();
-      if (played && typeof played.catch === "function") played.catch(() => {});
-    } catch {
-      /* The browser refused the sound; the game still plays. */
-    }
-  }
-
-  // The sound is created on the first press, inside the user gesture, which
-  // is what unlocks audio on mobile Safari.
   function openGame() {
-    if (!audio.current) {
-      const sound = new Audio(MEOW);
-      sound.volume = 0.5;
-      audio.current = sound;
-    }
     setBoard(Array(9).fill(null));
     setTurn("player");
     setCheated(false);
@@ -154,12 +133,10 @@ export default function CatGame() {
     cheatRuns.current = 0;
     setOpen(true);
     setGreeting(true);
-    // No meow here: the site already meows for the press on this button.
   }
 
   function closeGame() {
     setOpen(false);
-    if (audio.current) audio.current.pause();
   }
 
   // He shows himself when the game opens, then drops behind the panel.
@@ -196,7 +173,6 @@ export default function CatGame() {
         if (action.index >= 0) next[action.index] = "O";
         setBoard(next);
         setTurn("player");
-        meow();
         return;
       }
       void runCheat(action.cell);
@@ -233,7 +209,6 @@ export default function CatGame() {
     }
 
     setCheat({ cell, x, y, size, stage: "in" });
-    meow();
     await wait(260 * speed);
     if (token !== cheatToken.current) return;
 
@@ -252,7 +227,6 @@ export default function CatGame() {
 
     setCheat((value) => (value ? { ...value, stage: "out" } : value));
     setCheated(true);
-    meow();
     await wait(400 * speed);
     if (token !== cheatToken.current) return;
 
@@ -312,7 +286,6 @@ export default function CatGame() {
 
     if (result === "you") setScoreBoard((s) => ({ ...s, you: s.you + 1 }));
     if (result === "cat") setScoreBoard((s) => ({ ...s, cat: s.cat + 1 }));
-    meow();
   }, [result, rounds]);
 
   function play(index: number) {
@@ -321,7 +294,6 @@ export default function CatGame() {
     next[index] = "X";
     setBoard(next);
     setTurn("cat");
-    meow();
   }
 
   // Switching the level starts a clean round, so the board always belongs to
@@ -340,7 +312,6 @@ export default function CatGame() {
     setCheated(false);
     setCheatLine(null);
     cheatRuns.current = 0;
-    meow();
   }
 
   function newRound() {
@@ -349,7 +320,6 @@ export default function CatGame() {
     setCheated(false);
     setCheatLine(null);
     setRounds((value) => value + 1);
-    meow();
   }
 
   // He rises for his own turn and stays up when he wins; when the round is

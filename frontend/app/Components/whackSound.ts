@@ -1,14 +1,9 @@
 /**
- * The sounds of «ادي فوزي على دماغه»: a soft bonk and a meow when he is hit, a
- * short pop when he shows up, a dull tap when the ground is hit instead.
- *
- * Everything is made here with the Web Audio API except the meow, which is the
- * cat's own recording already used elsewhere on the site. The context is built
- * on the first press, inside the user gesture, which is what unlocks audio on
- * mobile Safari.
+ * The sounds of «ادي فوزي على دماغه»: a soft bonk when he is hit, a short pop
+ * when he shows up, a dull tap when the ground is hit instead. All of them are
+ * made here with the Web Audio API, and the context is built on the first
+ * press, inside the user gesture, which is what unlocks audio on mobile Safari.
  */
-
-const MEOW = "/meow.mp3";
 
 type Tone = {
   from: number;
@@ -30,7 +25,6 @@ export type Sfx = {
 
 export function createSfx(): Sfx {
   let context: AudioContext | null = null;
-  let meow: HTMLAudioElement | null = null;
   let muted = false;
 
   function audio(): AudioContext | null {
@@ -75,25 +69,10 @@ export function createSfx(): Sfx {
   return {
     unlock() {
       audio();
-      if (!meow) {
-        meow = new Audio(MEOW);
-        meow.preload = "auto";
-        meow.volume = 0.4;
-      }
     },
     bonk() {
       play({ from: 320, to: 92, seconds: 0.17, type: "triangle", volume: 0.22 });
       play({ from: 170, to: 60, seconds: 0.22, type: "sine", volume: 0.16 });
-      if (muted) return;
-      const sound = meow;
-      if (!sound) return;
-      try {
-        sound.currentTime = 0;
-        const played = sound.play();
-        if (played && typeof played.catch === "function") played.catch(() => {});
-      } catch {
-        /* The browser refused it; the bonk still played. */
-      }
     },
     pop() {
       play({ from: 520, to: 760, seconds: 0.06, type: "sine", volume: 0.05 });
@@ -106,19 +85,11 @@ export function createSfx(): Sfx {
     },
     setMuted(next: boolean) {
       muted = next;
-      if (muted && meow) {
-        meow.pause();
-        meow.currentTime = 0;
-      }
     },
     dispose() {
       if (context) {
         void context.close().catch(() => {});
         context = null;
-      }
-      if (meow) {
-        meow.pause();
-        meow = null;
       }
     },
   };
