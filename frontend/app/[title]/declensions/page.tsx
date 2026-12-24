@@ -78,6 +78,12 @@ export default async function DeclensionQuestionsPage({
 
       <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
         <Link
+          href={`/${encodeURIComponent(declensionQuestionsSubject)}/patterns`}
+          className="text-sm text-brass transition-colors duration-200 hover:text-brand"
+        >
+          الباترنز اللي تحل بيها
+        </Link>
+        <Link
           href={`/${encodeURIComponent(declensionQuestionsSubject)}/questions`}
           className="text-sm text-brass transition-colors duration-200 hover:text-brand"
         >
