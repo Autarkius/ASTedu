@@ -23,7 +23,7 @@ const patterns: Pattern[] = [
     examples: [
       { form: "amā + bā + s", note: "ناقص · تاني مفرد" },
       { form: "monu + erā + mus", note: "تام أسبق · أول جمع" },
-      { form: "rēx + is + tī", note: "تام · تاني مفرد" },
+      { form: "rēx + istī", note: "تام · تاني مفرد" },
       { form: "reg + ē + tis", note: "مستقبل · تاني جمع" },
     ],
   },
