@@ -201,6 +201,28 @@ async function SubjectContent({
       {normalizeArabic(subject.title) === normalizeArabic(verbQuestionsSubject) && (
         <section className="mt-4">
           <Link
+            href={`/${encoded}/revision`}
+            className="st-panel st-panel-hover group relative flex flex-col gap-5 overflow-hidden px-7 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-10"
+          >
+            <div className="relative">
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-brass-soft/60" aria-hidden="true" />
+                <p className="text-[11px] text-brass-soft">قبل الامتحان</p>
+              </div>
+              <h2 className="st-h2 mt-2 text-2xl sm:text-[28px]">
+                مراجعة نهائية على المنهج كله
+              </h2>
+            </div>
+            <span className="st-btn st-btn-coral relative h-11 shrink-0 px-6 text-sm">
+              ابدأ المراجعة
+            </span>
+          </Link>
+        </section>
+      )}
+
+      {normalizeArabic(subject.title) === normalizeArabic(verbQuestionsSubject) && (
+        <section className="mt-4">
+          <Link
             href={`/${encoded}/verbs`}
             className="st-panel st-panel-hover group relative flex flex-col gap-5 overflow-hidden px-7 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-10"
           >
