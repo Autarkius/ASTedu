@@ -613,10 +613,10 @@ export const revisionMcq: LatinMcq[] = [
     topic: "adj",
   },
   {
-    prompt: "Liberī is an adjective of the first class in the ……… case, singular.",
+    prompt: "Līberī is an adjective of the first class in the ……… case, singular.",
     options: ["accusative", "nominative", "genitive", "dative"],
     answer: 2,
-    reason: "Liberī is the genitive singular of liber, libera, liberum.",
+    reason: "Līberī is the genitive singular of līber, lībera, līberum.",
     topic: "adj",
   },
   {
@@ -627,10 +627,10 @@ export const revisionMcq: LatinMcq[] = [
     topic: "adj",
   },
   {
-    prompt: "The dative plural neuter of liber, libera, liberum is …………. .",
-    options: ["liber", "liberīs", "liberī", "liberō"],
+    prompt: "The dative plural neuter of līber, lībera, līberum is …………. .",
+    options: ["līber", "līberīs", "līberī", "līberō"],
     answer: 1,
-    reason: "Liber, libera, liberum takes liberīs in the dative plural neuter.",
+    reason: "Līber, lībera, līberum takes līberīs in the dative plural neuter.",
     topic: "adj",
   },
   {
@@ -642,9 +642,9 @@ export const revisionMcq: LatinMcq[] = [
   },
   {
     prompt: "Which form of magnus, magna, magnum agrees with nautae (dative singular)?",
-    options: ["magnus", "magnae", "magnō", "magnī"],
+    options: ["magnus", "magnō", "magnae", "magnī"],
     answer: 1,
-    reason: "Nautae is feminine, so the adjective takes magnae.",
+    reason: "Nautae is masculine, so the adjective takes magnō.",
     topic: "adj",
   },
   {
